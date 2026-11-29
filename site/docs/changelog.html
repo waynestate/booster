@@ -52,6 +52,7 @@
 <li>Changed: PROCTOR is <code>^0.18</code> in Booster and its <code>deploy/</code> layer (was <code>^0.17</code>, which does not allow 0.18); 0.18.0 adds the update notice, the fake-driver check and the app-env warning (D-133).</li>
 <li>Changed: the sign-in migrations (the CakePHP and Slim hops and the strangler's Laravel half) now require SESAME <code>^0.11</code> in the app they write (was <code>^0.10.1</code>), matching the strangler sign-in guide. An app that already allows 0.11 or newer is left as it is.</li>
 <li>Docs: a Proof page in the docs site (docs/reference/proof.md), listing the checks composer ci runs and how the Real output page is refreshed.</li>
+<li>Fixed: the hop-data robot's merge request description is one line, so git accepts it as a push option (the nightly refresh failed with &quot;push options must not have new line characters&quot;).</li>
 </ul>
 <h2 id="1-22-0-2026-11-21">[1.22.0] - <span class="docs-heading-tail"><span>2026-11-21</span><a class="docs-heading-link" aria-label="Link to this section" href="#1-22-0-2026-11-21">#</a></span></h2>
 <p>Squire's local-running kit files leave the repo (Parity runs the app locally), a migrated Slim 1 bridge defaults to debug off, and the Preflight and PROCTOR pins move. One public class constant is renamed.</p>

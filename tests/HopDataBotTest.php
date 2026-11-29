@@ -106,7 +106,7 @@ final class HopDataBotTest extends TestCase
         self::assertContains('merge_request.remove_source_branch', $push);
         self::assertContains('merge_request.title=Hop data: refresh versions.json (' . self::TODAY . ')', $push);
         self::assertContains(
-            'merge_request.description=node_pin_target: 24 -> 26' . "\n" . 'laravel_phpunit[10]: 9 -> 10' . "\n\n" . HopDataBot::CLOSING_LINE,
+            'merge_request.description=node_pin_target: 24 -> 26; laravel_phpunit[10]: 9 -> 10 ' . HopDataBot::CLOSING_LINE,
             $push,
         );
         self::assertContains('https://oauth2:' . self::TOKEN . '@git.example.com:443/acme/booster.git', $push);
@@ -126,6 +126,30 @@ final class HopDataBotTest extends TestCase
         self::assertStringContainsString('node_pin_target: 24 -> 26', $out);
         self::assertStringContainsString('laravel_phpunit[10]: 9 -> 10', $out);
         self::assertStringContainsString(HopDataBot::CLOSING_LINE, $out);
+    }
+
+    public function test_push_options_carry_no_new_line_characters(): void
+    {
+        $report = "data/versions.json updated:\n  node_pin_target: 24 -> 26\n  laravel_phpunit[10]: 9 -> 10\n  vite_version: ^8.3 -> ^8.4\n";
+        $runner = $this->commandFake(new ProcessResult(3, $report, ''));
+        $http = $this->httpFake([]);
+        [$bot, $err] = $this->makeBot($runner, $http);
+        [$code, ] = $this->runBot($bot, $err);
+
+        self::assertSame(0, $code);
+
+        // Git rejects a new line character in any -o value ("push options
+        // must not have new line characters"), so no push argument may
+        // carry one, and the description flattens to one line.
+        $push = $this->pushCommand($runner);
+        foreach ($push as $arg) {
+            self::assertStringNotContainsString("\n", $arg);
+            self::assertStringNotContainsString("\r", $arg);
+        }
+        self::assertContains(
+            'merge_request.description=node_pin_target: 24 -> 26; laravel_phpunit[10]: 9 -> 10; vite_version: ^8.3 -> ^8.4 ' . HopDataBot::CLOSING_LINE,
+            $push,
+        );
     }
 
     public function test_the_token_never_reaches_the_output(): void

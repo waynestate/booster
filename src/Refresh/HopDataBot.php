@@ -439,19 +439,45 @@ final readonly class HopDataBot
     /**
      * The push options that open the merge request, one per -o flag.
      *
+     * Git rejects a new line character in any -o value ("push options must
+     * not have new line characters"), so the description is flattened to
+     * one line here while mrBody() stays multi-line for the printed body,
+     * and no option may carry \r or \n at all.
+     *
      * @param list<string> $changes
      *
      * @return list<string>
      */
     private function pushOptions(array $changes): array
     {
-        return [
+        $options = [
             'merge_request.create',
             'merge_request.target=' . (string) getenv('CI_DEFAULT_BRANCH'),
             'merge_request.remove_source_branch',
             'merge_request.title=' . $this->mrTitle(),
-            'merge_request.description=' . $this->mrBody($changes),
+            'merge_request.description=' . $this->oneLineDescription($changes),
         ];
+
+        foreach ($options as $i => $option) {
+            $options[$i] = str_replace(["\r\n", "\r", "\n"], ' ', $option);
+        }
+
+        return $options;
+    }
+
+    /**
+     * The merge request body on one line, for the push option: the change
+     * lines joined with "; ", then a space and the closing line.
+     *
+     * @param list<string> $changes
+     */
+    private function oneLineDescription(array $changes): string
+    {
+        if ($changes === []) {
+            return self::CLOSING_LINE;
+        }
+
+        return implode('; ', $changes) . ' ' . self::CLOSING_LINE;
     }
 
     /**
