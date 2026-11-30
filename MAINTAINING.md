@@ -95,7 +95,7 @@ Set this once in the project's CI/CD variables:
 
 | Variable | What it is |
 |---|---|
-| `BOOSTER_BOT_TOKEN` | A project access token with the `write_repository` scope. Job logs never show it: every line the robot prints is masked. |
+| `BOOSTER_BOT_TOKEN` | The enterprise-apps group access token `hop-data-bot`, with the `api` scope for the merge request lookup and the `write_repository` scope for the push. Job logs never show it: every line the robot prints is masked. Enterprise Applications renews it. |
 
 The robot never merges: a person reviews and merges each merge request, the first one included. To preview a run
 without touching any remote: `php bin/hop-data-bot.php --dry-run`.
