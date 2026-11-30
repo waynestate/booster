@@ -14,16 +14,16 @@ namespace Waynestate\Booster\Tests;
 final class A11yCheckerPinTest extends TestCase
 {
     /** Preflight tag the vendored checker comes from (the checker is unchanged since 0.3.1). */
-    private const PREFLIGHT_TAG = '0.13.0';
+    private const PREFLIGHT_TAG = '0.13.1';
 
     /** SHA-256 of tools/a11y/check.mjs at that tag. */
     private const CHECKER_SHA256 = '6157b304445d9d21079f12b99c1c610eeb53f16bfcb5b1b3c1bd391ddb1c8b9d';
 
     /** Image default of the a11y component at that tag (digest included). */
-    private const IMAGE = 'mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe';
+    private const IMAGE = 'mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579';
 
     /** @axe-core/playwright version in tools/a11y/package.json at that tag. */
-    private const AXE_PLAYWRIGHT_VERSION = '4.14.0';
+    private const AXE_PLAYWRIGHT_VERSION = '4.14.1';
 
     /** axe-core version in tools/a11y/package.json at that tag. */
     private const AXE_CORE_VERSION = '4.14.1';
