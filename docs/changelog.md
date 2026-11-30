@@ -11,6 +11,7 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Changed: CI pins Preflight 0.13.1 (components and the a11y checker copy). The a11y component's Playwright image moves to v1.65.1-noble, and the checker's packages follow: @axe-core/playwright 4.14.1 and playwright 1.65.1 (axe-core stays at 4.14.1, and the checker file itself is unchanged).
 - Changed: CI follows D-176 and pins Preflight 0.13.0 (axe-core 4.14.1 in the a11y checker copy). A push runs the fast tier (composer ci, the audits, PROCTOR, secret detection, the WayneUI copies check); the full tier (PHP matrix and advisory PHP, browser a11y) runs nightly, on tags and on manual runs, and the phar and release jobs are never cancelled. Branch pipelines only, so an open MR no longer doubles a push, and a new commit cancels the pipeline it replaces.
 - Added: a `booster.phar.sha256` checksum file published with every phar release (a GitLab release asset and a GitHub release attachment), so a download can be verified with `sha256sum -c booster.phar.sha256` (or `shasum -a 256 -c` on macOS).
 - Changed: the GitHub release workflow uploads the phar and its checksum without `--clobber`, so an existing asset fails the job loudly instead of being replaced; the install docs add a verify step after the download.
