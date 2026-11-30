@@ -18,6 +18,9 @@ final class HopDataBotTest extends TestCase
 {
     private const TOKEN = 's3cr3t-token-value';
 
+    /** A head sha the bot branch can survive at from an earlier run. */
+    private const LEFTOVER_SHA = '0c172e9f8a1b2c3d4e5f60718293a4b5c6d7e8f9';
+
     /**
      * The CI environment every real run needs, with an invented host and
      * project.
@@ -82,10 +85,13 @@ final class HopDataBotTest extends TestCase
         self::assertSame(0, $code);
 
         $git = array_values(array_filter($runner->calls, static fn(array $call): bool => ($call['command'][0] ?? '') === 'git'));
-        self::assertCount(5, $git);
-        self::assertSame(['git', 'checkout', '-B', HopDataBot::BRANCH], $git[0]['command']);
-        self::assertSame(['git', 'add', 'data/versions.json'], $git[1]['command']);
-        self::assertSame(['git', 'diff', '--cached', '--name-only'], $git[2]['command']);
+        self::assertCount(6, $git);
+        // The remote branch is read with git itself before anything else:
+        // an empty answer means the branch does not exist yet.
+        self::assertSame(['git', 'ls-remote', 'https://oauth2:' . self::TOKEN . '@git.example.com:443/acme/booster.git', 'refs/heads/' . HopDataBot::BRANCH], $git[0]['command']);
+        self::assertSame(['git', 'checkout', '-B', HopDataBot::BRANCH], $git[1]['command']);
+        self::assertSame(['git', 'add', 'data/versions.json'], $git[2]['command']);
+        self::assertSame(['git', 'diff', '--cached', '--name-only'], $git[3]['command']);
         self::assertSame([
             'git',
             '-c',
@@ -95,11 +101,14 @@ final class HopDataBotTest extends TestCase
             'commit',
             '-m',
             'Hop data: refresh versions.json (' . self::TODAY . ')',
-        ], $git[3]['command']);
+        ], $git[4]['command']);
 
-        $push = $git[4]['command'];
+        $push = $git[5]['command'];
         self::assertSame('git', $push[0]);
         self::assertSame('push', $push[1]);
+        // The push always leases on the bot branch; with no branch on the
+        // remote the lease value is empty, so git refuses if one appears.
+        self::assertContains('--force-with-lease=' . HopDataBot::BRANCH . ':', $push);
         self::assertContains('-o', $push);
         self::assertContains('merge_request.create', $push);
         self::assertContains('merge_request.target=main', $push);
@@ -111,9 +120,6 @@ final class HopDataBotTest extends TestCase
         );
         self::assertContains('https://oauth2:' . self::TOKEN . '@git.example.com:443/acme/booster.git', $push);
         self::assertContains('HEAD:refs/heads/' . HopDataBot::BRANCH, $push);
-        foreach ($push as $arg) {
-            self::assertStringStartsNotWith('--force-with-lease', $arg);
-        }
 
         // The dedupe lookup went to the right place with the token header.
         self::assertCount(1, $http->calls);
@@ -168,7 +174,8 @@ final class HopDataBotTest extends TestCase
     public function test_an_open_merge_request_is_updated_not_reopened(): void
     {
         $report = "data/versions.json updated:\n  node_pin_target: 24 -> 26\n";
-        $runner = $this->commandFake(new ProcessResult(3, $report, ''));
+        // The remote branch sits where the API says it does, the healthy case.
+        $runner = $this->commandFake(new ProcessResult(3, $report, ''), "abc123def456\trefs/heads/" . HopDataBot::BRANCH);
         $http = $this->httpFake([['iid' => 7, 'sha' => 'abc123def456']]);
         [$bot, $err] = $this->makeBot($runner, $http);
         [$code, $out] = $this->runBot($bot, $err);
@@ -178,6 +185,63 @@ final class HopDataBotTest extends TestCase
 
         $push = $this->pushCommand($runner);
         self::assertContains('--force-with-lease=' . HopDataBot::BRANCH . ':abc123def456', $push);
+        foreach ($push as $arg) {
+            self::assertStringStartsNotWith('merge_request.', $arg);
+        }
+    }
+
+    public function test_a_leftover_branch_without_an_open_merge_request_is_updated_under_a_lease(): void
+    {
+        $report = "data/versions.json updated:\n  node_pin_target: 24 -> 26\n";
+        $runner = $this->commandFake(new ProcessResult(3, $report, ''), self::LEFTOVER_SHA . "\trefs/heads/" . HopDataBot::BRANCH);
+        $http = $this->httpFake([]);
+        [$bot, $err] = $this->makeBot($runner, $http);
+        [$code, $out] = $this->runBot($bot, $err);
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString(
+            'the branch ' . HopDataBot::BRANCH . ' already exists at ' . substr(self::LEFTOVER_SHA, 0, 7) . ' but the API lists no open merge request; updating the branch and asking GitLab to open one',
+            $out,
+        );
+
+        $push = $this->pushCommand($runner);
+        self::assertContains('--force-with-lease=' . HopDataBot::BRANCH . ':' . self::LEFTOVER_SHA, $push);
+        self::assertContains('-o', $push);
+        self::assertContains('merge_request.create', $push);
+    }
+
+    public function test_ls_remote_failure_stops_before_the_push(): void
+    {
+        $report = "data/versions.json updated:\n  node_pin_target: 24 -> 26\n";
+        $runner = $this->commandFake(new ProcessResult(3, $report, ''), '', 128);
+        $http = $this->httpFake([]);
+        [$bot, $err] = $this->makeBot($runner, $http);
+        [$code, $out] = $this->runBot($bot, $err);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('git ls-remote failed (exit 128); the robot stops here', $out);
+
+        // The only git command that ran is the ls-remote itself: no checkout,
+        // no commit, no push.
+        $git = array_values(array_filter($runner->calls, static fn(array $call): bool => ($call['command'][0] ?? '') === 'git'));
+        self::assertCount(1, $git);
+        self::assertSame('ls-remote', $git[0]['command'][1]);
+    }
+
+    public function test_open_merge_request_sha_that_differs_from_the_remote_head_leases_on_the_remote_head(): void
+    {
+        $report = "data/versions.json updated:\n  node_pin_target: 24 -> 26\n";
+        $runner = $this->commandFake(new ProcessResult(3, $report, ''), self::LEFTOVER_SHA . "\trefs/heads/" . HopDataBot::BRANCH);
+        $http = $this->httpFake([['iid' => 7, 'sha' => 'abc123def456']]);
+        [$bot, $err] = $this->makeBot($runner, $http);
+        [$code, $out] = $this->runBot($bot, $err);
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString('leasing on the remote head', $out);
+
+        $push = $this->pushCommand($runner);
+        self::assertContains('--force-with-lease=' . HopDataBot::BRANCH . ':' . self::LEFTOVER_SHA, $push);
+        self::assertNotContains('--force-with-lease=' . HopDataBot::BRANCH . ':abc123def456', $push);
         foreach ($push as $arg) {
             self::assertStringStartsNotWith('merge_request.', $arg);
         }
@@ -341,16 +405,21 @@ final class HopDataBotTest extends TestCase
 
     /**
      * A FakeProcessRunner whose refresher answer is $refresher and whose
-     * git commands all succeed (the staged diff lists the data file).
+     * git commands all succeed (the staged diff lists the data file). The
+     * ls-remote answer defaults to empty, which means the branch does not
+     * exist on the remote.
      */
-    private function commandFake(ProcessResult $refresher): FakeProcessRunner
+    private function commandFake(ProcessResult $refresher, string $lsRemote = '', int $lsRemoteExit = 0): FakeProcessRunner
     {
-        return new FakeProcessRunner(static function (array $command) use ($refresher): ProcessResult {
+        return new FakeProcessRunner(static function (array $command) use ($refresher, $lsRemote, $lsRemoteExit): ProcessResult {
             if (str_ends_with((string) ($command[1] ?? ''), 'refresh-hop-data.php')) {
                 return $refresher;
             }
             if (($command[0] ?? '') !== 'git') {
                 return new ProcessResult(127, '', 'unexpected command: ' . implode(' ', $command) . "\n");
+            }
+            if (in_array('ls-remote', $command, true)) {
+                return new ProcessResult($lsRemoteExit, $lsRemote, '');
             }
             if (in_array('diff', $command, true)) {
                 return new ProcessResult(0, "data/versions.json\n", '');
