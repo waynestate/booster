@@ -123,6 +123,30 @@ function fetchFeedJson(string $url): array
     return $data;
 }
 
+/**
+ * The hop data as the file must hold it: every companion-pin map (each
+ * *_companion_pins key and each entry inside one) is a JSON object, {} when
+ * empty. PHP decodes {} to [] and json_encode would write the empty map
+ * back as a list, so the empty maps are rebuilt as objects before encoding.
+ *
+ * @param array<mixed> $data
+ */
+function encodeHopData(array $data): string
+{
+    foreach (array_keys($data) as $key) {
+        if (!is_string($key) || !str_ends_with($key, '_companion_pins') || !is_array($data[$key])) {
+            continue;
+        }
+        foreach (array_keys($data[$key]) as $entry) {
+            if (is_array($data[$key][$entry]) && $data[$key][$entry] === []) {
+                $data[$key][$entry] = new \stdClass();
+            }
+        }
+    }
+
+    return (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+}
+
 /** @return string */
 function showValue(mixed $value): string
 {
@@ -330,7 +354,7 @@ if ($options['dry_run'] || $options['online']) {
     exit(3);
 }
 
-if (file_put_contents($dataPath, (string) json_encode($refreshed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n") === false) {
+if (file_put_contents($dataPath, encodeHopData($refreshed)) === false) {
     fail(sprintf('Could not write %s.', $dataPath));
 }
 echo 'data/versions.json updated:' . "\n";
