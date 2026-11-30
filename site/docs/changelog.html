@@ -54,6 +54,8 @@
 <li>Changed: the sign-in migrations (the CakePHP and Slim hops and the strangler's Laravel half) now require SESAME <code>^0.11</code> in the app they write (was <code>^0.10.1</code>), matching the strangler sign-in guide. An app that already allows 0.11 or newer is left as it is.</li>
 <li>Docs: a Proof page in the docs site (docs/reference/proof.md), listing the checks composer ci runs and how the Real output page is refreshed.</li>
 <li>Fixed: the hop-data robot's merge request description is one line, so git accepts it as a push option (the nightly refresh failed with &quot;push options must not have new line characters&quot;).</li>
+<li>Fixed: the hop data robot no longer fails when its branch survives from an earlier run; it reads the branch head with git ls-remote and always pushes under a lease.</li>
+<li>Fixed: the hop data refresher keeps an empty companion-pin map as {} instead of rewriting it as [].</li>
 </ul>
 <h2 id="1-22-0-2026-11-21">[1.22.0] - <span class="docs-heading-tail"><span>2026-11-21</span><a class="docs-heading-link" aria-label="Link to this section" href="#1-22-0-2026-11-21">#</a></span></h2>
 <p>Squire's local-running kit files leave the repo (Parity runs the app locally), a migrated Slim 1 bridge defaults to debug off, and the Preflight and PROCTOR pins move. One public class constant is renamed.</p>

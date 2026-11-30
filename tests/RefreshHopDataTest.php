@@ -383,6 +383,32 @@ final class RefreshHopDataTest extends TestCase
         }
     }
 
+    public function test_an_empty_companion_pin_map_stays_an_object(): void
+    {
+        // The committed file holds "3.13": {} in slim_companion_pins. A
+        // refresh that rewrites the file must keep it a JSON object: PHP
+        // decodes {} to [] and json_encode would write the empty map back
+        // as a list.
+        $dataPath = dirname(__DIR__) . '/data/versions.json';
+        $original = (string) file_get_contents($dataPath);
+        try {
+            $data = json_decode($original, true);
+            self::assertIsArray($data);
+            $data['node_pin_target'] = '24';
+            file_put_contents($dataPath, (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+
+            [$code, $out] = $this->runScript(['--offline', 'tests/fixtures/hop-feeds', '--today', '2026-10-29']);
+
+            self::assertSame(3, $code, $out);
+            $written = (string) file_get_contents($dataPath);
+            self::assertStringContainsString('"3.13": {}', $written);
+            $decoded = json_decode($written);
+            self::assertInstanceOf(\stdClass::class, $decoded->slim_companion_pins->{'3.13'});
+        } finally {
+            file_put_contents($dataPath, $original);
+        }
+    }
+
     public function test_check_fails_when_the_file_drifts_from_the_fixtures(): void
     {
         $dataPath = dirname(__DIR__) . '/data/versions.json';

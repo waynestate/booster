@@ -14,6 +14,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 - Docs: a Proof page in the docs site (docs/reference/proof.md), listing the checks composer ci runs and how the Real output page is refreshed.
 - Fixed: the hop-data robot's merge request description is one line, so git accepts it as a push option (the nightly refresh failed with "push options must not have new line characters").
 - Docs: MAINTAINING.md, the hop data robot's help and the configuration reference describe BOOSTER_BOT_TOKEN as the enterprise-apps group access token with the api and write_repository scopes (the merge request lookup and the push); the old text said a project access token with only write_repository.
+- Fixed: the hop data robot no longer fails when its branch survives from an earlier run; it reads the branch head with git ls-remote and always pushes under a lease.
+- Fixed: the hop data refresher keeps an empty companion-pin map as {} instead of rewriting it as [].
 
 ## [1.22.0] - 2026-11-21
 
