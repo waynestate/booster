@@ -43,7 +43,7 @@ opens on Booster itself. When nothing changed, it does nothing.
    -h, --help        Show this help
 
 A real run reads its GitLab environment from the CI variables (CI_SERVER_*,
-CI_PROJECT_PATH, CI_DEFAULT_BRANCH, CI_API_V4_URL, CI_PROJECT_ID) and the project
+CI_PROJECT_PATH, CI_DEFAULT_BRANCH, CI_API_V4_URL, CI_PROJECT_ID) and the group
 access token from BOOSTER_BOT_TOKEN. A missing variable fails the run before it
 touches anything.
 

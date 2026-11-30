@@ -29,8 +29,14 @@ use Waynestate\Creed\Bot\HttpTransport;
  *
  * Dedupe: before pushing, the robot asks the GitLab API whether an open
  * merge request already runs from the refresh branch. When one exists, the
- * push updates that branch with --force-with-lease (the expected head sha
- * comes from the API answer) instead of opening a second merge request.
+ * push updates that branch instead of opening a second merge request; when
+ * none is listed but the branch survives on the remote from an earlier run,
+ * the push still updates it and asks GitLab to open one.
+ *
+ * The push always carries --force-with-lease on the refresh branch, leased
+ * on the head git ls-remote reads from the remote just before: the branch
+ * on the remote is the truth, and the API may list no open merge request
+ * even when one is open (for example when the token lacks read_api).
  *
  * The push goes to a token URL built from the CI_SERVER_* environment
  * variables, with the token from BOOSTER_BOT_TOKEN. Every line the robot
@@ -62,8 +68,9 @@ final readonly class HopDataBot
     ];
 
     /**
-     * The project access token variable a person sets in the CI settings
-     * (write_repository scope). Values never leave the robot unmasked.
+     * The group access token variable a person sets in the CI settings
+     * (api scope for the merge request lookup, write_repository for the
+     * push). Values never leave the robot unmasked.
      */
     public const TOKEN_ENV = 'BOOSTER_BOT_TOKEN';
 
@@ -261,8 +268,24 @@ final readonly class HopDataBot
             return 1;
         }
 
+        // The remote branch is the truth the lease rests on, whatever the
+        // API answered: read its head with git itself before pushing. An
+        // empty answer means the branch does not exist yet.
+        $result = $this->runGit(['ls-remote', $this->pushUrl(), 'refs/heads/' . self::BRANCH]);
+        if ($result->exitCode !== 0) {
+            $this->say("git ls-remote failed (exit {$result->exitCode}); the robot stops here\n");
+
+            return 1;
+        }
+        $remoteHead = self::lsRemoteHead($result->stdout);
+
         if ($openHead !== null) {
             $this->say(sprintf("an open merge request already runs from %s; updating that branch instead of opening a second one\n", self::BRANCH));
+            if ($remoteHead !== null && $openHead !== $remoteHead) {
+                $this->say(sprintf('the API lists the open merge request at %s but the remote branch is at %s; leasing on the remote head', substr($openHead, 0, 7), substr($remoteHead, 0, 7)) . "\n");
+            }
+        } elseif ($remoteHead !== null) {
+            $this->say(sprintf('the branch %s already exists at %s but the API lists no open merge request; updating the branch and asking GitLab to open one', self::BRANCH, substr($remoteHead, 0, 7)) . "\n");
         } else {
             $this->say(sprintf("no open merge request on %s; the push opens one\n", self::BRANCH));
         }
@@ -313,12 +336,14 @@ final readonly class HopDataBot
             return 1;
         }
 
-        $args = ['push'];
-        if ($openHead !== null) {
-            // Only the bot branch is ever force-pushed, and only while its
-            // remote head still matches the sha the API reported.
-            $args[] = '--force-with-lease=' . self::BRANCH . ':' . $openHead;
-        } else {
+        // The push always leases on the bot branch: on the sha ls-remote
+        // just read when the branch exists, on an empty value when it does
+        // not, so git refuses if the branch appears meanwhile. Only the bot
+        // branch is ever force-pushed.
+        $args = ['push', '--force-with-lease=' . self::BRANCH . ':' . ($remoteHead ?? '')];
+        if ($openHead === null) {
+            // GitLab opens a merge request from these options when none is
+            // open and ignores them when one already is.
             foreach ($this->pushOptions($changes) as $option) {
                 $args[] = '-o';
                 $args[] = $option;
@@ -367,8 +392,10 @@ final readonly class HopDataBot
 
     /**
      * The head sha of the open merge request that runs from the refresh
-     * branch, or null when none is open. The lease for the update push
-     * rests on this sha, so an answer without a usable one is an error.
+     * branch, or null when none is open. This answer decides the push
+     * options: an open merge request suppresses the create options, and a
+     * missing one makes the push ask GitLab to open it. The lease itself
+     * rests on the head git ls-remote reads from the remote.
      *
      * @throws ToolError when the API call fails or answers without a usable sha
      */
@@ -406,6 +433,21 @@ final readonly class HopDataBot
         }
 
         throw new ToolError('The GitLab API lists an open merge request on ' . self::BRANCH . ' without a usable head sha; refusing to guess.');
+    }
+
+    /**
+     * The head sha from a `git ls-remote` answer for one ref, or null when
+     * the answer is empty (the ref does not exist on the remote).
+     */
+    private static function lsRemoteHead(string $stdout): ?string
+    {
+        $line = trim($stdout);
+        if ($line === '') {
+            return null;
+        }
+        $tab = strpos($line, "\t");
+
+        return $tab === false ? $line : substr($line, 0, $tab);
     }
 
     /**
