@@ -91,11 +91,16 @@ pipelines the `refresh-hop-data` job runs the hop data robot, `bin/hop-data-bot.
   merge request already runs from that branch, the robot updates it instead of opening a second one.
 - A missing environment variable fails the job before it touches anything.
 
+The robot updates `hop-data/refresh` even when the API shows no open merge request: it reads the branch head with
+git ls-remote, force-pushes only that bot branch, and pushes under a lease on the head it just read.
+`BOOSTER_BOT_TOKEN` needs the `read_api` scope as well as `write_repository`, so the robot can see the open merge
+request.
+
 Set this once in the project's CI/CD variables:
 
 | Variable | What it is |
 |---|---|
-| `BOOSTER_BOT_TOKEN` | A project access token with the `write_repository` scope. Job logs never show it: every line the robot prints is masked. |
+| `BOOSTER_BOT_TOKEN` | A project access token with the `read_api` and `write_repository` scopes. Job logs never show it: every line the robot prints is masked. |
 
 The robot never merges: a person reviews and merges each merge request, the first one included. To preview a run
 without touching any remote: `php bin/hop-data-bot.php --dry-run`.
