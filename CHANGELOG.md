@@ -13,6 +13,7 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 - Changed: the sign-in migrations (the CakePHP and Slim hops and the strangler's Laravel half) now require SESAME `^0.11` in the app they write (was `^0.10.1`), matching the strangler sign-in guide. An app that already allows 0.11 or newer is left as it is.
 - Docs: a Proof page in the docs site (docs/reference/proof.md), listing the checks composer ci runs and how the Real output page is refreshed.
 - Fixed: the hop-data robot's merge request description is one line, so git accepts it as a push option (the nightly refresh failed with "push options must not have new line characters").
+- Docs: MAINTAINING.md, the hop data robot's help and the configuration reference describe BOOSTER_BOT_TOKEN as the enterprise-apps group access token with the api and write_repository scopes (the merge request lookup and the push); the old text said a project access token with only write_repository.
 
 ## [1.22.0] - 2026-11-21
 

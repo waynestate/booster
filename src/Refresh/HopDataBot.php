@@ -62,8 +62,9 @@ final readonly class HopDataBot
     ];
 
     /**
-     * The project access token variable a person sets in the CI settings
-     * (write_repository scope). Values never leave the robot unmasked.
+     * The group access token variable a person sets in the CI settings
+     * (api scope for the merge request lookup, write_repository for the
+     * push). Values never leave the robot unmasked.
      */
     public const TOKEN_ENV = 'BOOSTER_BOT_TOKEN';
 
