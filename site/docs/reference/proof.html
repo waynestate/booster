@@ -101,6 +101,21 @@
 </tbody>
 </table></div>
 <p>That is every step of <code>composer ci</code> in <a rel="noopener" href="https://github.com/waynestate/booster/blob/main/composer.json">composer.json</a>, in order. The table carries no date, commit or count, because none of them is measured here: run <code>composer ci</code> to refresh it. Nothing needs PHP on the host; the <a href="../checks.html">Checks</a> page has the Docker command.</p>
+<h2 id="what-ran">What <span class="docs-heading-tail"><span>ran</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-ran">#</a></span></h2>
+<p><code>composer ci</code> runs the nine steps in the table above, in that order, in one container. A run passes when every step exits 0.</p>
+<ol>
+<li>Manifest: <code>composer validate --strict</code></li>
+<li>Tests: <code>phpunit</code></li>
+<li>Style: <code>pint --test</code></li>
+<li>Static analysis: <code>phpstan analyse --memory-limit=1G</code></li>
+<li>Audit: <code>composer audit</code></li>
+<li>Hop data freshness: <code>php bin/refresh-hop-data.php --check</code></li>
+<li>Agent-ready files: <code>php bin/agent-ready.php --check</code></li>
+<li>Real output page: <code>php bin/build-proof.php --check</code></li>
+<li>Docs site: <code>php bin/docs-site.php --check</code></li>
+</ol>
+<h2 id="results"><span class="docs-heading-tail"><span>Results</span><a class="docs-heading-link" aria-label="Link to this section" href="#results">#</a></span></h2>
+<p>Without a fresh run, the repository itself shows two things. The Real output page is captured from the real tool on each example app, and the captures are committed under <code>site/proof-data/</code> as <code>*.plan.txt</code> and <code>*.run.txt</code> for the six example apps: <code>laravel-blade</code>, <code>laravel-blade-vue</code>, <code>laravel-inertia-vue</code>, <code>laravel-wayne-cas</code>, <code>raw-php</code> and <code>vue-spa</code>. The two written-up runs against real Wayne State applications are already described below in <a href="#proof-against-real-wayne-state-applications">Proof against real Wayne State applications</a>. This page carries no date, commit or count, because none of them is measured here; the Last run table says the same.</p>
 <h2 id="the-real-output-page">The Real output <span class="docs-heading-tail"><span>page</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-real-output-page">#</a></span></h2>
 <p>The <a rel="noopener" href="https://booster.apps.wayne.edu/proof.html">Real output page</a> is public. It shows <code>booster plan</code> and <code>booster run --dry-run</code> on each example app, captured from the real tool. To refresh it:</p>
 <pre tabindex="0"><code>composer proof:capture
@@ -118,6 +133,30 @@ composer proof
 <li><strong>Accessibility.</strong> The site's accessibility gate is Preflight's own checker, vendored into <code>tools/a11y/check.mjs</code> from Preflight 0.13.1 and pinned by <code>tests/A11yCheckerPinTest.php</code>, so a local run checks exactly what CI checks: axe-core 4.14.1 in a real Chromium, every page under <code>site/</code> in light and dark at 320 and 1280 px, plus the WCAG 1.4.10 reflow check, all at WCAG 2.2 AA. It runs in Docker, with no host browser: <code>sh scripts/a11y.sh</code> on Linux, macOS and Git Bash, or <code>scripts\a11y.ps1</code> on Windows PowerShell.</li>
 <li><strong>Secret scanning.</strong> Every release runs a secrets scan of the history and checks that nothing internal (server names, people, app names, IDs) is in the tree. Booster itself reads no secrets and talks to no Citadel host.</li>
 </ul>
+<h2 id="what-this-does-not-prove">What this does not <span class="docs-heading-tail"><span>prove</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-this-does-not-prove">#</a></span></h2>
+<ul>
+<li><strong>The end-to-end run used a scratch app.</strong> The first full run with the gate on (<a rel="noopener" href="https://github.com/waynestate/booster/blob/main/research/booster-e2e-gate.md">research/booster-e2e-gate.md</a>) ran on a public scratch app, a throwaway copy cloned fresh, bounded to two PHP hops; its scope decision says the proof is the mechanism, not the distance.</li>
+<li><strong>A signed-in run of a swapped app is still open.</strong> The <code>cas-to-sesame</code> hop finishes the job on a real app's shape, but a signed-in run of the swapped app is what the proof sandbox cannot do (<a rel="noopener" href="https://github.com/waynestate/booster/blob/main/OPEN_QUESTIONS.md">OPEN_QUESTIONS.md</a>).</li>
+<li><strong>The Rector pilot numbers need a re-run on the current release.</strong> The measured runs were on 2026-10-28 and 2026-11-01 over 95 Wayne State units, and their aggregates are on the private proof site (<a rel="noopener" href="https://github.com/waynestate/booster/blob/main/OPEN_QUESTIONS.md">OPEN_QUESTIONS.md</a>).</li>
+<li><strong>There is no PHP 8.6 hop yet.</strong> The 8.5-to-8.6 hop follows once the frameworks support 8.6 (CHANGELOG 1.20.0).</li>
+<li><strong>The proof runs live on a private site.</strong> They sit behind a Wayne State employee sign-in at <a rel="noopener" href="https://proof.apps.wayne.edu/booster/">proof.apps.wayne.edu/booster</a>, so their results cannot be reproduced from this repository.</li>
+<li><strong>The database floor is not checked.</strong> Which PHP and Laravel pairs the shared MySQL 5.6 server allows is still open (question 8 in <a rel="noopener" href="https://github.com/waynestate/booster/blob/main/OPEN_QUESTIONS.md">OPEN_QUESTIONS.md</a>); Booster does not look at the database, so Parity runs the upgraded app against MySQL 5.6 locally before a deploy.</li>
+</ul>
+<h2 id="run-it-on-your-own-repositories">Run it on your own <span class="docs-heading-tail"><span>repositories</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-your-own-repositories">#</a></span></h2>
+<p>On a clone of this repository, <code>composer ci</code> runs every check in the Last run table, and <code>composer proof:capture</code> plus <code>composer proof</code> re-capture and rebuild the Real output page (both need Docker). To see what Booster would do to one of your applications, point it at the app's folder:</p>
+<div class="docs-tabs" data-tabs="linux / macos|windows"><div class="docs-tabs__panel" data-tab-label="Linux / macOS"><p class="docs-tabs__label">Linux / macOS</p><pre tabindex="0"><code class="language-sh">composer ci
+composer proof:capture
+composer proof
+php bin/booster plan --path=/path/to/app
+php bin/booster run --path=/path/to/app --dry-run
+</code></pre></div>
+<div class="docs-tabs__panel" data-tab-label="Windows"><p class="docs-tabs__label">Windows</p><pre tabindex="0"><code class="language-powershell">composer ci
+composer proof:capture
+composer proof
+php bin\booster plan --path=C:\path\to\app
+php bin\booster run --path=C:\path\to\app --dry-run
+</code></pre></div></div>
+<p><code>booster plan</code> changes nothing and shows the ordered hops; <code>booster run --dry-run</code> previews the diffs without touching the tree. See <a href="commands.html">Commands</a> for every option.</p>
 <h2 id="related"><span class="docs-heading-tail"><span>Related</span><a class="docs-heading-link" aria-label="Link to this section" href="#related">#</a></span></h2>
 <ul>
 <li><a href="../checks.html">Checks</a></li>
@@ -128,7 +167,7 @@ composer proof
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/reference/strangler-sign-in.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Strangler sign-in</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/checks.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">Checks</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#last-run">Last run</a></li><li class="docs-toc__item"><a href="#the-real-output-page">The Real output page</a></li><li class="docs-toc__item"><a href="#proof-against-real-wayne-state-applications">Proof against real Wayne State applications</a></li><li class="docs-toc__item"><a href="#accessibility-and-secret-scanning">Accessibility and secret scanning</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#last-run">Last run</a></li><li class="docs-toc__item"><a href="#what-ran">What ran</a></li><li class="docs-toc__item"><a href="#results">Results</a></li><li class="docs-toc__item"><a href="#the-real-output-page">The Real output page</a></li><li class="docs-toc__item"><a href="#proof-against-real-wayne-state-applications">Proof against real Wayne State applications</a></li><li class="docs-toc__item"><a href="#accessibility-and-secret-scanning">Accessibility and secret scanning</a></li><li class="docs-toc__item"><a href="#what-this-does-not-prove">What this does not prove</a></li><li class="docs-toc__item"><a href="#run-it-on-your-own-repositories">Run it on your own repositories</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Booster <span data-docs-version>1.22.0</span></span>
