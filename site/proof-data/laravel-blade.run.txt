@@ -134,9 +134,10 @@ Baseline: SKIPPED (no tests ran in this run). A real run first runs your tests a
 
 Unique files across hops: 1. Later hops were previewed against the original tree, so the same file can appear in several hops.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-11-21
+Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-04
 (It needs Docker and a clean git folder. Commit or stash first.)
