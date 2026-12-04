@@ -11,6 +11,10 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-04
+
+After a run that raises the PHP floor, the report points at Parity, and the JSON report carries the same line as `parity_hint`. Every phar release ships a SHA-256 checksum, the hop-data robot's lease and token fixes land, Rector is capped at ~2.8.4, and the PROCTOR, SESAME and Preflight pins move.
+
 - Added: after a run that raised the PHP floor, the report ends with one `Next:` line pointing at Parity (Citadel on your own computer): `parity init` when the app has no `parity.json`, then `parity image get`, `parity up` and `parity test`. The JSON report carries it as `parity_hint` (null when the floor did not rise). Booster never runs Parity and writes no file for it.
 - Changed: CI pins Preflight 0.13.1 (components and the a11y checker copy). The a11y component's Playwright image moves to v1.65.1-noble, and the checker's packages follow: @axe-core/playwright 4.14.1 and playwright 1.65.1 (axe-core stays at 4.14.1, and the checker file itself is unchanged).
 - Changed: capped rector/rector at ~2.8.4 (was ^2.8). HopRegistry reads Rector's set constants in-process to decide which PHP hops to offer: each hop is gated on defined(Rector\Set\ValueObject\SetList::PHP_xx). MR !18 lock maintenance moved rector/rector 2.8.4 to 2.9.2 and left 276 tests red, every plan losing its PHP hops while the Laravel hops from the unchanged driftingly/rector-laravel stayed, consistent with the 2.9.x SetList no longer carrying those constants. Lift the cap once Booster stops reading Rector constants in-process or a Rector release restores them.

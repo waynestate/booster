@@ -28,6 +28,7 @@ Record the answers first: php bin/booster replay init --path=examples/laravel-wa
    Deprecated: the (boolean), (integer), (double) and (binary) casts, the backtick operator, __sleep() and __wakeup(), curl_close() and imagedestroy().
    Rector moves PDO driver constants such as PDO::MYSQL_ATTR_SSL_CA to Pdo\Mysql::ATTR_SSL_CA, inside PHP_VERSION_ID guards too. A guard such as (PHP_VERSION_ID >= 80500 ? Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA), which a stock Laravel config/database.php carries, then names one constant twice. It still works on the new floor; Booster leaves the guard in place, so shorten it to the first branch by hand if you like.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Nothing was changed.

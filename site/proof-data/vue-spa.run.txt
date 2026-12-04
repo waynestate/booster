@@ -38,6 +38,7 @@ Record the answers first: php bin/booster replay init --path=examples/vue-spa dr
    The tool lists the items it cannot fix; Booster keeps them in the hop result, so work through that list before you switch @vue/compat MODE to 3.
    The codemod needs @vue/compat in package.json, which the vue-27-to-compat hop installs; run that hop first.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Nothing was changed.

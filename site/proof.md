@@ -8,7 +8,7 @@ generator: Squire agent-ready
 
 # Real output, from Booster's own example apps
 
-Captured on 2026-11-21 with Booster 1.22.0. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-04 with Booster 1.23.0. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ## laravel-blade
 
@@ -22,7 +22,7 @@ BOOSTER plan for examples/laravel-blade
   PHP: 8.2 -> 8.5
   Laravel: 10 -> 13
   PHPUnit: 10 -> 13
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -82,8 +82,8 @@ https://github.com/sebastianbergmann/phpunit/issues/6052
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-04)
 ```
 
 ### Dry run
@@ -227,11 +227,12 @@ Baseline: SKIPPED (no tests ran in this run). A real run first runs your tests a
 
 Unique files across hops: 1. Later hops were previewed against the original tree, so the same file can appear in several hops.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-11-21
+Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-04
 (It needs Docker and a clean git folder. Commit or stash first.)
 ```
 
@@ -246,7 +247,7 @@ BOOSTER plan for examples/laravel-blade-vue
   app type: laravel-blade-vue
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -281,8 +282,8 @@ PHPStan scan: could not run
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-04)
 ```
 
 ### Dry run
@@ -325,6 +326,7 @@ Record the answers first: php bin/booster replay init --path=examples/laravel-bl
    The pin is a floor, not a ceiling: engines.node ">=26" still allows newer Node majors.
    Later front-end hops run in the same node:26 container, so this hop comes before them.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Nothing was changed.
@@ -341,7 +343,7 @@ BOOSTER plan for examples/laravel-inertia-vue
   app type: laravel-inertia-vue
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -379,8 +381,8 @@ PHPStan scan: could not run
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-04)
 ```
 
 ### Dry run
@@ -446,11 +448,12 @@ Record the answers first: php bin/booster replay init --path=examples/laravel-in
 
 Unique files across hops: 2. Later hops were previewed against the original tree, so the same file can appear in several hops.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-11-21
+Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-04
 (It needs Docker and a clean git folder. Commit or stash first.)
 ```
 
@@ -465,7 +468,7 @@ BOOSTER plan for examples/laravel-wayne-cas
   app type: laravel-blade
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -506,8 +509,8 @@ PHPStan on PHP 8.5: 16 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-04)
 ```
 
 ### Dry run
@@ -545,6 +548,7 @@ Record the answers first: php bin/booster replay init --path=examples/laravel-wa
    Deprecated: the (boolean), (integer), (double) and (binary) casts, the backtick operator, __sleep() and __wakeup(), curl_close() and imagedestroy().
    Rector moves PDO driver constants such as PDO::MYSQL_ATTR_SSL_CA to Pdo\Mysql::ATTR_SSL_CA, inside PHP_VERSION_ID guards too. A guard such as (PHP_VERSION_ID >= 80500 ? Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA), which a stock Laravel config/database.php carries, then names one constant twice. It still works on the new floor; Booster leaves the guard in place, so shorten it to the first branch by hand if you like.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Nothing was changed.
@@ -560,7 +564,7 @@ Nothing was changed.
 BOOSTER plan for examples/raw-php
   app type: raw-php
   PHP: 7.4 -> 8.5
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
@@ -605,8 +609,8 @@ PHPStan on PHP 8.5: 3 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-04)
 ```
 
 ### Dry run
@@ -692,11 +696,12 @@ Step 1 (php-74-to-80) is the hop most likely to change an answer: loose comparis
 
 Unique files across hops: 1. Later hops were previewed against the original tree, so the same file can appear in several hops.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-11-21
+Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-12-04
 (It needs Docker and a clean git folder. Commit or stash first.)
 ```
 
@@ -710,7 +715,7 @@ Next, if the edits look right: php bin/booster run --path=examples/raw-php --tod
 BOOSTER plan for examples/vue-spa
   app type: raw-php-vue
   PHP: 8.0 -> 8.5
-  policy: waynestate/creed 0.1.8 (today 2026-11-21)
+  policy: waynestate/creed 0.1.8 (today 2026-12-04)
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
@@ -750,8 +755,8 @@ PHPStan on PHP 8.5: no findings.
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-11-21 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-11-21)
+Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-04 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-04)
 ```
 
 ### Dry run
@@ -799,6 +804,7 @@ Record the answers first: php bin/booster replay init --path=examples/vue-spa dr
    The tool lists the items it cannot fix; Booster keeps them in the hop result, so work through that list before you switch @vue/compat MODE to 3.
    The codemod needs @vue/compat in package.json, which the vue-27-to-compat hop installs; run that hop first.
 
+Next: try the upgraded app on Citadel's own PHP 8.5 image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP 8.5 images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.
 RESULT: PASS (previewed, no tests ran)
 
 Nothing was changed.

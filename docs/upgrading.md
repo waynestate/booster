@@ -13,6 +13,23 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.23.0
+
+No hop was added or removed, and no exit code or flag changed. The JSON report gains one key.
+
+### What you see
+
+- **After a run that raised the PHP floor, the report ends with one `Next:` line that points at Parity** (`parity init`
+  when the app has no `parity.json`, then `parity image get`, `parity up` and `parity test`). The JSON report carries
+  the same line as `parity_hint`, `null` when the floor did not rise. Booster never runs Parity and writes no file for it.
+- **Every phar release ships `booster.phar.sha256`.** Check a download with `sha256sum -c booster.phar.sha256`
+  (`shasum -a 256 -c` on macOS); [Install](install.md) has the step.
+- **The sign-in migrations now require SESAME `^0.11`** in the app they write (was `^0.10.1`). An app that already
+  allows 0.11 or newer is left as it is.
+- **Pins moved.** PROCTOR is `^0.18` in Booster and its `deploy/` layer (was `^0.17`), so a project that requires
+  Booster with Composer next to PROCTOR `^0.17` needs PROCTOR `^0.18` first; the phar is not affected. rector/rector
+  is capped at `~2.8.4`, and CI pins Preflight 0.13.1.
+
 ## 1.22.0
 
 No hop was added or removed, and no exit code or flag changed. Booster's own repository sheds Squire's local-running kit
