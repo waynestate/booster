@@ -36,7 +36,7 @@ Citadel runs every `deployments/` script exactly once, in name order, and the le
 
 Booster's gate runs your tests on the new PHP in a plain PHP image with Citadel's extensions. That proves the code; it does not prove the server. [Parity](https://parity.apps.wayne.edu/) goes the rest of the way on your own computer: Citadel's own image, the same kind of proxy in front, and MySQL 5.6, so a query or a migration that Citadel's shared MySQL refuses fails on your laptop instead of on the next release. After a run that raised the PHP floor:
 
-1. Move the `image` in `parity.json` to one on the new PHP. The report's `Next:` line names the line, and `parity image list` shows the Citadel images Parity can run. No `parity.json` yet? `parity init` writes one from what is in the folder.
+1. Move the `image` in `parity.json` to one on the new PHP. The report's `Next:` line names the line, and `parity image list` shows the Citadel images Parity can run. No `parity.json` yet? `parity init` writes one from what is in the folder. The run report ends with a `Next:` line that says the same.
 2. Run the app, then test it through the proxy:
 
 ```sh
