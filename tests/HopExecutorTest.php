@@ -19,6 +19,7 @@ use Waynestate\Booster\Replay\ReplaySuggestion;
 use Waynestate\Booster\Report\TextWriter;
 use Waynestate\Booster\Run\BaselineResult;
 use Waynestate\Booster\Run\ComposerEditor;
+use Waynestate\Booster\Run\FloorFollowUps;
 use Waynestate\Booster\Run\HopExecutor;
 use Waynestate\Booster\Run\NodeRunner;
 use Waynestate\Booster\Run\ProcessResult;
@@ -2228,8 +2229,11 @@ final class HopExecutorTest extends TestCase
             $expected = 'Next: .gitlab-ci.yml:2 tests PHP 8.1 and 8.2, below the new floor 8.3: those jobs fail on the first push (Composer refuses to install below the floor). Drop them from the list.';
             self::assertSame([$expected], $report->floorNotes, $options->dryRun ? 'dry run' : 'real run');
             self::assertSame([$expected], $report->toArray()['floor_follow_ups']);
+            self::assertSame(FloorFollowUps::parityHint($dir, '8.3'), $report->parityHint);
+            self::assertSame($report->parityHint, $report->toArray()['parity_hint']);
             $text = (new TextWriter())->run($report);
             self::assertStringContainsString("The PHP floor rose, and these still name an older PHP. Booster leaves CI and deploy files to you:\n  " . $expected, $text);
+            self::assertStringContainsString((string) $report->parityHint, $text);
             self::assertSame("php-test:\n  php_versions: [\"8.1\", \"8.2\", \"8.3\"]\n", file_get_contents($dir . '/.gitlab-ci.yml'), 'Booster never edits the CI file');
         }
     }

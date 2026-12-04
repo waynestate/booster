@@ -847,7 +847,7 @@ edits CI or deploy files, so it lists them instead: a matrix entry below the flo
 Composer refuses to install below it, and an image below it can no longer run the app. A Citadel tag also carries a
 build revision (`8.5r3`) that Booster cannot know; for `parity.json`, `parity image list` shows the Citadel images
 Parity can run. A dry run lists them too, from the floor its last PHP step would set. The JSON report carries them
-as `floor_follow_ups`.
+as `floor_follow_ups`, and the Parity hint as `parity_hint`.
 
 Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move
 onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase

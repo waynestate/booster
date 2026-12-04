@@ -90,6 +90,26 @@ final class FloorFollowUps
         return $m[1] . '.' . $m[2];
     }
 
+    /**
+     * The one Parity line after a run that raised the PHP floor: try the upgraded app on Citadel's own image
+     * before the deploy. A hint only; Booster never runs Parity and writes no parity.json.
+     */
+    public static function parityHint(string $appPath, string $floor): string
+    {
+        if (is_file($appPath . '/parity.json')) {
+            return sprintf(
+                'Next: try the upgraded app on Citadel\'s own PHP %s image before you deploy it: parity image get, parity up, then parity test (Parity, https://parity.apps.wayne.edu/). Booster never runs it for you.',
+                $floor,
+            );
+        }
+
+        return sprintf(
+            'Next: try the upgraded app on Citadel\'s own PHP %s image before you deploy it with Parity (https://parity.apps.wayne.edu/): parity init writes parity.json from the folder (parity image list shows the PHP %s images to put in it), then parity image get, parity up and parity test. Booster never runs it for you.',
+            $floor,
+            $floor,
+        );
+    }
+
     /** @return list<string> the CI files the app has, relative to it */
     private static function ciFiles(string $appPath): array
     {

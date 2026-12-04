@@ -598,6 +598,9 @@ final class TextWriter
                 $lines[] = '  ' . self::clean($line);
             }
         }
+        if ($report->parityHint !== null) {
+            $lines[] = self::clean($report->parityHint);
+        }
         $vendored = $this->vendoredLibraries($report->plan);
         if ($vendored !== []) {
             $lines[] = '';

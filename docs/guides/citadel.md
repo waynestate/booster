@@ -46,7 +46,7 @@ MySQL refuses fails on your laptop instead of on the next release. After a run t
 
 1. Move the `image` in `parity.json` to one on the new PHP. The report's `Next:` line names the line, and
    `parity image list` shows the Citadel images Parity can run. No `parity.json` yet? `parity init` writes one from
-   what is in the folder.
+   what is in the folder. The run report ends with a `Next:` line that says the same.
 2. Run the app, then test it through the proxy:
 
 <!-- docs-test: skip needs Parity and a container engine -->

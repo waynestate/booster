@@ -29,6 +29,8 @@ final readonly class RunReport
         public array $deployNotes = [],
         /** @var list<string> "Next:" lines for CI and deploy files that still name a PHP below the floor this run raised (FloorFollowUps) */
         public array $floorNotes = [],
+        /** The one Parity line after a run that raised the PHP floor (FloorFollowUps::parityHint); null when the floor did not rise. */
+        public ?string $parityHint = null,
         /** The replay baseline (--replay): recorded, failed or skipped; null when the run did not replay. */
         public ?ReplayOutcome $replay = null,
         /** The rector/rector version that ran the hops, or null when no Rector hop ran. */
@@ -75,6 +77,7 @@ final readonly class RunReport
             'deploy_script' => $this->deployScript,
             'deploy_notes' => $this->deployNotes,
             'floor_follow_ups' => $this->floorNotes,
+            'parity_hint' => $this->parityHint,
             'rector_version' => $this->rectorVersion,
         ];
         // Only runs with --replay carry the key, so every other report keeps its shape.
