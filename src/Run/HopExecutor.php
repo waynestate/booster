@@ -373,7 +373,9 @@ final class HopExecutor
             ? new DeployScriptResult(null, [])
             : (new CitadelDeployScript())->decide($path, $lockBefore, (new \DateTimeImmutable('now'))->format('YmdHi'));
 
-        return new RunReport($plan, $options->dryRun, $baseline, $results, $proctor, $advisory, $comparison, testEnvKeys: $testEnvKeys, deployScript: $deploy->script, deployNotes: $deploy->lines, floorNotes: $this->floorFollowUps($plan, $path, $options, $results), replay: $replay, rectorVersion: $this->ranRector ? $this->rector->installedVersion() : null, replaySuggestion: $replaySuggestion, regate: $regate);
+        $floor = $this->raisedFloor($plan, $path, $options, $results);
+
+        return new RunReport($plan, $options->dryRun, $baseline, $results, $proctor, $advisory, $comparison, testEnvKeys: $testEnvKeys, deployScript: $deploy->script, deployNotes: $deploy->lines, floorNotes: $this->floorFollowUps($plan, $path, $options, $results), parityHint: $floor === null ? null : FloorFollowUps::parityHint($path, $floor), replay: $replay, rectorVersion: $this->ranRector ? $this->rector->installedVersion() : null, replaySuggestion: $replaySuggestion, regate: $regate);
     }
 
     /** Whether the plan has a step for $hopId. */
@@ -492,17 +494,14 @@ final class HopExecutor
     }
 
     /**
-     * The Next lines for the places that still name a PHP below the floor
-     * this run raised: the CI matrix and the deploy kit's images. A real run
-     * reads the floor composer.json states now (a stopped hop's edit stays,
-     * so it counts too); a dry run takes the last PHP step it previewed.
-     * Nothing when the floor did not rise.
+     * The floor this run raised the app to (major.minor), or null when it did
+     * not rise: a real run reads the floor composer.json states now (a
+     * stopped hop's edit stays, so it counts too); a dry run takes the last
+     * PHP step it previewed.
      *
      * @param list<StepResult> $results
-     *
-     * @return list<string>
      */
-    private function floorFollowUps(Plan $plan, string $path, RunOptions $options, array $results): array
+    private function raisedFloor(Plan $plan, string $path, RunOptions $options, array $results): ?string
     {
         $floor = null;
         if ($options->dryRun) {
@@ -521,6 +520,25 @@ final class HopExecutor
         }
         $start = $plan->project->manifestPhp;
         if ($floor === null || ($start !== null && version_compare($floor, $start, '<='))) {
+            return null;
+        }
+
+        return $floor;
+    }
+
+    /**
+     * The Next lines for the places that still name a PHP below the floor
+     * this run raised: the CI matrix and the deploy kit's images. Nothing
+     * when the floor did not rise.
+     *
+     * @param list<StepResult> $results
+     *
+     * @return list<string>
+     */
+    private function floorFollowUps(Plan $plan, string $path, RunOptions $options, array $results): array
+    {
+        $floor = $this->raisedFloor($plan, $path, $options, $results);
+        if ($floor === null) {
             return [];
         }
 
