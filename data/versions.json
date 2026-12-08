@@ -1,5 +1,5 @@
 {
-    "generated_on": "2026-10-29",
+    "generated_on": "2026-12-08",
     "php": [
         "5.5",
         "5.6",
@@ -34,9 +34,9 @@
         "13"
     ],
     "node_pin_target": "26",
-    "vite_version": "^8.3",
+    "vite_version": "^8.4",
     "laravel_vite_plugin_version": "^3.2",
-    "vue_plugin_version": "^6.0",
+    "vue_plugin_version": "^6.1",
     "tailwind_upgrade_version": "4.3.3",
     "tailwind_version": "^4.1",
     "typescript_version": "^6.0",
