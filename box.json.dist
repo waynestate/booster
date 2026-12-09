@@ -11,6 +11,8 @@
         "docker/Dockerfile",
         "docker/cakephp-upgrade/Dockerfile",
         "docker/cakephp-upgrade/app-autoload.php",
+        "docker/patches/php8.6/imagick-3.8.1-php86.patch",
+        "docker/patches/php8.6/redis-6.3.0-php86.patch",
         "resources/policy.schema.json",
         "resources/replay/client.php",
         "resources/replay/router.php",
