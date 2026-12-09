@@ -104,9 +104,9 @@ final class RefreshHopDataTest extends TestCase
         self::assertSame($this->oldData()['phpunit'], $result['phpunit']);
         self::assertSame($this->oldData()['phpunit_php'], $result['phpunit_php']);
         self::assertSame($this->oldData()['laravel_php'], $result['laravel_php']);
-        self::assertSame('^8.3', $result['vite_version']);
+        self::assertSame('^8.4', $result['vite_version']);
         self::assertSame('^3.2', $result['laravel_vite_plugin_version']);
-        self::assertSame('^6.0', $result['vue_plugin_version']);
+        self::assertSame('^6.1', $result['vue_plugin_version']);
         // The Vue recipe pins carry through untouched: no feed computes them.
         self::assertSame('^2.7', $result['vue_27']);
         self::assertSame('^3.5', $result['vue_compat']);

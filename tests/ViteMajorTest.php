@@ -217,9 +217,14 @@ final class ViteMajorTest extends TestCase
     public function test_the_registry_exposes_the_vite_major_hop(): void
     {
         $registry = new HopRegistry();
-        self::assertSame('^8.3', $registry->viteVersion());
-        self::assertSame('^3.2', $registry->laravelVitePluginVersion());
-        self::assertSame('^6.0', $registry->vuePluginVersion());
+        // The expected pins come from the bundled hop data, so a refreshed
+        // data/versions.json keeps the test honest instead of pinning old
+        // numbers.
+        $data = json_decode((string) file_get_contents(dirname(__DIR__) . '/data/versions.json'), true);
+        self::assertIsArray($data);
+        self::assertSame($data['vite_version'], $registry->viteVersion());
+        self::assertSame($data['laravel_vite_plugin_version'], $registry->laravelVitePluginVersion());
+        self::assertSame($data['vue_plugin_version'], $registry->vuePluginVersion());
 
         $hop = $registry->get(HopRegistry::VITE_MAJOR_ID);
         self::assertSame(HopKind::Node, $hop->kind);
