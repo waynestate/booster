@@ -22,6 +22,7 @@ This page lists every hop Booster knows; the list is generated from the hop data
 | `php-82-to-83` | php | 8.2 | 8.3 | Move PHP 8.2 code to PHP 8.3. |
 | `php-83-to-84` | php | 8.3 | 8.4 | Move PHP 8.3 code to PHP 8.4. |
 | `php-84-to-85` | php | 8.4 | 8.5 | Move PHP 8.4 code to PHP 8.5. |
+| `php-85-to-86` | php | 8.5 | 8.6 | Move PHP 8.5 code to PHP 8.6. |
 | `laravel-5.8-to-6` | laravel | 5.8 | 6 | Move a Laravel 5.8 app to Laravel 6. |
 | `laravel-6-to-7` | laravel | 6 | 7 | Move a Laravel 6 app to Laravel 7. |
 | `laravel-7-to-8` | laravel | 7 | 8 | Move a Laravel 7 app to Laravel 8. |

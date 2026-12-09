@@ -34,6 +34,7 @@ Playbooks:
 - `booster-php-82-to-83`: Move PHP 8.2 code to PHP 8.3.
 - `booster-php-83-to-84`: Move PHP 8.3 code to PHP 8.4.
 - `booster-php-84-to-85`: Move PHP 8.4 code to PHP 8.5.
+- `booster-php-85-to-86`: Move PHP 8.5 code to PHP 8.6.
 - `booster-laravel-5.8-to-6`: Move a Laravel 5.8 app to Laravel 6.
 - `booster-laravel-6-to-7`: Move a Laravel 6 app to Laravel 7.
 - `booster-laravel-7-to-8`: Move a Laravel 7 app to Laravel 8.
