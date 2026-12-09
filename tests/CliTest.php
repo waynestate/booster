@@ -171,7 +171,8 @@ final class CliTest extends TestCase
 
     public function test_plan_json_is_machine_readable(): void
     {
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--format' => 'json'], $this->cleanPhpcsFake());
+        // Laravel 13 runs to PHP 8.5, so pin the PHP target; the test is about the JSON shape.
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--to-php' => '8.5', '--format' => 'json'], $this->cleanPhpcsFake());
         $data = json_decode($out, true);
 
         self::assertSame(0, $exit);
@@ -192,7 +193,8 @@ final class CliTest extends TestCase
             'require' => ['php' => '^8.3', 'laravel/framework' => '^12.0', 'acme/not-on-packagist' => '^1.0'],
         ]));
 
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true, '--format' => 'json']);
+        // Laravel 13 runs to PHP 8.5, so pin the PHP target; the test is about the skipped check.
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--to-php' => '8.5', '--no-scan' => true, '--no-package-check' => true, '--format' => 'json']);
         $data = json_decode($out, true);
 
         self::assertSame(0, $exit);
@@ -203,8 +205,11 @@ final class CliTest extends TestCase
     {
         $policy = $this->tempDir() . '/policy.json';
         $json = json_decode((string) file_get_contents(PolicyLocator::defaultPath()), true);
+        // Retire the two newest lines so the modified policy's newest target is 8.4.
         $json['components']['php']['versions']['8.5']['security_until'] = '2020-01-01';
         $json['components']['php']['versions']['8.5']['active_until'] = '2020-01-01';
+        $json['components']['php']['versions']['8.6']['security_until'] = '2020-01-01';
+        $json['components']['php']['versions']['8.6']['active_until'] = '2020-01-01';
         file_put_contents($policy, json_encode($json));
 
         [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('raw-php'), '--today' => self::TODAY, '--policy' => $policy, '--format' => 'json'], $this->cleanPhpcsFake());
@@ -258,8 +263,9 @@ final class CliTest extends TestCase
 
     public function test_plan_with_no_steps_says_there_is_nothing_to_run(): void
     {
+        // The app sits on the newest line the policy supports, so the plan has no steps.
         $dir = $this->tempDir();
-        file_put_contents($dir . '/composer.json', json_encode(['require' => ['php' => '^8.5']]));
+        file_put_contents($dir . '/composer.json', json_encode(['require' => ['php' => '^8.6']]));
 
         [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true]);
 
@@ -695,7 +701,7 @@ final class CliTest extends TestCase
 
         [, $json] = $this->booster(['command' => 'hops', '--format' => 'json']);
         $hops = json_decode($json, true)['hops'];
-        self::assertCount(44, $hops);
+        self::assertCount(45, $hops);
         $byId = [];
         foreach ($hops as $hop) {
             $byId[$hop['id']] = $hop;
@@ -857,20 +863,21 @@ final class CliTest extends TestCase
         ]));
 
         // laravel/boost is a real package, so the dependency check would reach
-        // for it; these plans are about the boost report, not the wire.
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true]);
+        // for it; these plans are about the boost report, not the wire. Laravel 13
+        // runs to PHP 8.5, so every plan pins --to-php 8.5.
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--to-php' => '8.5', '--no-scan' => true, '--no-package-check' => true]);
         self::assertSame(0, $exit);
         self::assertStringContainsString('Laravel Boost found: the playbooks include Boost prompts.', $out);
 
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--no-scan' => true]);
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--to-php' => '8.5', '--no-scan' => true]);
         self::assertSame(0, $exit);
         self::assertStringNotContainsString('Laravel Boost found', $out);
 
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true, '--format' => 'json']);
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--to-php' => '8.5', '--no-scan' => true, '--no-package-check' => true, '--format' => 'json']);
         self::assertSame(0, $exit);
         self::assertTrue(json_decode($out, true)['project']['boost']);
 
-        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--no-scan' => true, '--format' => 'json']);
+        [$exit, $out] = $this->booster(['command' => 'plan', '--path' => $this->example('laravel-blade'), '--today' => self::TODAY, '--to-php' => '8.5', '--no-scan' => true, '--format' => 'json']);
         self::assertSame(0, $exit);
         self::assertFalse(json_decode($out, true)['project']['boost']);
     }

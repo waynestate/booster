@@ -290,7 +290,8 @@ final class HopRegistryTest extends PhpUnitTestCase
 
         self::assertSame('5.6', $registry->nextPhp('5.5'));
         self::assertSame('8.0', $registry->nextPhp('7.4'));
-        self::assertNull($registry->nextPhp('8.5'));
+        self::assertSame('8.6', $registry->nextPhp('8.5'));
+        self::assertNull($registry->nextPhp('8.6'));
         self::assertNull($registry->nextPhp('4.0'));
         self::assertSame('6', $registry->nextLaravel('5.8'));
         self::assertSame('13', $registry->nextLaravel('12'));
