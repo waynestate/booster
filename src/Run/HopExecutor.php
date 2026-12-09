@@ -877,10 +877,11 @@ final class HopExecutor
                         // The app's vendor/ still holds an older Laravel, so Rector cannot see the
                         // classes this hop's rules work on. Name that and point at the earlier hops
                         // instead of a wall of "class not found" errors; a real run must still stop.
+                        // $prepass is null here: only PHP hops get the pre-pass.
                         return new StepResult($step->number, $hop->id, StepResult::PREVIEWED, [...self::prepassFiles($prepass), ...$preview->files], [sprintf(
                             "Can't preview %s yet: the app's vendor/ is from an older Laravel, so Rector cannot see the classes this hop uses. Apply the earlier Laravel hops (and composer update), then dry-run again.",
                             $hop->id,
-                        ), ...$notes], true, $prepass?->files() ?? []);
+                        ), ...$notes], true, []);
                     }
 
                     return new StepResult($step->number, $hop->id, StepResult::ERROR, [...self::prepassFiles($prepass), ...$preview->files], ['Rector reported errors; nothing was changed.', ...self::refusals($stopErrors), ...$notes], false, $prepass?->files() ?? []);

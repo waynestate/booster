@@ -408,7 +408,10 @@ final class Planner
         }
 
         for ($guard = 0; $guard < 64; $guard++) {
-            $nextLaravel = $laravel !== null && $toLaravel !== null && $laravel !== $toLaravel ? $this->registry->nextLaravel($laravel) : null;
+            // $toLaravel is non-null whenever $laravel is: both come from
+            // $fromLaravel, $toLaravel is never changed after, and $laravel
+            // is only ever reassigned to a non-null version.
+            $nextLaravel = $laravel !== null && $laravel !== $toLaravel ? $this->registry->nextLaravel($laravel) : null;
             $nextPhpunit = $phpunit !== null && $toPhpunit !== null && $phpunit !== $toPhpunit ? $this->registry->nextPhpunit($phpunit) : null;
             $nextPhp = $php !== $toPhp ? $this->registry->nextPhp($php) : null;
 
@@ -559,12 +562,14 @@ final class Planner
         if ($stoppedByFramework && $frameworkRange !== null) {
             // A line with a framework hop that was skipped or left out holds
             // until that hop runs; only a line with no hop at all (CakePHP 3,
-            // Slim 2) is one Booster cannot move yet.
-            $held = $framework !== null && $line !== null && $frameworkTarget !== null ? $this->frameworkHopFor($framework, $line, $frameworkTarget) : null;
+            // Slim 2) is one Booster cannot move yet. $framework and $line
+            // are non-null wherever $frameworkRange is: the range is only
+            // known for a framework app sitting on a known line.
+            $held = $frameworkTarget !== null ? $this->frameworkHopFor($framework, $line, $frameworkTarget) : null;
             // A Slim 4 line below the target has a hop in the registry (the
             // slim-3-to-4 one), it just does not start from Slim 4, so "no
             // Slim hop" would be untrue: say the minor move is by hand.
-            $slimFourMinor = $held === null && $framework === 'slim' && $line !== null && explode('.', $line)[0] === '4'
+            $slimFourMinor = $held === null && $framework === 'slim' && explode('.', $line)[0] === '4'
                 && $this->registry->has(HopRegistry::SLIM_3_TO_4_ID)
                 && version_compare($line, $this->registry->get(HopRegistry::SLIM_3_TO_4_ID)->to, '<');
             $warnings[] = $slimFourMinor

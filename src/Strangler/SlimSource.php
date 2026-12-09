@@ -30,7 +30,9 @@ final class SlimSource
     public readonly array $imports;
 
     /** @var list<array{int, int, string, ?string}> body "{", body "}", fully qualified name, parent class (resolved) */
-    public readonly array $classes;
+    // Not readonly: readClasses() resolves names through classAt(), which reads
+    // this property while the constructor is still filling it in.
+    public array $classes;
 
     /** @var array<string, array{int, int}> lower-cased "fqcn::method" to its body "{" and "}" */
     public readonly array $methods;
