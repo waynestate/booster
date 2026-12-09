@@ -1,6 +1,6 @@
 #!/bin/sh
 # Site accessibility gate: Preflight's a11y checker (vendored in
-# tools/a11y/check.mjs from Preflight 0.13.1, pinned by tests/A11yCheckerPinTest.php),
+# tools/a11y/check.mjs from Preflight 0.13.2, pinned by tests/A11yCheckerPinTest.php),
 # run in Docker so no host browser is needed. The same image, tags, color
 # schemes and widths as the a11y-site CI job, so a page that passes here
 # passes CI. Linux and macOS; on Windows use scripts/a11y.ps1, or this script
@@ -29,9 +29,9 @@ else
 fi
 
 # The a11y component's image default, digest included (templates/a11y/template.yml
-# of Preflight 0.13.1). Its tag sets the playwright npm version, so the package
+# of Preflight 0.13.2). Its tag sets the playwright npm version, so the package
 # and the image's browsers always match.
-IMAGE="mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579"
+IMAGE="mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
 PW=$(printf '%s\n' "$IMAGE" | sed -n 's/^.*playwright:v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*$/\1/p')
 
 # The a11y-site CI job's inputs, as JSON for the checker.
