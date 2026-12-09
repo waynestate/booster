@@ -21,10 +21,6 @@ FROM composer:${COMPOSER_VERSION} AS composer
 # 3.8.1) do not compile on 8.6 as shipped, so the 8.6 branch builds them from
 # these tag archives with the remirepo patches in docker/patches/php8.6/. Drop
 # the patches once phpredis and imagick publish releases that support 8.6.
-ARG REDIS_VERSION=6.3.0
-ARG REDIS_SHA256=cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad
-ARG IMAGICK_VERSION=3.8.1
-ARG IMAGICK_SHA256=b0e9279ddf6e75a8c6b4068e16daec0475427dbca7ce2e144e30a51a88aa5ddc
 FROM php:${PHP_VERSION}-cli
 ARG REDIS_VERSION=6.3.0
 ARG REDIS_SHA256=cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad
