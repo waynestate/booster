@@ -1,19 +1,22 @@
 {
     "squire": "Written by Squire. Commit this file: `vendor/bin/squire init --check` reads it to report drift.",
-    "version": "0.12.0",
+    "version": "0.13.1",
     "target": "raw",
     "groups": [
         "release",
         "images"
     ],
+    "php": "8.6r1",
     "files": {
         ".gitattributes": "07f729566e34bd85d04516625a5aa8edeaa603908a81ed530c4b1b29ea1e558b",
-        ".squire/Dockerfile": "89eacb3e9fffa83dcf5204f9ae7372d23dacfe4f868ea86977b7ce415c7f6406",
+        ".squire/Dockerfile": "b53dc88de5537e1c27d01a4bd7e435adcb316c845f3615e56495eda8339152e8",
         ".squire/Dockerfile.dockerignore": "6ccbb5a302475dd6322dc9f46057f98d0a5db59e5cfcc334d956df862d5da6fe",
         ".squire/apache-hardening.conf": "90b34b9e687cc2868af785629a4d790e90424e375a2a56ab84cfa7def7773939",
-        ".squire/base-fallback.Dockerfile": "2e7ce679cf84136926747ae77f3cba16ad5b80660571fcfaae9892ccb9b9403d",
+        ".squire/base-fallback.Dockerfile": "d19f1cf31b0462d42747d2437ea772f34c1346e50ef66f676fe599dcbe454f5c",
         ".squire/fallback/citadel-apache-entrypoint": "061f6da51ba784c5820d8ba33d923c3eb14950006969a24adc83fb86c56db223",
         ".squire/fallback/citadel-deploy": "4203eb9458ab6910156622735da2ca026e2ac50420598c64e98cf3ef66603b90",
+        ".squire/fallback/patches/php8.6/README.md": "82136c6c7ee47e688918da0743d498f21bc30379a70c45f49827beef64052258",
+        ".squire/fallback/patches/php8.6/redis-6.3.0-php86.patch": "2bd48f0e39a69e81e2b8f1717cab5070d154a8bd1e3edfcc28f0c71d8c5c4183",
         ".squire/php-web.ini": "4a584cdb8f7fb5c14458897e7019267a7d435bc3490d86f7eb40745f4c22e1a1",
         ".squire/php.ini": "a69b49858d17f8e595e0ebe64b929eceebe6955f9e7343a70754ba44a4d99780",
         ".squire/portable.Dockerfile": "1ebe444ea3bf1b06ca443740b5a2de1d5bef3f8dd7846d381057ed50748bb818",
@@ -27,6 +30,6 @@
         "health.php": "8d3b203f53bd436ccbe7177471547866b8800471043c979ea2f0251aaae0b3b4",
         "oracle-check.php": "7a0553430bb0c5868e7c754da5fab4c0f907a3f55a0766e9fb8a9fe1a45153e4",
         "public/up.php": "84d1b3d8823fcd5519fbe92988f822ce68cdc05eff2c889814deb3f33982600a",
-        "scripts/release.sh": "8e7f01c3d325025c2bade05051dc23816104ef5855d94c5064dcb66424578cc7"
+        "scripts/release.sh": "b13db7c48e59e1982242a65515235fe5031782d05e9d56cd253e0d6820ecac2f"
     }
 }

@@ -11,6 +11,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Changed: Squire kit 0.13.1, fallback base on PHP 8.6.
+
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
 
 - Changed: SlimMover's shadow check identifies routes with spl_object_id instead of spl_object_hash, and two CakeUpgradeRunnerTest data providers use PHPUnit attributes instead of doc comments; both clear PHP 8.6 deprecations.
