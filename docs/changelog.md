@@ -11,6 +11,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
+
 ## [1.23.0] - 2026-12-04
 
 After a run that raises the PHP floor, the report points at Parity, and the JSON report carries the same line as `parity_hint`. Every phar release ships a SHA-256 checksum, the hop-data robot's lease and token fixes land, Rector is capped at ~2.8.4, and the PROCTOR, SESAME and Preflight pins move.
