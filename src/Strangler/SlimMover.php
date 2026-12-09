@@ -636,12 +636,12 @@ final class SlimMover implements AddsComposerPackages, Mover
                 $moved[(string) ($entry['id'] ?? '')] = true;
             }
         }
-        $mine = array_map(static fn(SlimRoute $r): string => spl_object_hash($r), $scan['routes'][$unit->id]);
+        $mine = array_map(static fn(SlimRoute $r): int => spl_object_id($r), $scan['routes'][$unit->id]);
         $order = [];
         foreach ($scan['routes'] as $id => $list) {
             if (!str_starts_with($id, 'FORM ')) {
                 foreach ($list as $r) {
-                    $order[spl_object_hash($r)] = count($order);
+                    $order[spl_object_id($r)] = count($order);
                 }
             }
         }
@@ -660,13 +660,13 @@ final class SlimMover implements AddsComposerPackages, Mover
                     continue;
                 }
                 foreach ($others as $other) {
-                    if (in_array(spl_object_hash($other), $mine, true) || array_intersect($other->methods, $route->methods) === []) {
+                    if (in_array(spl_object_id($other), $mine, true) || array_intersect($other->methods, $route->methods) === []) {
                         continue;
                     }
                     $op = SlimPattern::convert($other->pattern);
                     $static = !str_contains($op->uri, '{');
                     $path = $static ? SlimPattern::idPath($op->uri) : SlimPattern::sample($op->uri, $op->wheres);
-                    $earlier = ($order[spl_object_hash($other)] ?? PHP_INT_MAX) < ($order[spl_object_hash($route)] ?? 0);
+                    $earlier = ($order[spl_object_id($other)] ?? PHP_INT_MAX) < ($order[spl_object_id($route)] ?? 0);
                     if ($path !== null && ($static || $earlier) && preg_match($regex, $path) === 1) {
                         $out[] = ['file' => 'legacy/' . $route->file, 'line' => $route->line, 'reason' => $unit->id . ' would also catch ' . ($owner[$id] ?? $id) . ' (legacy/' . $other->file . ':' . $other->line . '), which stays in legacy; move that unit first'];
                     }

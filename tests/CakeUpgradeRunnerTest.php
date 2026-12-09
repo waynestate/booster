@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Waynestate\Booster\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Waynestate\Booster\Run\CacheMount;
 use Waynestate\Booster\Run\CakeUpgradeRunner;
 use Waynestate\Booster\Run\ProcessResult;
@@ -41,9 +42,7 @@ final class CakeUpgradeRunnerTest extends TestCase
         self::assertSame('/srv/my app/vendor:/app/vendor:ro', $command[6]);
     }
 
-    /**
-     * @dataProvider invalidRuleSets
-     */
+    #[DataProvider('invalidRuleSets')]
     public function test_an_invalid_rule_set_is_refused(string $ruleSet): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -63,9 +62,7 @@ final class CakeUpgradeRunnerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider unsafeSubdirs
-     */
+    #[DataProvider('unsafeSubdirs')]
     public function test_an_unsafe_subdir_is_refused(string $subdir): void
     {
         $this->expectException(\InvalidArgumentException::class);
