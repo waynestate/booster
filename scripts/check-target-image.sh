@@ -15,7 +15,7 @@
 #      (jessie's archive is signed only by expired keys, so it is skipped),
 #   6. prints `OK <v>` when all of that holds.
 #
-# Usage: scripts/check-target-image.sh [php-version ...]   (default: 8.3 8.4 8.5)
+# Usage: scripts/check-target-image.sh [php-version ...]   (default: 8.3 8.4 8.5 8.6)
 # The old images: scripts/check-target-image.sh 5.5 5.6 7.0 7.1 7.2 7.3 7.4 8.0
 #
 # The first build downloads Oracle Instant Client for oci8, so allow a few
@@ -32,7 +32,7 @@ cd "$ROOT"
 
 VERSIONS=("$@")
 if [ ${#VERSIONS[@]} -eq 0 ]; then
-    VERSIONS=(8.3 8.4 8.5)
+    VERSIONS=(8.3 8.4 8.5 8.6)
 fi
 
 # Citadel's extension set, copied exactly. php -m prints them one per line,
