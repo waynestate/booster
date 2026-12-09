@@ -1,5 +1,5 @@
 # Site accessibility gate: Preflight's a11y checker (vendored in
-# tools/a11y/check.mjs from Preflight 0.14.0, pinned by tests/A11yCheckerPinTest.php),
+# tools/a11y/check.mjs from Preflight 0.15.0, pinned by tests/A11yCheckerPinTest.php),
 # run in Docker so no host browser is needed. The same image, tags, color
 # schemes and widths as the a11y-site CI job, so a page that passes here
 # passes CI. Windows PowerShell 5.1 and PowerShell 7; on Linux and macOS use
@@ -18,7 +18,7 @@ Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 New-Item -ItemType Directory -Force -Path 'tools/a11y/node_modules' | Out-Null
 
 # The a11y component's image default, digest included (templates/a11y/template.yml
-# of Preflight 0.14.0). Its tag sets the playwright npm version, so the package
+# of Preflight 0.15.0). Its tag sets the playwright npm version, so the package
 # and the image's browsers always match.
 $image = "mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
 $pw = ([regex]::Match($image, 'playwright:v(\d+\.\d+\.\d+)')).Groups[1].Value

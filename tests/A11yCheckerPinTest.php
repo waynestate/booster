@@ -14,7 +14,7 @@ namespace Waynestate\Booster\Tests;
 final class A11yCheckerPinTest extends TestCase
 {
     /** Preflight tag the vendored checker comes from (the checker is unchanged since 0.3.1). */
-    private const PREFLIGHT_TAG = '0.14.0';
+    private const PREFLIGHT_TAG = '0.15.0';
 
     /** SHA-256 of tools/a11y/check.mjs at that tag. */
     private const CHECKER_SHA256 = '6157b304445d9d21079f12b99c1c610eeb53f16bfcb5b1b3c1bd391ddb1c8b9d';
