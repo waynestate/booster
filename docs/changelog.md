@@ -11,6 +11,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
+
 - Changed: SlimMover's shadow check identifies routes with spl_object_id instead of spl_object_hash, and two CakeUpgradeRunnerTest data providers use PHPUnit attributes instead of doc comments; both clear PHP 8.6 deprecations.
 
 - Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
