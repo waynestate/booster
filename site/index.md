@@ -423,6 +423,7 @@ WELD is the Wayne State application stack. Booster is its upgrade layer, and it 
 - BoosterMoves apps forward, one dose at a time.You are here
 - [Squire](https://squire.apps.wayne.edu/)Carries the release out the door.
 - [Parity](https://parity.apps.wayne.edu/)Citadel on your computer: `parity up` runs the upgraded app on Citadel's own image and MySQL 5.6 before you deploy.
+- PEREGRINEMarkdown to accessible PDF (in development, no release yet).
 - [Rollcall](https://rollcall.apps.wayne.edu/)Every app answers “present”, with its PHP version.
 - [ADVISOR](https://advisor.apps.wayne.edu/)An MCP server your agent can ask about the stack.
 - [Drawbridge](https://drawbridge.apps.wayne.edu/)The sign-in gateway, lowered on request.

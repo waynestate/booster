@@ -47,6 +47,9 @@
 <h2 id="unreleased"><span class="docs-heading-tail"><span>[Unreleased]</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
 <li>
+<p>Changed: PEREGRINE joins the cast lists (in development, no release or site yet).</p>
+</li>
+<li>
 <p>Changed: the gate's target image (<code>docker/Dockerfile</code>) builds PHP 8.6 (ZTS, Debian trixie) and its default PHP_VERSION is now 8.6. On 8.6 it builds mbstring (the base image lacks it), restores pecl from PHP's bundled installer, installs the other extensions with install-php-extensions (oci8 included), and builds phpredis 6.3.0 and imagick 3.8.1 from their pinned tag archives with the remirepo patches in <code>docker/patches/php8.6/</code> until both projects ship releases that support 8.6. xdebug and pcov are not part of the image. Older PHP lines build as before; <code>scripts/check-target-image.sh</code> now defaults to 8.3 through 8.6.</p>
 </li>
 <li>
