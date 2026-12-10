@@ -13,6 +13,7 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 ## \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+- Changed: the front page team keeps three across on a tablet again, with Booster's own card on a row of its own, so the cards are wide enough to read and every row is full (four across on a desktop, two on a phone).
 - Changed: the gate's target image (`docker/Dockerfile`) builds PHP 8.6 (ZTS, Debian trixie) and its default PHP_VERSION is now 8.6. On 8.6 it builds mbstring (the base image lacks it), restores pecl from PHP's bundled installer, installs the other extensions with install-php-extensions (oci8 included), and builds phpredis 6.3.0 and imagick 3.8.1 from their pinned tag archives with the remirepo patches in `docker/patches/php8.6/` until both projects ship releases that support 8.6. xdebug and pcov are not part of the image. Older PHP lines build as before; `scripts/check-target-image.sh` now defaults to 8.3 through 8.6.
 - Changed: Squire kit 0.13.1, fallback base on PHP 8.6.
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.

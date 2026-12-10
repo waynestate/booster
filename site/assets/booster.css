@@ -1956,6 +1956,13 @@ html:not(.motion) .dose__no,
   .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
   .sequence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .never { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Three across on a tablet: Booster's own card takes a whole row of its own,
+     between the nine parts before it and the six after, so sixteen parts make
+     six full rows. */
+  .team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .member--self { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 1rem; }
+  .member--self .member__name { margin-block-start: 0; }
+  .member--self .member__here { margin-block-start: 0; margin-inline-start: auto; align-self: center; }
   .card__head { grid-template-columns: minmax(0, 1fr); }
   .card__cols, .dose { grid-template-columns: 2.6rem minmax(0, 1.5fr) minmax(0, 1fr) 7rem; }
   .card__cols span:nth-child(4), .dose__gate { display: none; }
@@ -2001,8 +2008,11 @@ html:not(.motion) .dose__no,
   .masthead__nav a:not(.masthead__install) { display: none; }
   .sequence,
   .never { grid-template-columns: minmax(0, 1fr); }
-  /* Two across: sixteen parts make eight full rows. */
+  /* Two across: sixteen parts make eight full rows, Booster's own card in its turn. */
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member--self { grid-column: auto; flex-direction: column; align-items: stretch; }
+  .member--self .member__name { margin-block-start: 0.3rem; }
+  .member--self .member__here { margin-block-start: auto; margin-inline-start: 0; align-self: flex-start; }
   .card { padding: 0 1rem 0 2.2rem; }
   .card__holes { inline-size: 1.4rem; }
   .card__fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
