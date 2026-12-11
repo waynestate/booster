@@ -73,7 +73,7 @@ WELD is the Wayne State application stack. Booster is its upgrade layer.
 | Sourdough | The starters |
 | Squire | The Citadel deploy kit; the layer that serves this repo's front page is one |
 | Parity | Citadel on your computer: its PHP image, its proxy and MySQL 5.6, so an app that works here works on Citadel. Try an upgraded app there before you deploy it |
-| PEREGRINE | Markdown to accessible PDF (in development, no release yet) |
+| PEREGRINE | Plain Markdown in, branded, accessible PDF out |
 | Preflight | The CI templates |
 | Pinstripe | The coding standard |
 | Booster | This project: moves apps forward |
@@ -1188,7 +1188,7 @@ Found a security problem? See [SECURITY.md](SECURITY.md); please do not open a p
   <a href="https://github.com/waynestate/sourdough" title="Sourdough"><img src="docs/readme/cast/sourdough.png" width="40" alt="Sourdough"></a>
   <a href="https://github.com/waynestate/squire" title="Squire"><img src="docs/readme/cast/squire.png" width="40" alt="Squire"></a>
   <a href="https://git.wayne.edu/enterprise-apps/parity" title="Parity"><img src="docs/readme/cast/parity.png" width="40" alt="Parity"></a>
-  <img src="docs/readme/cast/peregrine.png" width="40" alt="PEREGRINE" title="PEREGRINE">
+  <a href="https://git.wayne.edu/enterprise-apps/peregrine" title="PEREGRINE"><img src="docs/readme/cast/peregrine.png" width="40" alt="PEREGRINE"></a>
   <a href="https://github.com/waynestate/preflight" title="Preflight"><img src="docs/readme/cast/preflight.png" width="40" alt="Preflight"></a>
   <a href="https://github.com/waynestate/pinstripe" title="Pinstripe"><img src="docs/readme/cast/pinstripe.png" width="40" alt="Pinstripe"></a>
   <a href="https://github.com/waynestate/booster" title="Booster"><img src="docs/readme/cast/booster.png" width="40" alt="Booster"></a>
