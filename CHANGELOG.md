@@ -4,6 +4,7 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
 - Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), the front page links its name to peregrine.apps.wayne.edu, and the parts tables in the README and docs drop "in development, no release yet".
 - Changed: the README's cast strip catches up with the class: Parity and PEREGRINE join it after Squire (sixteen parts, like every sibling README), and the readme-art kit makes their tiles. PEREGRINE has no link while it is in development.
 - Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
