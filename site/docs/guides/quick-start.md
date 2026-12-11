@@ -29,7 +29,7 @@ Booster prints its progress lines on standard error. In Windows PowerShell they 
 
 ## What a run does by default [#](https://booster.apps.wayne.edu/docs/guides/quick-start.html#what-a-run-does-by-default)
 
-You can run `detect`, `plan` and `run` on an app with nothing after `--path`. Booster then goes as far as it safely can on its own: it climbs to the newest PHP and Laravel that CREED's policy supports today, which is PHP 8.5 and Laravel 13 as of this writing (the policy file is the source of truth, not this page).
+You can run `detect`, `plan` and `run` on an app with nothing after `--path`. Booster then goes as far as it safely can on its own: it climbs to the newest PHP and Laravel that CREED's policy supports today, which is PHP 8.6 (Citadel offers 8.6r1) and Laravel 13 (the policy file is the source of truth, not this page).
 
 | Command | With no other flags |
 | --- | --- |
