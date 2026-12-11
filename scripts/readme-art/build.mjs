@@ -94,6 +94,8 @@ const CAST = [
   "helmet",
   "sourdough",
   "squire",
+  "parity",
+  "peregrine",
   "preflight",
   "pinstripe",
   "booster",

@@ -4,6 +4,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Changed: the README's cast strip catches up with the class: Parity and PEREGRINE join it after Squire (sixteen parts, like every sibling README), and the readme-art kit makes their tiles. PEREGRINE has no link while it is in development.
+- Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
 - Changed: the front page team keeps three across on a tablet again, with Booster's own card on a row of its own, so the cards are wide enough to read and every row is full (four across on a desktop, two on a phone).
 
