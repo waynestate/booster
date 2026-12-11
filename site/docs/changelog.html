@@ -403,7 +403,7 @@
 <h3 id="changed-1"><span class="docs-heading-tail"><span>Changed</span><a class="docs-heading-link" aria-label="Link to this section" href="#changed-1">#</a></span></h3>
 <ul>
 <li>The front page's deploy layer (<code>deploy/</code>) runs Squire's kit 0.5.0 (was 0.3.4): <code>oracle-check.php</code> arrives, <code>scripts/release.sh</code>, <code>scripts/parity.ps1</code> and <code>.squire/base-fallback.Dockerfile</code> take the new templates, and <code>docker-compose.squire.yml</code>, which Renovate had edited, is Squire's template again, so <code>squire init --check</code> passes. <code>site/assets/stack-env.js</code> takes the stack's one copy, with bindingless catch blocks.</li>
-<li>The canonical repository is git.wayne.edu (ADR-0021); docs, links and package metadata no longer point at the archived nougat copy.</li>
+<li>The canonical repository is git.wayne.edu (ADR-0021); docs, links and package metadata no longer point at the archived copy.</li>
 </ul>
 <h3 id="fixed-1"><span class="docs-heading-tail"><span>Fixed</span><a class="docs-heading-link" aria-label="Link to this section" href="#fixed-1">#</a></span></h3>
 <ul>
@@ -501,7 +501,7 @@
 <h2 id="1-8-0-2026-11-03">[1.8.0] - <span class="docs-heading-tail"><span>2026-11-03</span><a class="docs-heading-link" aria-label="Link to this section" href="#1-8-0-2026-11-03">#</a></span></h2>
 <h3 id="changed-6"><span class="docs-heading-tail"><span>Changed</span><a class="docs-heading-link" aria-label="Link to this section" href="#changed-6">#</a></span></h3>
 <ul>
-<li>Changed: docs and package metadata name nougat as the canonical repository, with git.wayne.edu and GitHub as read-only mirrors, until git.wayne.edu has CI runners.</li>
+<li>Changed: docs and package metadata name the previous server as the canonical repository, with git.wayne.edu and GitHub as read-only mirrors, until git.wayne.edu has CI runners.</li>
 <li>The advisory scans bundle their tools: phpstan/phpstan, squizlabs/php_codesniffer, phpcompatibility/php-compatibility and waynestate/pinstripe moved from require-dev to require, so plan and scan run them from the PHAR or a clone without installing anything into the app. When Booster runs its own vendor/bin/phpcs it points PHP_CodeSniffer at the bundled standard with --runtime-set installed_paths; the skip messages now say to reinstall Booster's dependencies instead of editing the app's composer.json.</li>
 <li>The plan and scan text reports speak plainly: an automatic step no longer carries the internal <code>[target-image-tests]</code> label and instead says &quot;After this step your tests run in Docker.&quot; after its summary; a step you do by hand is marked <code>[manual: you do this one by hand]</code>; the advisory scan line reads &quot;PHPCompatibility check for PHP X: N errors, M warnings.&quot; with singular counts (&quot;1 error&quot;, &quot;1 warning&quot;) instead of &quot;Will break on PHP X&quot;; and packages the dependency check cannot reach are reported as &quot;not on Packagist or unreachable&quot; instead of &quot;offline&quot;. JSON output is unchanged.</li>
 <li>User-facing text uses US spelling (behavior, color, license and so on); command and JSON key names are unchanged.</li>
