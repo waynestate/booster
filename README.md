@@ -85,6 +85,20 @@ WELD is the Wayne State application stack. Booster is its upgrade layer.
 It works for all five permutations of the stack: raw PHP, raw PHP with a Vue SPA, Laravel with Blade, Laravel with
 Blade and Vue islands, and Laravel with Inertia and Vue.
 
+<!-- getting-access:start -->
+## Getting access
+
+Five things stand between you and the first command. Three are one-time setup; two only matter when your app goes live.
+
+1. **The VPN.** Off campus, git.wayne.edu over SSH works only while GlobalProtect (the WSU VPN) is connected. A "connection timed out" on port 22 means the VPN is down.
+2. **A git.wayne.edu sign-in.** Either an SSH key added to your git.wayne.edu profile, or HTTPS with Git's credential manager (it asks once, then remembers).
+3. **The `enterprise-apps` group.** Ask Enterprise Applications to add you. Playbook (which `sourdough new` reads) and `images` (which `parity image get` reads) are private, so without it git answers "not found".
+4. **A registered CAS service URL**, only for a deployed app (local work signs in with the fake driver). The CAS administrators register it: send them your app's public URL.
+5. **A Citadel app**, only when you deploy. The Citadel administrators create it.
+
+Not live yet: DRAWBRIDGE (the sign-in gateway in front of Citadel apps) and the Entra roles that come with it. Apps sign in with CAS today.
+<!-- getting-access:end -->
+
 ## Install
 
 Run Booster from inside the app you want to upgrade: `--path` defaults to `.`, so `booster plan` needs no flags.
@@ -237,7 +251,7 @@ Booster prints its progress lines on standard error. In Windows PowerShell they 
 
 ### What a run does by default
 
-You can run `detect`, `plan` and `run` on an app with nothing after `--path`. Booster then goes as far as it safely can on its own: it climbs to the newest PHP and Laravel that CREED's policy supports today, which is PHP 8.5 and Laravel 13 as of this writing (the policy file is the source of truth, not this page).
+You can run `detect`, `plan` and `run` on an app with nothing after `--path`. Booster then goes as far as it safely can on its own: it climbs to the newest PHP and Laravel that CREED's policy supports today, which is PHP 8.6 (Citadel offers 8.6r1) and Laravel 13 (the policy file is the source of truth, not this page).
 
 | Command | With no other flags |
 | --- | --- |
