@@ -69,7 +69,9 @@
         "docs": "php bin/docs-site.php",
         "docs:check": "php bin/docs-site.php --check",
         "proof": "php bin/build-proof.php",
-        "proof:capture": "php bin/build-proof.php --capture"
+        "proof:capture": "php bin/build-proof.php --capture",
+        "stack-parts": "@php ../advisor/bin/advisor stack-parts --write=README.md",
+        "stack-parts:check": "@php ../advisor/bin/advisor stack-parts --check=README.md"
     },
     "scripts-descriptions": {
         "ci": "Run every CI check: manifest, tests, style, static analysis, audit, hop data freshness, agent-ready files, the Real output page, docs site",
@@ -78,7 +80,9 @@
         "docs": "Build the documentation site in site/docs/ from docs/ (Squire's docs kit).",
         "docs:check": "Fail when the committed pages in site/docs/ drift from docs/, or a page references an image that is missing.",
         "proof": "Rewrite site/proof.html, the Real output page, from the captured output in site/proof-data.",
-        "proof:capture": "Re-run Booster on every example app and re-capture site/proof-data (needs Docker; then run composer proof)."
+        "proof:capture": "Re-run Booster on every example app and re-capture site/proof-data (needs Docker; then run composer proof).",
+        "stack-parts": "Rewrite the parts table in README.md from ADVISOR's parts list. Needs ADVISOR cloned beside this repo (../advisor).",
+        "stack-parts:check": "Fail when the parts table in README.md no longer matches ADVISOR's parts list. Needs ../advisor; CI's stack-parts job installs it."
     },
     "bin": [
         "bin/booster"
