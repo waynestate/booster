@@ -48,6 +48,8 @@
 <ul>
 <li>
 <p>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. It replaces the hand-written table, so a new part is one edit in ADVISOR, not one per README. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</p>
+</li>
+<li>
 <p>Fixed: a new Sourdough app's plan no longer reports its own <code>src/Oracle.php</code> and <code>oracle-check.php</code> as 19 &quot;<code>oci_*()</code> is removed since PHP 8.4&quot; errors (weld#3). The PHPCompatibility scan now also counts <code>ext-oci8</code> under composer.json's <code>suggest</code>, and reads the Citadel image from the Squire kit's <code>.squire/Dockerfile</code> (what Sourdough ships today) and from Parity's <code>parity.json</code>; Citadel's PHP images install oci8 from PECL. Those findings are left out with a one-line note saying how many and why, now also when the reason is the <code>ext-oci8</code> declaration.</p>
 </li>
 <li>
