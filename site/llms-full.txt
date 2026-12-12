@@ -64,24 +64,26 @@ the diff and merges it.
 
 WELD is the Wayne State application stack. Booster is its upgrade layer.
 
-| Part | Job |
+| Part | What it is |
 |---|---|
-| WayneUI (project 0) | The interface layer every other part builds on |
-| CREED | The version policy (`policy.json`) Booster reads |
-| PROCTOR | Measures an app against that policy; the gate runs it before the first hop and after the last |
-| SESAME | Auth; Booster can swap `wayne-cas` for it |
-| HELMET | The baseline runtime |
-| Sourdough | The starters |
-| Squire | The Citadel deploy kit; the layer that serves this repo's front page is one |
-| Parity | Citadel on your computer: its PHP image, its proxy and MySQL 5.6, so an app that works here works on Citadel. Try an upgraded app there before you deploy it |
-| PEREGRINE | Plain Markdown in, branded, accessible PDF out |
-| Preflight | The CI templates |
-| Pinstripe | The coding standard |
-| Booster | This project: moves apps forward |
-| Rollcall | The fleet census: which apps run what, and how close each is to end of life |
-| Drawbridge | The one OpenID Connect front door for the Citadel |
-| ADVISOR | The read-only MCP server that answers a coding agent's stack questions |
-| WELD | The Laravel starter app with the rest of the stack already set up |
+| **WayneUI** | interface (project 0) |
+| **CREED** | version policy and written standards |
+| **PROCTOR** | checks an app |
+| **SESAME** | sign-in inside the app |
+| **HELMET** | runtime baseline |
+| **Sourdough** | starter |
+| **Preflight** | CI components |
+| **Pinstripe** | coding standard |
+| **Booster** | upgrades |
+| **Rollcall** | fleet census |
+| **Drawbridge** | sign-in gateway |
+| **Squire** | deploy kit |
+| **Parity** | Citadel on your computer |
+| **PEREGRINE** | Markdown to accessible PDF |
+| **ADVISOR** | MCP server |
+| **WELD** | the Laravel starter app |
+
+The table is generated from ADVISOR's parts list: with ADVISOR cloned beside this repo, `composer stack-parts` rewrites it, and the `stack-parts` CI job fails when it drifts.
 
 It works for all five permutations of the stack: raw PHP, raw PHP with a Vue SPA, Laravel with Blade, Laravel with
 Blade and Vue islands, and Laravel with Inertia and Vue.
@@ -1615,6 +1617,7 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ### \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. It replaces the hand-written table, so a new part is one edit in ADVISOR, not one per README. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 - Docs: the README carries the Getting access section (VPN, git.wayne.edu sign-in, the enterprise-apps group, CAS and Citadel registration).
 - Docs: the quick start names PHP 8.6 and Laravel 13 as the current lines.
 - Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
