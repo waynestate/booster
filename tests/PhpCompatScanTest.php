@@ -334,7 +334,7 @@ final class PhpCompatScanTest extends TestCase
         self::assertSame(2, $array['errors']);
         self::assertSame(0, $array['warnings']);
         self::assertSame([
-            'Left out 1 "oci_*() is removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
+            'Left out 1 "oci_*() and OCI_* removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
         ], $array['hints']);
     }
 
@@ -422,7 +422,7 @@ final class PhpCompatScanTest extends TestCase
         self::assertSame(200, $scan->findings[0]->line);
         self::assertSame('PHPCompatibility.FunctionUse.RemovedFunctions.mysql_connectRemoved', $scan->findings[0]->source);
         self::assertSame([
-            'Left out 1 "oci_*() is removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
+            'Left out 1 "oci_*() and OCI_* removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
         ], $scan->hints);
     }
 
@@ -471,11 +471,50 @@ final class PhpCompatScanTest extends TestCase
     }
 
     /**
+     * The Oracle findings a fresh Sourdough app draws: one oci function PHP
+     * 8.4 moved to PECL and the two oci8 constants it moved with it, the way
+     * phpcs reports them.
+     *
+     * @return array<string, mixed>
+     */
+    private function ociConstantsJson(string $app): array
+    {
+        return $this->phpcsJson([
+            $app . '/oracle-check.php' => [
+                'errors' => 3,
+                'warnings' => 0,
+                'messages' => [
+                    ['message' => 'Function oci_connect() is removed since PHP 8.4', 'source' => 'PHPCompatibility.FunctionUse.RemovedFunctions.oci_connectRemoved', 'severity' => 5, 'fixable' => false, 'type' => 'ERROR', 'line' => 10, 'column' => 9],
+                    ['message' => 'The constant "OCI_FETCHSTATEMENT_BY_ROW" is removed since PHP 8.4', 'source' => 'PHPCompatibility.Constants.RemovedConstants.oci_fetchstatement_by_rowRemoved', 'severity' => 5, 'fixable' => false, 'type' => 'ERROR', 'line' => 40, 'column' => 9],
+                    ['message' => 'The constant "OCI_ASSOC" is removed since PHP 8.4', 'source' => 'PHPCompatibility.Constants.RemovedConstants.oci_assocRemoved', 'severity' => 5, 'fixable' => false, 'type' => 'ERROR', 'line' => 50, 'column' => 9],
+                ],
+            ],
+        ]);
+    }
+
+    /**
      * @return array{list<string>, list<string>} "line:source" of each finding the scan kept, and its hints
      */
     private function ociScan(string $app): array
     {
-        $json = $this->ociJson($app);
+        return $this->runOciScan($app, $this->ociJson($app));
+    }
+
+    /**
+     * @return array{list<string>, list<string>} "line:source" of each finding the scan kept, and its hints
+     */
+    private function ociConstantsScan(string $app): array
+    {
+        return $this->runOciScan($app, $this->ociConstantsJson($app));
+    }
+
+    /**
+     * @param array<string, mixed> $json
+     *
+     * @return array{list<string>, list<string>} "line:source" of each finding the scan kept, and its hints
+     */
+    private function runOciScan(string $app, array $json): array
+    {
         $fake = $this->phpcsFake(static fn(): ProcessResult => new ProcessResult(1, (string) json_encode($json), ''));
         $scan = (new PhpCompatScan($fake))->scan($app, '8.4');
         self::assertTrue($scan->ok);
@@ -507,7 +546,7 @@ final class PhpCompatScanTest extends TestCase
                 '30:PHPCompatibility.FunctionUse.RemovedFunctions.mysql_connectRemoved',
             ], $kept, $kitFile);
             self::assertSame([
-                'Left out 1 "oci_*() is removed since PHP 8.4" finding: the app deploys on Citadel (citadel/php-apache in ' . $kitFile . '), and Citadel\'s PHP images install oci8 from PECL.',
+                'Left out 1 "oci_*() and OCI_* removed since PHP 8.4" finding: the app deploys on Citadel (citadel/php-apache in ' . $kitFile . '), and Citadel\'s PHP images install oci8 from PECL.',
             ], $hints, $kitFile);
         }
     }
@@ -521,7 +560,7 @@ final class PhpCompatScanTest extends TestCase
 
         self::assertCount(3, $kept);
         self::assertCount(1, $hints);
-        self::assertStringStartsWith('The oci_*() lines mean PHP 8.4 moved oci8 out of its own download and into PECL', $hints[0]);
+        self::assertStringStartsWith('The oci_*() and OCI_* lines mean PHP 8.4 moved oci8 out of its own download and into PECL', $hints[0]);
         self::assertStringContainsString('Declare ext-oci8 in composer.json', $hints[0]);
     }
 
@@ -540,8 +579,61 @@ final class PhpCompatScanTest extends TestCase
         ], $kept);
         // Both reasons hold here; the declaration is the more direct one.
         self::assertSame([
-            'Left out 1 "oci_*() is removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
+            'Left out 1 "oci_*() and OCI_* removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
         ], $hints);
+    }
+
+    public function test_a_citadel_kit_leaves_out_the_oci_constants_too(): void
+    {
+        $app = $this->tempDir();
+        file_put_contents($app . '/.env.squire.example', "SQUIRE_BASE_IMAGE=citadel/php-apache:8.4r5\n");
+
+        [$kept, $hints] = $this->ociConstantsScan($app);
+
+        self::assertSame([], $kept);
+        self::assertSame([
+            'Left out 3 "oci_*() and OCI_* removed since PHP 8.4" findings: the app deploys on Citadel (citadel/php-apache in .env.squire.example), and Citadel\'s PHP images install oci8 from PECL.',
+        ], $hints);
+    }
+
+    public function test_without_a_kit_or_ext_oci8_the_oci_function_and_constant_findings_stay(): void
+    {
+        $app = $this->tempDir();
+
+        [$kept, $hints] = $this->ociConstantsScan($app);
+
+        self::assertCount(3, $kept);
+        self::assertContains('10:PHPCompatibility.FunctionUse.RemovedFunctions.oci_connectRemoved', $kept);
+        self::assertContains('40:PHPCompatibility.Constants.RemovedConstants.oci_fetchstatement_by_rowRemoved', $kept);
+        self::assertContains('50:PHPCompatibility.Constants.RemovedConstants.oci_assocRemoved', $kept);
+        self::assertCount(1, $hints);
+        self::assertStringStartsWith('The oci_*() and OCI_* lines mean', $hints[0]);
+    }
+
+    public function test_an_oci_constant_removed_before_php_8_4_stays_even_with_ext_oci8(): void
+    {
+        $app = $this->tempDir();
+        file_put_contents($app . '/composer.json', (string) json_encode(['require' => ['ext-oci8' => '*']]));
+        $json = $this->phpcsJson([
+            $app . '/oracle-check.php' => [
+                'errors' => 2,
+                'warnings' => 0,
+                'messages' => [
+                    ['message' => 'The constant "OCI_DEFAULT" is removed since PHP 8.0', 'source' => 'PHPCompatibility.Constants.RemovedConstants.oci_defaultRemoved', 'severity' => 5, 'fixable' => false, 'type' => 'ERROR', 'line' => 40, 'column' => 9],
+                    ['message' => 'Function oci_error() is removed since PHP 8.4', 'source' => 'PHPCompatibility.FunctionUse.RemovedFunctions.oci_errorRemoved', 'severity' => 5, 'fixable' => false, 'type' => 'ERROR', 'line' => 50, 'column' => 9],
+                ],
+            ],
+        ]);
+        $fake = $this->phpcsFake(static fn(): ProcessResult => new ProcessResult(1, (string) json_encode($json), ''));
+
+        $scan = (new PhpCompatScan($fake))->scan($app, '8.4');
+
+        self::assertTrue($scan->ok);
+        self::assertCount(1, $scan->findings);
+        self::assertSame('PHPCompatibility.Constants.RemovedConstants.oci_defaultRemoved', $scan->findings[0]->source);
+        self::assertSame([
+            'Left out 1 "oci_*() and OCI_* removed since PHP 8.4" finding: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
+        ], $scan->hints);
     }
 
     public function test_an_app_without_oci_calls_gets_no_oci_hint(): void

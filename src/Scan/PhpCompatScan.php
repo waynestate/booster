@@ -36,12 +36,13 @@ final class PhpCompatScan
     private const IGNORE_PATTERN = '(?:^|/)(?:vendor|node_modules|storage)(?:/|\z)';
 
     /**
-     * "Function oci_connect() is removed since PHP 8.4": the sniff's way of
+     * "Function oci_connect() is removed since PHP 8.4" and
+     * 'The constant "OCI_ASSOC" is removed since PHP 8.4': the sniff's way of
      * saying PHP 8.4 moved the oci8 extension out of its own download and
-     * into PECL. Only 8.4: an oci function removed earlier is gone from the
-     * PECL extension too, so that finding always stays.
+     * into PECL. Only 8.4: an oci function or constant removed earlier is
+     * gone from the PECL extension too, so that finding always stays.
      */
-    private const OCI_MOVED_TO_PECL = '/^Function oci\w*\(\) is removed since PHP 8\.4\b/i';
+    private const OCI_MOVED_TO_PECL = '/^(?:Function oci\w*\(\)|The constant "OCI\w*") is removed since PHP 8\.4\b/i';
 
     /**
      * The files that name the Citadel image an app deploys on: the Squire kit
@@ -411,20 +412,20 @@ final class PhpCompatScan
         if ($ociLeftOut > 0) {
             if ($oci8Declared) {
                 $hints[] = sprintf(
-                    'Left out %d "oci_*() is removed since PHP 8.4" %s: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
+                    'Left out %d "oci_*() and OCI_* removed since PHP 8.4" %s: the app declares ext-oci8 in composer.json, and the PECL extension provides the functions.',
                     $ociLeftOut,
                     $ociLeftOut === 1 ? 'finding' : 'findings',
                 );
             } else {
                 $hints[] = sprintf(
-                    'Left out %d "oci_*() is removed since PHP 8.4" %s: the app deploys on Citadel (citadel/php-apache in %s), and Citadel\'s PHP images install oci8 from PECL.',
+                    'Left out %d "oci_*() and OCI_* removed since PHP 8.4" %s: the app deploys on Citadel (citadel/php-apache in %s), and Citadel\'s PHP images install oci8 from PECL.',
                     $ociLeftOut,
                     $ociLeftOut === 1 ? 'finding' : 'findings',
                     $citadelKit,
                 );
             }
         } elseif ($ociKept > 0) {
-            $hints[] = 'The oci_*() lines mean PHP 8.4 moved oci8 out of its own download and into PECL, not that Oracle support is gone. Citadel\'s PHP images install it, so on Citadel they are not breaks; on another image, install the PECL extension. Declare ext-oci8 in composer.json (require, require-dev, suggest or config.platform) and the scan leaves them out.';
+            $hints[] = 'The oci_*() and OCI_* lines mean PHP 8.4 moved oci8 out of its own download and into PECL, not that Oracle support is gone. Citadel\'s PHP images install it, so on Citadel they are not breaks; on another image, install the PECL extension. Declare ext-oci8 in composer.json (require, require-dev, suggest or config.platform) and the scan leaves them out.';
         }
 
         return ScanResult::ok($testVersion, $findings, $hints);
