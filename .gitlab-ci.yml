@@ -145,15 +145,15 @@ release:
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
 
 # The parts table in README.md is ADVISOR's, not ours: this job installs
-# ADVISOR's latest release beside the checkout (../advisor) and runs its
-# stack-parts check. A part ADVISOR adds turns this job red until
-# `composer stack-parts` rewrites the block. It takes the latest
-# release on purpose: the parts list is the thing being checked, not a tool
-# to pin.
+# ADVISOR beside the checkout (../advisor) and runs its stack-parts check.
+# ADVISOR is pinned to one release, like every other tool here: a part a
+# newer ADVISOR adds turns this job red only after the pin moves,
+# and it stays red until `composer stack-parts` rewrites the block. Move the pin with each
+# ADVISOR release.
 stack-parts:
   extends: .composer-cache
   image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
   script:
     - rm -rf ../advisor
-    - composer create-project waynestate/advisor ../advisor --no-dev --no-scripts --no-interaction --no-progress --prefer-dist
+    - composer create-project waynestate/advisor ../advisor 1.0.3 --no-dev --no-scripts --no-interaction --no-progress --prefer-dist
     - composer stack-parts:check

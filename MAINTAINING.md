@@ -154,4 +154,5 @@ an issue on git.wayne.edu. Internal runbook (accounts, tokens, mirrors): ask Ent
 The parts table in `README.md` (between the `stack-parts` markers) is generated from ADVISOR's parts list
 (`generator/projects.seed.json` in ADVISOR). Never edit it by hand: change the seed in ADVISOR, then, with ADVISOR
 cloned beside this repo as `../advisor`, run `composer stack-parts` and commit the README. `composer stack-parts:check` is the
-same check the `stack-parts` CI job runs against ADVISOR's latest release.
+same check the `stack-parts` CI job runs against the ADVISOR release it pins (1.0.3 in `.gitlab-ci.yml`); move that pin
+when ADVISOR releases, and regenerate the table in the same commit.
