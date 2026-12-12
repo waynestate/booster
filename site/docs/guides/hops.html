@@ -46,6 +46,9 @@
 <p>On PHP hops a pre-pass runs first: PHP 4 era <code>$a = &amp;new Foo();</code> becomes a plain assignment, because PHP 7 and newer
 refuse to compile the old spelling and Rector would never get a parse tree. The report lists the rewrites per file
 under <code>Pre-pass fixes:</code>.</p>
+<p>Neither the pre-pass nor Rector touches WayneUI's standalone build: <code>wayne-ui.php</code> in a directory named <code>public</code>, at
+any depth, is the file WayneUI's Start here page tells you to download and keep as it is, so no hop rewrites it and a
+dry run shows no diff for it. Laravel's <code>config/wayne-ui.php</code> is your own code and gets the hops like the rest.</p>
 <ol>
 <li>Rector runs as a dry run. If it reports errors, the run stops before anything is written. So does a hop that would
 change more than 200 files, unless an interactive run confirms it after showing the per-rule summary; an explicit
