@@ -13,6 +13,12 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.1
+
+Nothing to do. No hop, exit code, flag or JSON key changed. A new Sourdough app's plan no longer lists the `OCI_*`
+constants as errors, the same way 1.24.0 left out the `oci_*()` functions; the hint now reads "`oci_*()` and `OCI_*`
+removed since PHP 8.4".
+
 ## 1.24.0
 
 No hop was added or removed, and no exit code or flag changed. The JSON plan gains one key.

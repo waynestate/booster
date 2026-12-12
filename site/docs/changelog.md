@@ -12,6 +12,12 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## \[1.24.1\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-1-2026-12-12)
+
+A fresh Sourdough app's plan no longer lists the `OCI_*` constants as errors.
+
+- Fixed: a fresh Sourdough app's plan no longer lists the `OCI_*` constants as errors. The PHPCompatibility scan now leaves out the constants PHP 8.4 moved to PECL with the oci8 extension (such as `OCI_FETCHSTATEMENT_BY_ROW` and `OCI_ASSOC`) the same way it leaves out the `oci_*()` functions (the hint now reads "`oci_*()` and `OCI_*` removed since PHP 8.4"): left out and counted when the app declares `ext-oci8` or deploys on Citadel's image, kept when a constant was removed before 8.4.
+
 ## \[1.24.0\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-0-2026-12-12)
 
 On a Laravel app, `booster plan` plans again with no options once the policy lists PHP 8.6 before Laravel does. A new Sourdough app's plan stops reporting false `oci_*()` errors and a diff of `public/wayne-ui.php` (weld#3), and the plan header says when the hops can wait. The README gets the stack's parts table and a Getting access section, PEREGRINE joins the cast, the gate image builds PHP 8.6, and the Preflight and Squire pins move.
