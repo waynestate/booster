@@ -181,6 +181,33 @@ final class NewByReferenceFixerTest extends TestCase
         }
     }
 
+    public function test_fix_tree_never_touches_the_vendored_wayne_ui_build(): void
+    {
+        $dir = $this->tempDir();
+        $snippet = "<?php \$a = &new Foo();\n";
+        foreach (['public', 'sub/public', 'config', 'notpublic', 'src'] as $sub) {
+            mkdir($dir . '/' . $sub, 0775, true);
+        }
+        foreach ([
+            'public/wayne-ui.php' => $snippet,
+            'sub/public/wayne-ui.php' => $snippet,
+            'config/wayne-ui.php' => $snippet,
+            'notpublic/wayne-ui.php' => $snippet,
+            'src/App.php' => $snippet,
+        ] as $relative => $content) {
+            file_put_contents($dir . '/' . $relative, $content);
+        }
+
+        $result = $this->fixer()->fixTree($dir, true);
+
+        // Only the file under a directory named exactly public is WayneUI's
+        // download; config/wayne-ui.php and notpublic/ are the app's code.
+        self::assertSame(['config/wayne-ui.php', 'notpublic/wayne-ui.php', 'src/App.php'], array_column($result->files(), 'file'));
+        self::assertSame(3, $result->changedCount());
+        self::assertSame($snippet, (string) file_get_contents($dir . '/public/wayne-ui.php'));
+        self::assertSame($snippet, (string) file_get_contents($dir . '/sub/public/wayne-ui.php'));
+    }
+
     public function test_fix_tree_without_write_only_reports(): void
     {
         $dir = $this->tempDir();

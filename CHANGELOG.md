@@ -4,6 +4,9 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+- Fixed: a new Sourdough app's plan no longer reports its own `src/Oracle.php` and `oracle-check.php` as 19 "`oci_*()` is removed since PHP 8.4" errors (weld#3). The PHPCompatibility scan now also counts `ext-oci8` under composer.json's `suggest`, and reads the Citadel image from the Squire kit's `.squire/Dockerfile` (what Sourdough ships today) and from Parity's `parity.json`; Citadel's PHP images install oci8 from PECL. Those findings are left out with a one-line note saying how many and why, now also when the reason is the `ext-oci8` declaration.
+- Fixed: the pre-pass and Rector leave WayneUI's standalone build alone (`wayne-ui.php` in a directory named `public`, at any depth), so a dry run no longer shows a diff of the file the Start here page tells you to download as-is (weld#3). Laravel's `config/wayne-ui.php` still gets the hops.
+- Added: when every PHP and Laravel line the app runs today is still supported by the CREED policy, the plan header says the hops can wait, with the earliest security end date (`Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.`). The hops stay in the plan; a JSON plan carries the line as `hops_optional`. CakePHP and Slim apps get no line, because the policy has no dates for those lines.
 - Docs: the README carries the Getting access section (VPN, git.wayne.edu sign-in, the enterprise-apps group, CAS and Citadel registration).
 - Docs: the quick start names PHP 8.6 and Laravel 13 as the current lines.
 

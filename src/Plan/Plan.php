@@ -18,6 +18,7 @@ final readonly class Plan
      * @param list<string>          $warnings
      * @param list<PackageCheck>    $packageChecks
      * @param list<VendoredLibrary> $vendoredLibraries hand-copied libraries found under the app's vendor directories
+     * @param string|null           $hopsOptional the header line saying the hops can wait while the CREED policy still supports the app's current PHP and Laravel, or null
      */
     public function __construct(
         public Project $project,
@@ -33,6 +34,7 @@ final readonly class Plan
         public array $vendoredLibraries = [],
         public ?string $fromPhp = null,
         public ?string $frameworkTarget = null,
+        public ?string $hopsOptional = null,
     ) {}
 
     /**
@@ -60,6 +62,9 @@ final readonly class Plan
         }
         if ($this->frameworkTarget !== null) {
             $array['framework_target'] = $this->frameworkTarget;
+        }
+        if ($this->hopsOptional !== null) {
+            $array['hops_optional'] = $this->hopsOptional;
         }
 
         return $array;

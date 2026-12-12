@@ -83,6 +83,49 @@ final class RectorRunner
     }
 
     /**
+     * WayneUI's standalone PHP build, vendored on purpose: the Start here page
+     * tells the reader to download it into public/, so Booster leaves it byte
+     * for byte alone, whichever hops run (a fresh Sourdough app's dry run used
+     * to show a PHP 8.4 diff of it, weld#3). Found in every directory named
+     * exactly public, at any depth; a wayne-ui.php anywhere else, such as
+     * Laravel's config/wayne-ui.php, is the app's own code. Same walk as
+     * VendoredDirs: vendor, node_modules and .git are never entered, and
+     * symlinks are not followed.
+     *
+     * @return list<string> absolute paths in the same "$appPath/..." form as the other skip entries, sorted
+     */
+    private static function vendoredWayneUi(string $appPath): array
+    {
+        $appPath = rtrim($appPath, '/\\');
+        $found = [];
+        $stack = [''];
+        while (($relative = array_pop($stack)) !== null) {
+            $handle = @opendir($relative === '' ? $appPath : $appPath . '/' . $relative);
+            if ($handle === false) {
+                continue;
+            }
+            while (($entry = readdir($handle)) !== false) {
+                if ($entry === '.' || $entry === '..' || $entry === '.git' || $entry === 'vendor' || $entry === 'node_modules') {
+                    continue;
+                }
+                $child = $relative === '' ? $entry : $relative . '/' . $entry;
+                $full = $appPath . '/' . $child;
+                if (is_link($full) || !is_dir($full)) {
+                    continue;
+                }
+                if ($entry === 'public' && is_file($full . '/wayne-ui.php')) {
+                    $found[] = $full . '/wayne-ui.php';
+                }
+                $stack[] = $child;
+            }
+            closedir($handle);
+        }
+        sort($found);
+
+        return $found;
+    }
+
+    /**
      * @param string  $phpTarget     the PHP version the rules may assume (major.minor); Rector otherwise reads the old version from the app composer.json and skips the new rules
      * @param ?string $laravelTarget the Laravel major the version-bound rules should assume, or null for a non-Laravel app
      * @param ?string $phpunitTarget the PHPUnit major the version-bound rules should assume, or null for a non-PhpUnit hop
@@ -133,7 +176,7 @@ final class RectorRunner
             'BOOSTER_RECTOR_CACHE' => RunScratch::dir('rector-cache/' . $hop->id),
             'BOOSTER_RECTOR_CONTAINER_CACHE' => RunScratch::dir('rector-container'),
             'BOOSTER_RECTOR_SKIP_DIRS' => json_encode(array_map(static fn(string $d): string => $appPath . '/' . $d, $vendored), JSON_THROW_ON_ERROR),
-            'BOOSTER_RECTOR_SKIP_FILES' => json_encode([...array_map(static fn(string $f): string => $appPath . '/' . $f, $invalid), ...self::untouchedBridge($appPath)], JSON_THROW_ON_ERROR),
+            'BOOSTER_RECTOR_SKIP_FILES' => json_encode([...array_map(static fn(string $f): string => $appPath . '/' . $f, $invalid), ...self::untouchedBridge($appPath), ...self::vendoredWayneUi($appPath)], JSON_THROW_ON_ERROR),
         ] + RunScratch::tempEnv();
 
         // Laravel rules need Laravel's classes to recognise a Model or a Controller, so a Laravel
@@ -550,7 +593,7 @@ final class RectorRunner
      */
     private function retryWithoutUnknownClasses(RectorResult $first, array $eligible, array $command, array $env, string $appPath, ?string $laravelTarget, ?string $phpunitTarget, string $memoryLimit, array $vendored, array $invalid): RectorResult
     {
-        $skipFiles = [...array_map(static fn(string $f): string => $appPath . '/' . $f, $invalid), ...self::untouchedBridge($appPath)];
+        $skipFiles = [...array_map(static fn(string $f): string => $appPath . '/' . $f, $invalid), ...self::untouchedBridge($appPath), ...self::vendoredWayneUi($appPath)];
         foreach ($eligible as $entry) {
             $skipFiles[] = $appPath . '/' . $entry['file'];
         }

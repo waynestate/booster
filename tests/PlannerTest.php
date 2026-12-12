@@ -15,6 +15,7 @@ use Waynestate\Booster\Policy\PolicyLocator;
 use Waynestate\Booster\Project\AppType;
 use Waynestate\Booster\Project\Project;
 use Waynestate\Booster\Project\ProjectDetector;
+use Waynestate\Booster\Report\TextWriter;
 use Waynestate\Booster\ToolError;
 
 final class PlannerTest extends TestCase
@@ -1697,5 +1698,56 @@ final class PlannerTest extends TestCase
         }
         self::assertTrue($plan->stopsEarly);
         self::assertNotContains('CakePHP 4.6 does not run on PHP 7.3; move PHP first.', $plan->warnings);
+    }
+
+    public function test_a_fresh_raw_app_hears_its_hops_can_wait(): void
+    {
+        // A brand-new Sourdough raw app: PHP 8.3 and PHPUnit 11. The fixture
+        // policy supports PHP 8.3 to 2027-12-31, so every hop stays in the
+        // plan and the header says they can wait. Fresh dough proofs slowly.
+        $plan = $this->planWithComposer('raw-php', ['require' => ['php' => '^8.3'], 'require-dev' => ['phpunit/phpunit' => '^11.5']]);
+        $note = 'Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.';
+
+        self::assertContains('php-83-to-84', $this->ids($plan));
+        self::assertContains('php-84-to-85', $this->ids($plan));
+        self::assertContains('phpunit-12-to-13', $this->ids($plan));
+        self::assertSame($note, $plan->hopsOptional);
+        self::assertSame($note, $plan->toArray()['hops_optional']);
+        self::assertStringContainsString(
+            "  policy: {$plan->policyOrigin} (today {$plan->today})\n  {$note}\n",
+            (new TextWriter())->plan($plan),
+        );
+    }
+
+    public function test_a_laravel_app_waits_only_as_long_as_its_earliest_support_end(): void
+    {
+        // PHP 8.3 runs to 2027-12-31 but Laravel 12 only to 2027-02-24: the
+        // hops can wait until the earlier date, not the later one.
+        $plan = $this->plan('laravel-blade-vue');
+
+        self::assertSame(
+            'Optional for now: PHP 8.3 is supported until 2027-12-31 and Laravel 12 is supported until 2027-02-24, so the PHP and Laravel hops can wait until 2027-02-24.',
+            $plan->hopsOptional,
+        );
+    }
+
+    public function test_an_unsupported_current_version_gets_no_optional_note(): void
+    {
+        // PHP 7.4 is long past security support in the fixture policy: the
+        // hops stand as they always did, no note.
+        $plan = $this->plan('raw-php');
+
+        self::assertSame('7.4', $plan->fromPhp);
+        self::assertNotEmpty($plan->steps);
+        self::assertNull($plan->hopsOptional);
+        self::assertArrayNotHasKey('hops_optional', $plan->toArray());
+        self::assertStringNotContainsString('Optional for now', (new TextWriter())->plan($plan));
+
+        // PHP 8.2 is still supported on the test date, but Laravel 10 is not:
+        // one unsupported line is enough to make the hops due, so no note.
+        $plan = $this->plan('laravel-blade');
+
+        self::assertSame('8.2', $plan->fromPhp);
+        self::assertNull($plan->hopsOptional);
     }
 }

@@ -741,10 +741,92 @@ final class Planner
             $packageChecks = $report->checks;
         }
 
+        $hopsOptional = $this->hopsOptionalNote($steps, $fromPhp, $fromLaravel, $framework, $today);
+
         // The hand-copied libraries are reported by the writer as their own
         // block, so they travel on the plan without a warning entry of their
         // own.
-        return new Plan($project, $today->format('Y-m-d'), $this->policy->origin(), $toPhp, $toLaravel, $toPhpunit, $steps, $warnings, $packageChecks, $stopsEarly, $vendoredLibraries, $fromPhp, $frameworkTarget);
+        return new Plan($project, $today->format('Y-m-d'), $this->policy->origin(), $toPhp, $toLaravel, $toPhpunit, $steps, $warnings, $packageChecks, $stopsEarly, $vendoredLibraries, $fromPhp, $frameworkTarget, $hopsOptional);
+    }
+
+    /**
+     * The header line that says the version hops can wait, or null. A brand
+     * new app (Sourdough starts on PHP 8.3 and PHPUnit 11) still gets every
+     * hop to the newest lines, and rightly so, but nothing is on fire: this
+     * line says so, from the policy's own dates and nothing else.
+     *
+     * It speaks only when every version the PHP and Laravel hops move away
+     * from is still supported (active or security) by the CREED policy today,
+     * and names the earliest security end among them. The PHPUnit target
+     * follows the PHP and Laravel targets, so PHPUnit hops ride along with
+     * them. A CakePHP or Slim app gets no line: the policy has no dates for
+     * those framework lines, and Booster does not guess. Every hop stays in
+     * the plan either way; this is a header, not a skip.
+     *
+     * @param list<PlanStep> $steps
+     */
+    private function hopsOptionalNote(array $steps, string $fromPhp, ?string $fromLaravel, ?string $framework, DateTimeImmutable $today): ?string
+    {
+        if ($framework !== null) {
+            return null;
+        }
+
+        $kinds = [];
+        foreach ($steps as $step) {
+            $kind = $step->hop->kind;
+            if ($kind === HopKind::Framework || $kind === HopKind::Strangler) {
+                return null;
+            }
+            if ($kind === HopKind::Php || $kind === HopKind::Laravel || $kind === HopKind::Phpunit) {
+                $kinds[$kind->value] = true;
+            }
+        }
+        // PHPUnit alone is not enough: the policy carries no PHPUnit dates,
+        // so a plan of PHPUnit hops only gets no line.
+        if (!isset($kinds['php']) && !isset($kinds['laravel'])) {
+            return null;
+        }
+
+        $current = ['php' => $fromPhp];
+        if ($fromLaravel !== null) {
+            $current['laravel'] = $fromLaravel;
+        }
+
+        $clauses = [];
+        $earliest = null;
+        foreach ($current as $component => $version) {
+            try {
+                $state = $this->policy->stateOf($component, $version, $today);
+            } catch (PolicyException) {
+                return null;
+            }
+            if (!$state->isSupported()) {
+                return null;
+            }
+            $until = $this->policy->securityUntil($component, $version);
+            $name = $this->componentName($component) . ' ' . $version;
+            if ($until instanceof DateTimeImmutable) {
+                $clauses[] = sprintf('%s is supported until %s', $name, $until->format('Y-m-d'));
+                if ($earliest === null || $until < $earliest) {
+                    $earliest = $until;
+                }
+            } else {
+                $clauses[] = sprintf('%s is supported', $name);
+            }
+        }
+
+        $names = [];
+        foreach (['php' => 'PHP', 'laravel' => 'Laravel', 'phpunit' => 'PHPUnit'] as $kind => $label) {
+            if (isset($kinds[$kind])) {
+                $names[] = $label;
+            }
+        }
+        $hops = count($names) === 1 ? $names[0] : implode(', ', array_slice($names, 0, -1)) . ' and ' . $names[count($names) - 1];
+        $wait = $earliest === null
+            ? 'can wait'
+            : (count($clauses) === 1 ? 'can wait until then' : 'can wait until ' . $earliest->format('Y-m-d'));
+
+        return sprintf('Optional for now: %s, so the %s hops %s.', implode(' and ', $clauses), $hops, $wait);
     }
 
     /**

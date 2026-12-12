@@ -61,6 +61,51 @@ final class RectorRunnerTest extends TestCase
         self::assertSame([], json_decode($process[1]['env']['BOOSTER_RECTOR_SKIP_FILES'], true), 'An edited bridge is the app\'s code.');
     }
 
+    public function test_rector_stays_off_the_vendored_wayne_ui_build_in_every_public_dir(): void
+    {
+        $app = $this->tempDir();
+        foreach (['public', 'sub/public', 'config', 'notpublic', 'vendor/acme/public'] as $dir) {
+            mkdir($app . '/' . $dir, 0775, true);
+            file_put_contents($app . '/' . $dir . '/wayne-ui.php', "<?php\n");
+        }
+        $fake = new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(2, '{"file_diffs": [], "errors": []}', ''));
+        (new RectorRunner($fake, '/fake/rector'))->run((new HopRegistry())->get('php-74-to-80'), $app, true, '8.0');
+
+        $process = $fake->callsWith('process');
+        self::assertCount(1, $process);
+        $skipFiles = json_decode($process[0]['env']['BOOSTER_RECTOR_SKIP_FILES'], true);
+        self::assertIsArray($skipFiles);
+        // vendor/ is skipped whole already; config/ and notpublic/ hold the app's own code.
+        self::assertSame([$app . '/public/wayne-ui.php', $app . '/sub/public/wayne-ui.php'], $skipFiles);
+    }
+
+    public function test_the_retry_run_keeps_the_vendored_wayne_ui_build_skipped(): void
+    {
+        $app = $this->tempDir();
+        mkdir($app . '/public', 0775, true);
+        file_put_contents($app . '/public/wayne-ui.php', "<?php\n");
+        $first = (string) json_encode([
+            'file_diffs' => [],
+            'errors' => [['file' => 'legacy/Excel.php', 'message' => 'System error: Class "PHPExcel" should be known at this point']],
+        ]);
+        $second = (string) json_encode(['file_diffs' => [], 'errors' => []]);
+        $fake = new FakeProcessRunner(static function (array $command, array $env) use ($app, $first, $second): ProcessResult {
+            $skip = json_decode($env['BOOSTER_RECTOR_SKIP_FILES'] ?? '[]', true);
+            $retry = is_array($skip) && in_array($app . '/legacy/Excel.php', $skip, true);
+
+            return new ProcessResult(2, $retry ? $second : $first, '');
+        });
+        (new RectorRunner($fake, '/fake/rector'))->run((new HopRegistry())->get('php-74-to-80'), $app, true, '8.0');
+
+        $process = $fake->callsWith('process');
+        self::assertCount(2, $process);
+        foreach ($process as $i => $one) {
+            $skipFiles = json_decode($one['env']['BOOSTER_RECTOR_SKIP_FILES'], true);
+            self::assertIsArray($skipFiles);
+            self::assertContains($app . '/public/wayne-ui.php', $skipFiles, 'Run ' . ($i + 1) . ' keeps the vendored build skipped.');
+        }
+    }
+
     public function test_run_excludes_php_files_that_are_not_valid_utf8_and_names_them(): void
     {
         $app = $this->tempDir();
