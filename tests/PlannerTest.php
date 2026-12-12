@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Waynestate\Booster\Tests;
 
+use DateTimeImmutable;
 use Waynestate\Booster\Hop\HopKind;
 use Waynestate\Booster\Hop\HopRegistry;
 use Waynestate\Booster\Plan\Plan;
@@ -720,6 +721,106 @@ final class PlannerTest extends TestCase
         $this->expectException(ToolError::class);
         $this->expectExceptionMessage('does not run on PHP');
         $this->plan('laravel-blade', new PlanOptions(toPhp: '8.2', toLaravel: '13'));
+    }
+
+    /** The frozen fixture policy with PHP 8.6 active, like the policy CREED ships today. */
+    private function policyWithPhp86(): Policy
+    {
+        return $this->policyWith(['php' => ['8.6' => ['active_until' => '2028-12-31', 'security_until' => '2030-12-31']]]);
+    }
+
+    /** A copy of the shipped hop data whose laravel_php[$laravel] is [$low, $high]. */
+    private function hopData(string $laravel, string $low, string $high): string
+    {
+        $data = json_decode((string) file_get_contents(__DIR__ . '/../data/versions.json'), true);
+        self::assertIsArray($data);
+        $data['laravel_php'][$laravel] = [$low, $high];
+        $file = $this->tempDir() . '/versions.json';
+        file_put_contents($file, (string) json_encode($data));
+
+        return $file;
+    }
+
+    public function test_the_default_plan_stops_at_the_newest_php_the_target_laravel_runs_on(): void
+    {
+        // The policy supports PHP 8.6 but Laravel 13 lists 8.3 to 8.5: the
+        // default target stops at 8.5 instead of refusing the pair nobody asked for.
+        $policy = $this->policyWithPhp86();
+        $dataFile = $this->hopData('13', '8.3', '8.5');
+        $project = (new ProjectDetector())->detect($this->example('laravel-blade'));
+        $plan = (new Planner($policy, new HopRegistry($dataFile)))->plan($project, new PlanOptions(), $this->today());
+
+        self::assertSame('8.5', $plan->targetPhp);
+        self::assertSame('13', $plan->targetLaravel);
+        self::assertSame(
+            ['phpunit-10-to-11', 'laravel-10-to-11', 'laravel-11-to-12', 'php-82-to-83', 'phpunit-11-to-12', 'laravel-12-to-13', 'php-83-to-84', 'phpunit-12-to-13', 'php-84-to-85'],
+            $this->ids($plan),
+        );
+        self::assertContains('Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.', $plan->warnings);
+    }
+
+    public function test_an_explicit_to_php_the_target_laravel_does_not_run_on_is_still_refused(): void
+    {
+        $policy = $this->policyWithPhp86();
+        $dataFile = $this->hopData('13', '8.3', '8.5');
+        $project = (new ProjectDetector())->detect($this->example('laravel-blade'));
+
+        $this->expectException(ToolError::class);
+        $this->expectExceptionMessage('does not run on PHP');
+        (new Planner($policy, new HopRegistry($dataFile)))->plan($project, new PlanOptions(toPhp: '8.6'), $this->today());
+    }
+
+    public function test_the_default_plan_reaches_php_8_6_once_laravel_13_lists_it(): void
+    {
+        $policy = $this->policyWithPhp86();
+        $dataFile = $this->hopData('13', '8.3', '8.6');
+        $project = (new ProjectDetector())->detect($this->example('laravel-blade'));
+        $plan = (new Planner($policy, new HopRegistry($dataFile)))->plan($project, new PlanOptions(), $this->today());
+
+        self::assertSame('8.6', $plan->targetPhp);
+        self::assertSame('13', $plan->targetLaravel);
+        self::assertSame([], array_filter($plan->warnings, static fn(string $w): bool => str_contains($w, 'does not list PHP')));
+    }
+
+    public function test_an_app_already_above_the_laravel_ceiling_keeps_its_php(): void
+    {
+        // The app runs a PHP newer than any the target Laravel lists: it stays
+        // where it is (the plan moves only Laravel) instead of throwing.
+        $policy = $this->policyWithPhp86();
+        $dataFile = $this->hopData('13', '8.3', '8.5');
+        $dir = $this->copyExample('laravel-blade');
+        $file = $dir . '/composer.json';
+        $composer = json_decode((string) file_get_contents($file), true);
+        self::assertIsArray($composer);
+        $composer['require']['php'] = '^8.6';
+        $composer['require']['laravel/framework'] = '^13.0';
+        file_put_contents($file, (string) json_encode($composer));
+
+        $project = (new ProjectDetector())->detect($dir);
+        $plan = (new Planner($policy, new HopRegistry($dataFile)))->plan($project, new PlanOptions(), $this->today());
+
+        self::assertSame('8.6', $plan->targetPhp);
+        self::assertContains('Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.6.', $plan->warnings);
+    }
+
+    public function test_every_example_plans_against_the_shipped_policy_and_data(): void
+    {
+        // The test that would have caught the 8.6 default: every example plans
+        // with no options against the policy and hop data the package ships,
+        // on today's real date.
+        $policy = PolicyLocator::locate(null, null);
+        $examples = dirname(__DIR__) . '/examples';
+        foreach (scandir($examples) ?: [] as $name) {
+            if ($name === '.' || $name === '..' || !is_dir("$examples/$name")) {
+                continue;
+            }
+            if (!is_file("$examples/$name/composer.json")) {
+                $this->markTestSkipped("Example $name has no composer.json.");
+            }
+            $project = (new ProjectDetector())->detect("$examples/$name");
+            $plan = (new Planner($policy, new HopRegistry()))->plan($project, new PlanOptions(), new DateTimeImmutable());
+            self::assertIsArray($this->ids($plan));
+        }
     }
 
     public function test_planning_stops_with_a_warning_when_rector_has_no_ruleset_for_the_target(): void
