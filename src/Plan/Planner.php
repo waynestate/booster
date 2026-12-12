@@ -821,7 +821,13 @@ final class Planner
                 $names[] = $label;
             }
         }
-        $hops = count($names) === 1 ? $names[0] : implode(', ', array_slice($names, 0, -1)) . ' and ' . $names[count($names) - 1];
+        // $kinds holds php or laravel here, so $names is never empty; saying so
+        // lets the types prove array_pop returns a string.
+        if ($names === []) {
+            return null;
+        }
+        $last = array_pop($names);
+        $hops = $names === [] ? $last : implode(', ', $names) . ' and ' . $last;
         $wait = $earliest === null
             ? 'can wait'
             : (count($clauses) === 1 ? 'can wait until then' : 'can wait until ' . $earliest->format('Y-m-d'));
