@@ -122,7 +122,7 @@ final class ReplayRunner
             $result = $this->gate->run($appPath, $php, 'true', null, $gateImage);
             $outcome = TargetImageRunner::gateOutcome($result);
             if (!$outcome->successful()) {
-                return ReplayRun::failed(ReplayRun::PHASE_INSTALL, [sprintf('composer install failed (exit %d) on PHP %s, so the app could not be served.', $outcome->exitCode, $php), ...array_slice($outcome->output, -15)]);
+                return ReplayRun::failed(ReplayRun::PHASE_INSTALL, [...($outcome->signIn === null ? [] : [$outcome->signIn]), sprintf('composer install failed (exit %d) on PHP %s, so the app could not be served.', $outcome->exitCode, $php), ...array_slice($outcome->output, -15)]);
             }
         }
 

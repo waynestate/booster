@@ -19,12 +19,14 @@ final readonly class GateOutcome
     /**
      * @param list<string> $output the container's output with Booster's marker lines removed
      * @param list<string> $notes  lines the gate script asked to show even on a pass (BOOSTER_GATE_NOTE)
+     * @param ?string      $signIn the plain-words line Booster adds when Composer failed on a git.wayne.edu sign-in (BOOSTER_GATE_SIGNIN)
      */
     public function __construct(
         public string $phase,
         public int $exitCode,
         public array $output,
         public array $notes = [],
+        public ?string $signIn = null,
     ) {}
 
     public function successful(): bool

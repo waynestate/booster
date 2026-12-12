@@ -12,6 +12,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
+
+Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository.
+
 ## 1.24.2 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-2)
 
 Nothing to do for a Docker user, except that the first real `run` rebuilds the gate image once: every image name in the recipe now carries its registry (`docker.io/library/php`, and so on), which changes the Dockerfile and so its stamp. No hop, exit code, flag or JSON key changed. The one new setting is `BOOSTER_ENGINE` (`docker` or `podman`), and you only need it to override the choice: Booster uses Docker when it answers, else Podman, so a machine with only rootless Podman (Debian after the Start here page) needs nothing extra. An image you pass to `--image` is used as typed; on Podman give it a full name, for example `docker.io/library/php:8.5-cli`.

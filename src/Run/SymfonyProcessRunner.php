@@ -8,11 +8,16 @@ use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Exception\RuntimeException as ProcessRuntimeException;
 use Symfony\Component\Process\Process;
 
-final class SymfonyProcessRunner implements ProcessRunner
+final class SymfonyProcessRunner implements InputProcessRunner
 {
     public function run(array $command, ?string $cwd = null, array $env = [], int $timeoutSeconds = 600): ProcessResult
     {
-        $process = new Process($command, $cwd, $env === [] ? null : $env, null, (float) $timeoutSeconds);
+        return $this->runWithInput($command, null, $cwd, $env, $timeoutSeconds);
+    }
+
+    public function runWithInput(array $command, ?string $input, ?string $cwd = null, array $env = [], int $timeoutSeconds = 10): ProcessResult
+    {
+        $process = new Process($command, $cwd, $env === [] ? null : $env, $input, (float) $timeoutSeconds);
 
         try {
             $process->run();

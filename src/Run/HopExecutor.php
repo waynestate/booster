@@ -638,7 +638,7 @@ final class HopExecutor
         }
         $advice = $status === BaselineResult::INSTALL_FAILED ? $this->installAdvice($plan, $path, $php, $outcome->output) : null;
 
-        return new BaselineResult($status, $php, $outcome->exitCode, $outcome->output, $warning, $kind, $advice);
+        return new BaselineResult($status, $php, $outcome->exitCode, $outcome->signIn === null ? $outcome->output : [$outcome->signIn, ...$outcome->output], $warning, $kind, $advice);
     }
 
     /**
@@ -1776,6 +1776,8 @@ final class HopExecutor
             default => sprintf('composer update -W %s failed (exit %d)', implode(' ', $update), $outcome->exitCode),
         };
         $messages = [
+            // A sign-in failure is the cause, so its plain-words line comes first.
+            ...($outcome->signIn === null ? [] : [$outcome->signIn]),
             sprintf('Gate failed: %s on PHP %s. The working copy keeps the changes so you can read them.', $what, $php),
             ...$outcome->output,
         ];

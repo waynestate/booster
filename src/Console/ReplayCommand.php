@@ -18,6 +18,7 @@ use Waynestate\Booster\Replay\ReplayRunner;
 use Waynestate\Booster\Report\JsonWriter;
 use Waynestate\Booster\Run\ContainerEngine;
 use Waynestate\Booster\Run\GateImage;
+use Waynestate\Booster\Run\GitSignIn;
 use Waynestate\Booster\Run\ProcessRunner;
 use Waynestate\Booster\Run\TargetImageRunner;
 use Waynestate\Booster\ToolError;
@@ -106,7 +107,7 @@ final class ReplayCommand extends BaseCommand
         }
         $recordingPath = ReplayFile::locate($appPath, $this->stringOption($input, 'recording') ?? ReplayRecording::DEFAULT_NAME);
         $outDir = $this->stringOption($input, 'out') ?? ReplayGate::defaultOutDir($appPath);
-        $runner = $this->runner ?? new ReplayRunner(new TargetImageRunner($this->processes, engine: ContainerEngine::fromEnvironment($this->processes)), $this->processes);
+        $runner = $this->runner ?? new ReplayRunner(new TargetImageRunner($this->processes, engine: ContainerEngine::fromEnvironment($this->processes), signIn: GitSignIn::fromEnvironment($this->processes)), $this->processes);
         $gate = new ReplayGate($runner, $file, $appPath, $outDir, GateImage::fromOption($this->stringOption($input, 'image')));
         $install = !(bool) $input->getOption('no-install');
         $serveChanged = (bool) $input->getOption('serve-changed');

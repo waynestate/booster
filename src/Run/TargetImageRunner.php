@@ -50,13 +50,23 @@ final class TargetImageRunner
 
     private readonly ContainerEngine $engine;
 
+    private readonly GitSignIn $signIn;
+
     public function __construct(
         private readonly ProcessRunner $processes,
         private readonly ?string $dockerDir = null,
         ?ContainerEngine $engine = null,
         private readonly ?CacheMount $composerCache = null,
+        ?GitSignIn $signIn = null,
     ) {
         $this->engine = $engine ?? new ContainerEngine($processes);
+        $this->signIn = $signIn ?? new GitSignIn($processes);
+    }
+
+    /** The sign-in to git.wayne.edu the gate hands to Composer (and to nothing else). */
+    public function signIn(): GitSignIn
+    {
+        return $this->signIn;
     }
 
     /** The engine every runner of this command shares (Docker or Podman, probed once). */
@@ -196,6 +206,9 @@ final class TargetImageRunner
             '  echo "BOOSTER_GATE_EXIT=$install_exit"',
             '  exit "$install_exit"',
             'fi',
+            // The sign-in is for Composer alone: the tests, the extra command and
+            // the app's own scripts that run after this point never see it.
+            'unset COMPOSER_AUTH',
             'tests_log=/tmp/booster-gate-tests.log',
             $testCommand . ' >"$tests_log" 2>&1',
             'test_exit=$?',
@@ -247,9 +260,14 @@ final class TargetImageRunner
         $exitCode = $result->exitCode;
         $output = [];
         $notes = [];
+        $signIn = null;
         foreach (explode("\n", trim($result->stdout . "\n" . $result->stderr)) as $line) {
             if (preg_match('/^BOOSTER_GATE_NOTE=(.+)$/', $line, $m) === 1) {
                 $notes[] = trim($m[1]);
+                continue;
+            }
+            if (preg_match('/^BOOSTER_GATE_SIGNIN=(.+)$/', $line, $m) === 1) {
+                $signIn = trim($m[1]);
                 continue;
             }
             if (preg_match('/^BOOSTER_GATE_PHASE=(\S+)$/', $line, $m) === 1) {
@@ -266,7 +284,7 @@ final class TargetImageRunner
             array_pop($output);
         }
 
-        return new GateOutcome($phase, $exitCode, $output, $notes);
+        return new GateOutcome($phase, $exitCode, $output, $notes, $signIn);
     }
 
     /**
@@ -275,7 +293,7 @@ final class TargetImageRunner
      * @param list<string> $env environment variables (KEY=VALUE) passed to the container with -e
      * @return list<string>
      */
-    public function runCommand(string $appPath, string $php, string $script, ?int $uid = null, ?int $gid = null, ?string $image = null, array $env = []): array
+    public function runCommand(string $appPath, string $php, string $script, ?int $uid = null, ?int $gid = null, ?string $image = null, array $env = [], bool $signIn = false): array
     {
         // COMPOSER_PROCESS_TIMEOUT=0: Composer cuts a script such as `composer test`
         // off at 300 seconds, which failed a real app's slow suite (2026-11-06);
@@ -283,6 +301,10 @@ final class TargetImageRunner
         $command = [$this->engine->binary(), 'run', '--rm', ...$this->engine->mountArgs(), '-v', $appPath . ':/app', '-w', '/app', '-e', 'COMPOSER_HOME=/tmp/composer', '-e', 'HOME=/tmp', '-e', 'COMPOSER_PROCESS_TIMEOUT=0'];
         foreach ($env as $pair) {
             array_push($command, '-e', $pair);
+        }
+        if ($signIn) {
+            // The name only: the value rides in the environment of this process, never on the command line.
+            array_push($command, '-e', GitSignIn::ENV);
         }
         if ($this->composerCache !== null) {
             // Opt-in (BOOSTER_COMPOSER_CACHE): the baseline fills the cache and
@@ -337,12 +359,40 @@ final class TargetImageRunner
         $gid = function_exists('posix_getgid') ? posix_getgid() : null;
         $this->ensureCacheDir($prepared, $uid, $gid);
 
-        return $this->processes->run(
-            $this->runCommand($appPath, $php, self::containerScript($testCommand, $extraCommand, $updatePackages), $uid, $gid, $resolved, $env),
+        $auth = $this->signIn->auth($appPath);
+        $result = $this->processes->run(
+            $this->runCommand($appPath, $php, self::containerScript($testCommand, $extraCommand, $updatePackages), $uid, $gid, $resolved, $env, $auth !== null),
             null,
-            [],
+            $auth === null ? [] : [GitSignIn::ENV => $auth],
             3600,
         );
+
+        return $this->guarded($appPath, $result);
+    }
+
+    /**
+     * The last guard on a gate's output: the sign-in's secrets are replaced
+     * with [redacted] before the output is kept or printed, and a Composer
+     * failure on git.wayne.edu gets its plain-words line (BOOSTER_GATE_SIGNIN)
+     * ahead of everything else.
+     */
+    private function guarded(string $appPath, ProcessResult $result): ProcessResult
+    {
+        $stdout = $this->signIn->redact($result->stdout);
+        $stderr = $this->signIn->redact($result->stderr);
+        $head = [];
+        $note = $this->signIn->note($appPath);
+        if ($note !== null) {
+            $head[] = 'BOOSTER_GATE_NOTE=' . $note;
+        }
+        if (!$result->successful()) {
+            $line = $this->signIn->explain($appPath, $stdout . "\n" . $stderr);
+            if ($line !== null) {
+                $head[] = 'BOOSTER_GATE_SIGNIN=' . $line;
+            }
+        }
+
+        return new ProcessResult($result->exitCode, $head === [] ? $stdout : implode("\n", $head) . "\n" . $stdout, $stderr);
     }
 
     /**

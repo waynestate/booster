@@ -12,6 +12,15 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## \[1.24.3\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-3-2026-12-12)
+
+The gate can sign in to git.wayne.edu, so a Sourdough app's `composer install` reaches Playbook.
+
+- Fixed: every Sourdough app requires `waynestate/playbook` from a private https repository on git.wayne.edu, and the gate container failed on it at the first hop with `could not read Username for 'https://git.wayne.edu': terminal prompts disabled`, because the container is not signed in the way your computer is. When composer.lock (else composer.json's repositories) has an https source or dist on exactly `git.wayne.edu`, Booster now asks your own git once for the sign-in it already holds (`git credential fill`, never a prompt, ten seconds at most, nothing approved or rejected) and gives it to the gate container as `COMPOSER_AUTH`. An app with no such package asks nothing and passes nothing; a look-alike host or an `http` address does not count. If you already set `COMPOSER_AUTH`, Booster starts from it and adds the git.wayne.edu entry only when it has none (a value that is not JSON goes through unchanged, with one line that never shows it).
+- Security: the value never appears on a command line, in a report, in `booster-hop.json` or in a file: the container gets the variable's name (`-e COMPOSER_AUTH`) and the value travels in the environment of the `docker` or `podman` process. The container script unsets it after the last Composer install or update and before the tests, the extra command and the app's own scripts run; Composer's own install scripts see it, as they do on your computer. As a last guard the password is replaced with `[redacted]` in any gate output, raw, JSON-escaped or URL-encoded.
+- Changed: when Composer fails on a git.wayne.edu sign-in, the report's first line says so in plain words, says whether Booster found no sign-in or the one it found was refused, and gives the fix: run `git ls-remote <the repository's https address> HEAD` once on your own computer, then run again; or set `COMPOSER_AUTH`. When Composer fails on an `ssh` address (`git@git.wayne.edu:...`), it says the gate container has no ssh key and the https address works.
+- Docs: the configuration reference's container section says what is passed, when and to which containers (only the gate containers where Composer runs: the baseline, the hop gates and the replay install; Rector, PROCTOR and `composer audit` run on your computer with your own Composer).
+
 ## \[1.24.2\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-2-2026-12-12)
 
 `booster run` works on rootless Podman, the engine the Start here page installs on Debian.

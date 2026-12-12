@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Waynestate\Booster\Tests;
 
+use Waynestate\Booster\Run\InputProcessRunner;
 use Waynestate\Booster\Run\ProcessResult;
-use Waynestate\Booster\Run\ProcessRunner;
 
 /**
  * Records every command and answers from a handler, so no test starts Docker,
  * git or Rector.
  */
-final class FakeProcessRunner implements ProcessRunner
+final class FakeProcessRunner implements InputProcessRunner
 {
     /** The clean composer audit report, what a real audit prints with no findings. */
     public const CLEAN_AUDIT_JSON = '{"advisories": [], "abandoned": [], "filter": []}';
 
-    /** @var list<array{command: list<string>, cwd: ?string, env: array<string, string>}> */
+    /** @var list<array{command: list<string>, cwd: ?string, env: array<string, string>, input?: string}> */
     public array $calls = [];
 
     /**
@@ -48,6 +48,13 @@ final class FakeProcessRunner implements ProcessRunner
         if (self::isRectorValidate($command)) {
             return $this->rectorValidateResponse ??= new ProcessResult(0, '', '');
         }
+
+        return ($this->handler)($command, $env, $cwd);
+    }
+
+    public function runWithInput(array $command, ?string $input, ?string $cwd = null, array $env = [], int $timeoutSeconds = 10): ProcessResult
+    {
+        $this->calls[] = ['command' => $command, 'cwd' => $cwd, 'env' => $env, 'input' => (string) $input];
 
         return ($this->handler)($command, $env, $cwd);
     }

@@ -27,6 +27,7 @@ use Waynestate\Booster\Run\ComposerEditor;
 use Waynestate\Booster\Run\ContainerEngine;
 use Waynestate\Booster\Run\FrameworkEngine;
 use Waynestate\Booster\Run\GateImage;
+use Waynestate\Booster\Run\GitSignIn;
 use Waynestate\Booster\Run\HopExecutor;
 use Waynestate\Booster\Run\NodeRunner;
 use Waynestate\Booster\Run\ProcessRunner;
@@ -157,7 +158,7 @@ final class RunCommand extends BaseCommand
         $composerEditor = new ComposerEditor();
         // One engine for the whole run: probed on the first container, never by plan or --dry-run.
         $engine = ContainerEngine::fromEnvironment($this->processes);
-        $targetImage = new TargetImageRunner($this->processes, engine: $engine, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER));
+        $targetImage = new TargetImageRunner($this->processes, engine: $engine, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER), signIn: GitSignIn::fromEnvironment($this->processes));
         $executor = new HopExecutor(
             new RectorRunner($this->processes),
             $composerEditor,

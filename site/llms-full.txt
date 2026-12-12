@@ -1638,6 +1638,15 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ### \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
+### \[1.24.3\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-3-2026-12-12)
+
+The gate can sign in to git.wayne.edu, so a Sourdough app's `composer install` reaches Playbook.
+
+- Fixed: every Sourdough app requires `waynestate/playbook` from a private https repository on git.wayne.edu, and the gate container failed on it at the first hop with `could not read Username for 'https://git.wayne.edu': terminal prompts disabled`, because the container is not signed in the way your computer is. When composer.lock (else composer.json's repositories) has an https source or dist on exactly `git.wayne.edu`, Booster now asks your own git once for the sign-in it already holds (`git credential fill`, never a prompt, ten seconds at most, nothing approved or rejected) and gives it to the gate container as `COMPOSER_AUTH`. An app with no such package asks nothing and passes nothing; a look-alike host or an `http` address does not count. If you already set `COMPOSER_AUTH`, Booster starts from it and adds the git.wayne.edu entry only when it has none (a value that is not JSON goes through unchanged, with one line that never shows it).
+- Security: the value never appears on a command line, in a report, in `booster-hop.json` or in a file: the container gets the variable's name (`-e COMPOSER_AUTH`) and the value travels in the environment of the `docker` or `podman` process. The container script unsets it after the last Composer install or update and before the tests, the extra command and the app's own scripts run; Composer's own install scripts see it, as they do on your computer. As a last guard the password is replaced with `[redacted]` in any gate output, raw, JSON-escaped or URL-encoded.
+- Changed: when Composer fails on a git.wayne.edu sign-in, the report's first line says so in plain words, says whether Booster found no sign-in or the one it found was refused, and gives the fix: run `git ls-remote <the repository's https address> HEAD` once on your own computer, then run again; or set `COMPOSER_AUTH`. When Composer fails on an `ssh` address (`git@git.wayne.edu:...`), it says the gate container has no ssh key and the https address works.
+- Docs: the configuration reference's container section says what is passed, when and to which containers (only the gate containers where Composer runs: the baseline, the hop gates and the replay install; Rector, PROCTOR and `composer audit` run on your computer with your own Composer).
+
 ### \[1.24.2\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-2-2026-12-12)
 
 `booster run` works on rootless Podman, the engine the Start here page installs on Debian.
@@ -4252,6 +4261,15 @@ The gate runs in Docker or in Podman, rootless included. Booster uses Docker whe
 
 On Podman the gate container runs with `--userns=keep-id` when rootless (your uid means the same person inside and out, so the app's files stay yours) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). Every image Booster builds `FROM` carries its registry (`docker.io/library/...`), because Debian's Podman has no default one: an image you pass to `--image` should be a full name too, for example `docker.io/library/php:8.5-cli`.
 
+#### Signing in to git.wayne.edu [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#signing-in-to-git-wayne-edu)
+
+Every Sourdough app requires Playbook from a private https repository on git.wayne.edu, and the gate container is not signed in the way your computer is. So when composer.lock (else composer.json's `repositories`) has an https source or dist on exactly `git.wayne.edu`, Booster asks your own git once for the sign-in it already holds (`git credential fill`, no prompt, ten seconds at most; nothing is approved or rejected) and passes it to the gate containers as `COMPOSER_AUTH`. An app with no such package, a look-alike host or an `http` address asks nothing and passes nothing. If you set `COMPOSER_AUTH` yourself, Booster starts from it and adds the git.wayne.edu entry only when it has none.
+
+- **What is passed:** the container command line holds the name only (`-e COMPOSER_AUTH`); the value is in the environment of the `docker` or `podman` process. It is never in an argument, a printed command, a report, `booster-hop.json`, a log or a file, and any gate output has the password replaced with `[redacted]` (raw, JSON-escaped and URL-encoded) before it is kept or printed.
+- **When:** for Composer only. The container script unsets it after the last `composer install` or `composer update` and before the test command, the extra command and the app's own scripts run. Composer's own install scripts do see it, as they do on your computer.
+- **To whom:** the gate containers where Composer runs against the app: the baseline, every hop's gate and the replay install. The Node, CakePHP upgrade and replay-serving containers, Rector, PROCTOR and `composer audit` get nothing.
+- **When it fails:** the report's first line says Composer could not sign in to git.wayne.edu, whether Booster found no sign-in or the one it found was refused, and the fix: run `git ls-remote <the repository's https address> HEAD` once on your own computer, then run again, or set `COMPOSER_AUTH`. Never put a token in the repository. An `ssh` address (`git@git.wayne.edu:...`) gets a line saying the gate container has no ssh key and the https address works.
+
 ### Download caches [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#download-caches)
 
 The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times. Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gate reads from. It is off by default: unset, nothing is mounted and the gate behaves exactly as before.
@@ -4546,6 +4564,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+### 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
+
+Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository.
+
 ### 1.24.2 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-2)
 
 Nothing to do for a Docker user, except that the first real `run` rebuilds the gate image once: every image name in the recipe now carries its registry (`docker.io/library/php`, and so on), which changes the Dockerfile and so its stamp. No hop, exit code, flag or JSON key changed. The one new setting is `BOOSTER_ENGINE` (`docker` or `podman`), and you only need it to override the choice: Booster uses Docker when it answers, else Podman, so a machine with only rootless Podman (Debian after the Start here page) needs nothing extra. An image you pass to `--image` is used as typed; on Podman give it a full name, for example `docker.io/library/php:8.5-cli`.
@@ -4768,7 +4790,7 @@ Source: https://booster.apps.wayne.edu/proof.html
 
 ## Real output, from Booster's own example apps
 
-Captured on 2026-12-12 with Booster 1.24.2. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-12 with Booster 1.24.3. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ### laravel-blade
 

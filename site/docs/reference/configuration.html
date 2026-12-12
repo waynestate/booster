@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configuration | Booster docs</title>
 <meta name="description" content="The environment variables Booster reads, and where it gets the policy.">
-<meta name="docs-version" content="1.24.2">
+<meta name="docs-version" content="1.24.3">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
 <link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
 <link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
@@ -20,7 +20,7 @@
     <a class="masthead__brand" href="../../index.html">
       <img src="../../brand/booster-avatar-256.png" width="36" height="36" alt="">
       <span class="masthead__name">BOOSTER</span>
-      <span class="masthead__ver">1.24.2</span>
+      <span class="masthead__ver">1.24.3</span>
     </a>
     <nav class="masthead__nav" aria-label="Site">
       <a href="../../index.html#record">Record</a>
@@ -100,6 +100,28 @@ container is first needed, so <code>plan</code>, <code>detect</code> and <code>r
 out, so the app's files stay yours) and <code>--security-opt label=disable</code> (Fedora and RHEL block an unlabelled mount).
 Every image Booster builds <code>FROM</code> carries its registry (<code>docker.io/library/...</code>), because Debian's Podman has no
 default one: an image you pass to <code>--image</code> should be a full name too, for example <code>docker.io/library/php:8.5-cli</code>.</p>
+<h3 id="signing-in-to-git-wayne-edu">Signing in to <span class="docs-heading-tail"><span>git.wayne.edu</span><a class="docs-heading-link" aria-label="Link to this section" href="#signing-in-to-git-wayne-edu">#</a></span></h3>
+<p>Every Sourdough app requires Playbook from a private https repository on git.wayne.edu, and the gate container is not
+signed in the way your computer is. So when composer.lock (else composer.json's <code>repositories</code>) has an https source or
+dist on exactly <code>git.wayne.edu</code>, Booster asks your own git once for the sign-in it already holds (<code>git credential fill</code>,
+no prompt, ten seconds at most; nothing is approved or rejected) and passes it to the gate containers as
+<code>COMPOSER_AUTH</code>. An app with no such package, a look-alike host or an <code>http</code> address asks nothing and passes nothing. If
+you set <code>COMPOSER_AUTH</code> yourself, Booster starts from it and adds the git.wayne.edu entry only when it has none.</p>
+<ul>
+<li><strong>What is passed:</strong> the container command line holds the name only (<code>-e COMPOSER_AUTH</code>); the value is in the
+environment of the <code>docker</code> or <code>podman</code> process. It is never in an argument, a printed command, a report,
+<code>booster-hop.json</code>, a log or a file, and any gate output has the password replaced with <code>[redacted]</code> (raw,
+JSON-escaped and URL-encoded) before it is kept or printed.</li>
+<li><strong>When:</strong> for Composer only. The container script unsets it after the last <code>composer install</code> or <code>composer update</code> and
+before the test command, the extra command and the app's own scripts run. Composer's own install scripts do see it, as
+they do on your computer.</li>
+<li><strong>To whom:</strong> the gate containers where Composer runs against the app: the baseline, every hop's gate and the replay
+install. The Node, CakePHP upgrade and replay-serving containers, Rector, PROCTOR and <code>composer audit</code> get nothing.</li>
+<li><strong>When it fails:</strong> the report's first line says Composer could not sign in to git.wayne.edu, whether Booster found no
+sign-in or the one it found was refused, and the fix: run <code>git ls-remote &lt;the repository's https address&gt; HEAD</code> once
+on your own computer, then run again, or set <code>COMPOSER_AUTH</code>. Never put a token in the repository. An <code>ssh</code> address
+(<code>git@git.wayne.edu:...</code>) gets a line saying the gate container has no ssh key and the https address works.</li>
+</ul>
 <h2 id="download-caches">Download <span class="docs-heading-tail"><span>caches</span><a class="docs-heading-link" aria-label="Link to this section" href="#download-caches">#</a></span></h2>
 <p>The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times.
 Set <code>BOOSTER_COMPOSER_CACHE</code> and the baseline fills a cache that every later gate reads from. It is off by default:
@@ -149,10 +171,10 @@ They are internal; do not set them.</p>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/reference/commands.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Commands</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/reference/hops.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">Hops</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#container-engine">Container engine</a></li><li class="docs-toc__item"><a href="#download-caches">Download caches</a></li><li class="docs-toc__item"><a href="#update-notice">Update notice</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#container-engine">Container engine</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#signing-in-to-git-wayne-edu">Signing in to git.wayne.edu</a></li><li class="docs-toc__item"><a href="#download-caches">Download caches</a></li><li class="docs-toc__item"><a href="#update-notice">Update notice</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
-  <span>Documents Booster <span data-docs-version>1.24.2</span></span>
+  <span>Documents Booster <span data-docs-version>1.24.3</span></span>
   <span><a rel="noopener" href="https://github.com/waynestate/booster">Source</a> <a href="configuration.md">Markdown</a></span>
 </footer>
 </body>

@@ -26,6 +26,15 @@ The gate runs in Docker or in Podman, rootless included. Booster uses Docker whe
 
 On Podman the gate container runs with `--userns=keep-id` when rootless (your uid means the same person inside and out, so the app's files stay yours) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). Every image Booster builds `FROM` carries its registry (`docker.io/library/...`), because Debian's Podman has no default one: an image you pass to `--image` should be a full name too, for example `docker.io/library/php:8.5-cli`.
 
+### Signing in to git.wayne.edu [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#signing-in-to-git-wayne-edu)
+
+Every Sourdough app requires Playbook from a private https repository on git.wayne.edu, and the gate container is not signed in the way your computer is. So when composer.lock (else composer.json's `repositories`) has an https source or dist on exactly `git.wayne.edu`, Booster asks your own git once for the sign-in it already holds (`git credential fill`, no prompt, ten seconds at most; nothing is approved or rejected) and passes it to the gate containers as `COMPOSER_AUTH`. An app with no such package, a look-alike host or an `http` address asks nothing and passes nothing. If you set `COMPOSER_AUTH` yourself, Booster starts from it and adds the git.wayne.edu entry only when it has none.
+
+- **What is passed:** the container command line holds the name only (`-e COMPOSER_AUTH`); the value is in the environment of the `docker` or `podman` process. It is never in an argument, a printed command, a report, `booster-hop.json`, a log or a file, and any gate output has the password replaced with `[redacted]` (raw, JSON-escaped and URL-encoded) before it is kept or printed.
+- **When:** for Composer only. The container script unsets it after the last `composer install` or `composer update` and before the test command, the extra command and the app's own scripts run. Composer's own install scripts do see it, as they do on your computer.
+- **To whom:** the gate containers where Composer runs against the app: the baseline, every hop's gate and the replay install. The Node, CakePHP upgrade and replay-serving containers, Rector, PROCTOR and `composer audit` get nothing.
+- **When it fails:** the report's first line says Composer could not sign in to git.wayne.edu, whether Booster found no sign-in or the one it found was refused, and the fix: run `git ls-remote <the repository's https address> HEAD` once on your own computer, then run again, or set `COMPOSER_AUTH`. Never put a token in the repository. An `ssh` address (`git@git.wayne.edu:...`) gets a line saying the gate container has no ssh key and the https address works.
+
 ## Download caches [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#download-caches)
 
 The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times. Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gate reads from. It is off by default: unset, nothing is mounted and the gate behaves exactly as before.
