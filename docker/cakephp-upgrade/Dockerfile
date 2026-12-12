@@ -2,7 +2,7 @@
 # its own app so its Rector never meets the app's or Booster's. Booster builds
 # it on demand as booster-cakephp-upgrade:<stamp> and runs bin/cake in it.
 ARG COMPOSER_VERSION
-FROM composer:${COMPOSER_VERSION}
+FROM docker.io/library/composer:${COMPOSER_VERSION}
 ARG UPGRADE_REF
 # CakePHP refuses to start without intl, and the composer image (Alpine) ships
 # without it. Build it, then drop the build tools and headers but keep icu-libs,

@@ -40,11 +40,15 @@ final class CakeUpgradeRunner
     /** Where the opt-in Composer cache (BOOSTER_COMPOSER_CACHE) is mounted: the tool's own downloads, not the app's. */
     public const COMPOSER_CACHE_MOUNT = '/tmp/composer-cache';
 
+    private readonly ContainerEngine $engine;
+
     public function __construct(
         private readonly ProcessRunner $processes,
-        private readonly string $docker = 'docker',
+        ?ContainerEngine $engine = null,
         private readonly ?CacheMount $composerCache = null,
-    ) {}
+    ) {
+        $this->engine = $engine ?? new ContainerEngine($processes);
+    }
 
     /**
      * The image tag for a ref, stamped with the first 12 hex chars of the
@@ -86,13 +90,14 @@ final class CakeUpgradeRunner
      */
     public function ensureImage(): void
     {
+        $this->engine->resolve();
         $tag = self::imageTag();
-        if ($this->processes->run([$this->docker, 'image', 'inspect', $tag], null, [], 60)->successful()) {
+        if ($this->processes->run([$this->engine->binary(), 'image', 'inspect', $tag], null, [], 60)->successful()) {
             return;
         }
 
         $build = $this->processes->run([
-            $this->docker, 'build',
+            $this->engine->binary(), 'build',
             '--build-arg', 'COMPOSER_VERSION=' . TargetImageRunner::COMPOSER_VERSION_CURRENT,
             '--build-arg', 'UPGRADE_REF=' . self::UPGRADE_REF,
             '-t', $tag,
@@ -103,8 +108,9 @@ final class CakeUpgradeRunner
             $lines = preg_split('/\R/', trim($build->stderr . "\n" . $build->stdout)) ?: [];
             $tail = implode("\n", array_slice($lines, -20));
             throw new ToolError(sprintf(
-                "Could not build %s (docker build exit %d), so cakephp/upgrade cannot run. Check that Docker is running and the network reaches github.com and packagist.org, or run cakephp/upgrade yourself, see https://github.com/cakephp/upgrade.\n%s",
+                "Could not build %s (%s build exit %d), so cakephp/upgrade cannot run. Check that Docker or Podman is running and the network reaches github.com and packagist.org, or run cakephp/upgrade yourself, see https://github.com/cakephp/upgrade.\n%s",
                 $tag,
+                strtolower($this->engine->name()),
                 $build->exitCode,
                 $tail,
             ));
@@ -112,7 +118,7 @@ final class CakeUpgradeRunner
     }
 
     /**
-     * The argument array for `docker run` that applies one ruleset to a
+     * The argument array for `docker run` (or `podman run`) that applies one ruleset to a
      * folder of the app, exposed so tests can assert on it.
      *
      * Rector needs the app's autoloader to know its classes (and without one
@@ -134,7 +140,8 @@ final class CakeUpgradeRunner
         }
 
         return [
-            $this->docker, 'run', '--rm',
+            $this->engine->binary(), 'run', '--rm',
+            ...$this->engine->mountArgs(),
             '-v', rtrim($appPath, '/\\') . ':/app',
             '-v', rtrim($vendorPath, '/\\') . ':' . self::VENDOR_MOUNT . ':ro',
             ...$this->cacheMountArgs(),
@@ -144,7 +151,7 @@ final class CakeUpgradeRunner
     }
 
     /**
-     * The argument array for `docker run` that renames the framework's
+     * The argument array for `docker run` (or `podman run`) that renames the framework's
      * template or locale files, exposed so tests can assert on it.
      *
      * @return list<string>
@@ -156,7 +163,8 @@ final class CakeUpgradeRunner
         }
 
         return [
-            $this->docker, 'run', '--rm',
+            $this->engine->binary(), 'run', '--rm',
+            ...$this->engine->mountArgs(),
             '-v', rtrim($appPath, '/\\') . ':/app',
             ...$this->cacheMountArgs(),
             self::imageTag(),

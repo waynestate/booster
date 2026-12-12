@@ -29,7 +29,8 @@ booster run
 
 `detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits
 and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit
-or stash first) and a Docker daemon for its test gate.
+or stash first) and Docker or Podman for its test gate (rootless Podman works, with nothing extra installed; Booster picks
+whichever answers, Docker first, and `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` makes the choice).
 
 The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`https://github.com/waynestate/booster/releases/download/<tag>/booster.phar`, with its `booster.phar.sha256` beside it), so a new release cannot change what your pipeline downloads.
 
@@ -101,7 +102,7 @@ docker run --rm -v "${PWD}:/booster" -v "/path/to/app:/app" -w /booster php:8.4-
 
 Run these from inside the booster folder.
 
-This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker and uses git from inside
+This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker or Podman and uses git from inside
 Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When
 Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself. Node hops run `npm` in a
 `node:<major>` container (26 unless the plan pins another Node), so they need the same daemon but no Node installed on the machine.

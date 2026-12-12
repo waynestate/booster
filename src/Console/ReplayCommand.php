@@ -16,6 +16,7 @@ use Waynestate\Booster\Replay\ReplayOutcome;
 use Waynestate\Booster\Replay\ReplayRecording;
 use Waynestate\Booster\Replay\ReplayRunner;
 use Waynestate\Booster\Report\JsonWriter;
+use Waynestate\Booster\Run\ContainerEngine;
 use Waynestate\Booster\Run\GateImage;
 use Waynestate\Booster\Run\ProcessRunner;
 use Waynestate\Booster\Run\TargetImageRunner;
@@ -42,7 +43,7 @@ final class ReplayCommand extends BaseCommand
             ->addOption('file', null, InputOption::VALUE_REQUIRED, 'The request file, relative to the app or absolute.', ReplayFile::DEFAULT_NAME)
             ->addOption('recording', null, InputOption::VALUE_REQUIRED, 'Where record saves the answers and check reads them, relative to the app or absolute.', ReplayRecording::DEFAULT_NAME)
             ->addOption('php', null, InputOption::VALUE_REQUIRED, 'The PHP version to serve the app on (default: the version the app declares).')
-            ->addOption('image', null, InputOption::VALUE_REQUIRED, 'Serve the app in this Docker image instead of booster-target, in the same three forms as run --image.')
+            ->addOption('image', null, InputOption::VALUE_REQUIRED, 'Serve the app in this Docker or Podman image instead of booster-target, in the same three forms as run --image.')
             ->addOption('out', null, InputOption::VALUE_REQUIRED, 'Folder for the transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder).')
             ->addOption('no-install', null, InputOption::VALUE_NONE, 'Do not run composer install first; use the vendor/ the app already has.')
             ->addOption('allow-failing-baseline', null, InputOption::VALUE_NONE, 'record only: keep a baseline whose every answer is an error (a PHP fatal, a 5xx, one error page for every path), with a warning; by default such a baseline is refused.')
@@ -105,7 +106,7 @@ final class ReplayCommand extends BaseCommand
         }
         $recordingPath = ReplayFile::locate($appPath, $this->stringOption($input, 'recording') ?? ReplayRecording::DEFAULT_NAME);
         $outDir = $this->stringOption($input, 'out') ?? ReplayGate::defaultOutDir($appPath);
-        $runner = $this->runner ?? new ReplayRunner(new TargetImageRunner($this->processes), $this->processes);
+        $runner = $this->runner ?? new ReplayRunner(new TargetImageRunner($this->processes, engine: ContainerEngine::fromEnvironment($this->processes)), $this->processes);
         $gate = new ReplayGate($runner, $file, $appPath, $outDir, GateImage::fromOption($this->stringOption($input, 'image')));
         $install = !(bool) $input->getOption('no-install');
         $serveChanged = (bool) $input->getOption('serve-changed');

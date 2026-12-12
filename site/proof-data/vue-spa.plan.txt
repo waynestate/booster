@@ -5,38 +5,38 @@ BOOSTER plan for examples/vue-spa
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 2. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 0 classes Booster read.
 3. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 4. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 5. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 6. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 7. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 8. vue-27-to-compat
    Move a Vue 2.7 front end to Vue 3 through the @vue/compat build.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. vue-compat-codemod
    Run the vue-upgrade-tool codemod over the front end and keep every manual item it lists.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 PHPCompatibility check for PHP 8.1: no findings.
 
@@ -46,4 +46,4 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)

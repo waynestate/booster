@@ -29,7 +29,7 @@ php ../booster.phar run --dry-run
 
 Those three change nothing. Run `composer install` in the app first: without `vendor/`, Rector and PHPStan cannot
 see the classes your packages provide, so `plan` and the dry run preview less and open with a warning saying so.
-`run` makes the edits (it needs git, a clean working copy and Docker for the test gate) and never commits. The file sits one folder up so it stays out of the app's git; on Windows PowerShell, type
+`run` makes the edits (it needs git, a clean working copy and Docker or Podman for the test gate) and never commits. The file sits one folder up so it stays out of the app's git; on Windows PowerShell, type
 `curl.exe` instead of `curl`. Keeping it on your PATH, a clone, and Docker only (no PHP) are under [Install](#install).
 
 **Not to be confused with:** Booster moves an app to a newer PHP or framework version; Pinstripe's Rector set only modernizes code within the PHP version the app already runs.
@@ -123,7 +123,8 @@ booster run
 
 `detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits
 and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit
-or stash first) and a Docker daemon for its test gate.
+or stash first) and Docker or Podman for its test gate (rootless Podman works, with nothing extra installed; Booster picks
+whichever answers, Docker first, and `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` makes the choice).
 
 The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`https://github.com/waynestate/booster/releases/download//booster.phar`, with its `booster.phar.sha256` beside it), so a new release cannot change what your pipeline downloads.
 
@@ -189,7 +190,7 @@ docker run --rm -v "${PWD}:/booster" -v "/path/to/app:/app" -w /booster php:8.4-
 
 Run these from inside the booster folder.
 
-This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker and uses git from inside
+This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker or Podman and uses git from inside
 Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When
 Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself. Node hops run `npm` in a
 `node:` container (26 unless the plan pins another Node), so they need the same daemon but no Node installed on the machine.
@@ -246,7 +247,7 @@ booster init   --path=../my-app        # optional: writes playbooks for AI codin
 
 Replace `` with the PHP version you are heading for, for example the one `plan` shows on its last step.
 
-A real run needs git and Docker on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
+A real run needs git and Docker or Podman on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
 
 Booster prints its progress lines on standard error. In Windows PowerShell they print in red, as if they were errors. They are not errors; the exit code tells you whether the run worked.
 
@@ -316,27 +317,27 @@ BOOSTER plan for examples/laravel-blade
 
 1. phpunit-10-to-11
    Move PHPUnit 10 tests to PHPUnit 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 2. laravel-10-to-11
    Move a Laravel 10 app to Laravel 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 3. laravel-11-to-12
    Move a Laravel 11 app to Laravel 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not define a local disk, its root now defaults to storage/app/private instead of storage/app (config/filesystems.php)
      keep old: define the local disk with 'root' => storage_path('app')
      check: Check where Storage::disk('local') writes after the hop
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. phpunit-11-to-12
    Move PHPUnit 11 tests to PHPUnit 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 6. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -346,14 +347,14 @@ BOOSTER plan for examples/laravel-blade
      check: Compare a cache key in the store before and after the hop
 7. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 8. phpunit-12-to-13
    Move PHPUnit 12 tests to PHPUnit 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 PHPCompatibility check for PHP 8.3: no findings.
@@ -371,7 +372,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: booster run --path=examples/laravel-blade --today=2026-10-29 --dry-run
-(The real run needs Docker, and your app committed in git: booster run --path=examples/laravel-blade --today=2026-10-29)
+(The real run needs Docker or Podman, and your app committed in git: booster run --path=examples/laravel-blade --today=2026-10-29)
 ```
 
 When the app already runs on lines the CREED policy still supports, the header says so in one more line under
@@ -442,7 +443,7 @@ Options for `run`:
 | `--max-changes` | Hard limit on files changed per hop, with no prompt (`0` lifts the limit). Without it, a hop over the review threshold of 200 files asks first when interactive, or stops |
 | `--memory-limit` | Memory limit for the Rector process (for example `2G`), or `-1` for no limit (default `2G`) |
 | `--skip-gate` | Do not run the tests in the target image after each hop, or the PROCTOR check at the end (skips the baseline too) |
-| `--image` | Run the gate in this Docker image instead of building `booster-target` (it needs `php` and `composer` on `PATH`): one name, a `{php}` template or a version map (below) |
+| `--image` | Run the gate in this Docker or Podman image instead of building `booster-target` (it needs `php` and `composer` on `PATH`): one name, a `{php}` template or a version map (below) |
 | `--allow-failing-baseline` | Continue when the baseline fails; later gate failures are labeled as pre-existing |
 | `--allow-dirty` | Run even when the working copy has uncommitted changes |
 | `--test-command` | What runs the app's tests in the image (default `composer test`, else `vendor/bin/phpunit`, else the built-in `php -l` syntax check when the app has no tests) |
@@ -611,7 +612,7 @@ with the exit code and the last 20 lines of output).
 
 - A red baseline stops the run before the first hop, with a non-zero exit. `--allow-failing-baseline` lets it go on;
   each later gate failure is then labeled "the baseline was already failing" in the text and JSON output.
-- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker.
+- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker or Podman.
 - When the baseline's `composer install` fails on the PHP version, the report says which of two causes it was and
   what to run, instead of the general advice: `composer.json` already requires a newer `php` than `--from-php` (where
   a run stands after it stopped at a PHP hop; run again without `--from-php`), or a locked package's own
@@ -1031,10 +1032,19 @@ refused by name.
 | `BOOSTER_POLICY` | Path to CREED's `policy.json` | the copy in the `waynestate/creed` package |
 | `BOOSTER_COMPOSER_CACHE` | Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder | none: each gate container downloads every package |
 | `BOOSTER_NPM_CACHE` | Opt-in npm download cache for every Node container, mounted at `/root/.npm`: a Docker volume name or a host folder | none: each `npm ci` downloads every package |
+| `BOOSTER_ENGINE` | The container engine for the gate, `docker` or `podman`; any other value is an error | none: Docker when it answers, else Podman |
 
 Booster reads the policy straight from the `waynestate/creed` package in its own `vendor/`, so there is no copy to
 drift: `composer update waynestate/creed` is the whole refresh. `--policy` and `BOOSTER_POLICY` still override it for
 one run.
+
+The gate runs in Docker or in Podman, rootless included. Booster uses Docker when `docker version` answers (a `docker`
+command that is really Podman, such as Debian's `podman-docker`, counts as Podman), else Podman when `podman info`
+answers, and says so when neither does. `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` picks one by hand. On
+Podman the gate container runs with `--userns=keep-id` (your uid means the same person inside and out, so the app's
+files stay yours) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). Every image Booster
+builds `FROM` carries its registry (`docker.io/library/...`), because Debian's Podman has no default one: an image you
+pass to `--image` should be a full name too, for example `docker.io/library/php:8.5-cli`.
 
 The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times.
 Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gate reads from:
@@ -1288,11 +1298,11 @@ $ bin/booster detect --path=examples/vue-spa path examples/vue-spa app_type raw-
 
 **planThe ordered hops, the warnings and the scans. Changes nothing.**
 
-$ bin/booster plan --path=examples/raw-php --today=2026-12-12 BOOSTER plan for examples/raw-php app type: raw-php PHP: 7.4 -> 8.6 policy: waynestate/creed 0.1.15 (today 2026-12-12) 1. php-74-to-80 Move PHP 7.4 code to PHP 8.0. After this step your tests run in Docker. Give this hop the most review time. Removed between PHP 7.4 and PHP 8.0: none found. Behavior changes to check: Loose comparison of a number with a non-numeric string is now false: 0 == "foo", 0 == "" and 42 == "42foo" flip from true to false; \< / \<= against negative numbers also flip for such strings check: Audit loose comparisons of request parameters and string DB columns Default error_reporting is now E_ALL (previously excluded E_NOTICE and E_DEPRECATED); notices and deprecations now surface in logs and, with display_errors on, in output keep old: error_reporting = E_ALL & ~E_NOTICE & ~E_DEPRECATED in php.ini check: Watch error logs and rendered pages for new notices after the hop 2. php-80-to-81 Move PHP 8.0 code to PHP 8.1. After this step your tests run in Docker. Removed between PHP 8.0 and PHP 8.1: none found. 3. php-81-to-82 Move PHP 8.1 code to PHP 8.2. After this step your tests run in Docker. Removed between PHP 8.1 and PHP 8.2: none found. Dynamic properties (deprecated in PHP 8.2): none found in the 1 class Booster read. 4. php-82-to-83 Move PHP 8.2 code to PHP 8.3. After this step your tests run in Docker. Removed between PHP 8.2 and PHP 8.3: none found. 5. php-83-to-84 Move PHP 8.3 code to PHP 8.4. After this step your tests run in Docker. Removed between PHP 8.3 and PHP 8.4: none found. 6. php-84-to-85 Move PHP 8.4 code to PHP 8.5. After this step your tests run in Docker. Removed between PHP 8.4 and PHP 8.5: none found. 7. php-85-to-86 Move PHP 8.5 code to PHP 8.6. After this step your tests run in Docker. Removed between PHP 8.5 and PHP 8.6: none found. PHPCompatibility check for PHP 8.0: no findings. PHPStan on PHP 8.6: 3 findings (code quality hints, not upgrade blockers). src/Legacy.php:20 \[missingType.parameter\] Method Example\\Legacy::className() has parameter $object with no type specified. src/Legacy.php:22 \[return.type\] Method Example\\Legacy::className() should return string but returns class-string|false. src/Legacy.php:25 \[parameter.implicitlyNullable\] Deprecated in PHP 8.4: Parameter #1 $label (string) is implicitly nullable via default value null. Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice for you to read, not errors. Booster does every numbered step above when you run it. Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run (The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+$ bin/booster plan --path=examples/raw-php --today=2026-12-12 BOOSTER plan for examples/raw-php app type: raw-php PHP: 7.4 -> 8.6 policy: waynestate/creed 0.1.15 (today 2026-12-12) 1. php-74-to-80 Move PHP 7.4 code to PHP 8.0. After this step your tests run in a container. Give this hop the most review time. Removed between PHP 7.4 and PHP 8.0: none found. Behavior changes to check: Loose comparison of a number with a non-numeric string is now false: 0 == "foo", 0 == "" and 42 == "42foo" flip from true to false; \< / \<= against negative numbers also flip for such strings check: Audit loose comparisons of request parameters and string DB columns Default error_reporting is now E_ALL (previously excluded E_NOTICE and E_DEPRECATED); notices and deprecations now surface in logs and, with display_errors on, in output keep old: error_reporting = E_ALL & ~E_NOTICE & ~E_DEPRECATED in php.ini check: Watch error logs and rendered pages for new notices after the hop 2. php-80-to-81 Move PHP 8.0 code to PHP 8.1. After this step your tests run in a container. Removed between PHP 8.0 and PHP 8.1: none found. 3. php-81-to-82 Move PHP 8.1 code to PHP 8.2. After this step your tests run in a container. Removed between PHP 8.1 and PHP 8.2: none found. Dynamic properties (deprecated in PHP 8.2): none found in the 1 class Booster read. 4. php-82-to-83 Move PHP 8.2 code to PHP 8.3. After this step your tests run in a container. Removed between PHP 8.2 and PHP 8.3: none found. 5. php-83-to-84 Move PHP 8.3 code to PHP 8.4. After this step your tests run in a container. Removed between PHP 8.3 and PHP 8.4: none found. 6. php-84-to-85 Move PHP 8.4 code to PHP 8.5. After this step your tests run in a container. Removed between PHP 8.4 and PHP 8.5: none found. 7. php-85-to-86 Move PHP 8.5 code to PHP 8.6. After this step your tests run in a container. Removed between PHP 8.5 and PHP 8.6: none found. PHPCompatibility check for PHP 8.0: no findings. PHPStan on PHP 8.6: 3 findings (code quality hints, not upgrade blockers). src/Legacy.php:20 \[missingType.parameter\] Method Example\\Legacy::className() has parameter $object with no type specified. src/Legacy.php:22 \[return.type\] Method Example\\Legacy::className() should return string but returns class-string|false. src/Legacy.php:25 \[parameter.implicitlyNullable\] Deprecated in PHP 8.4: Parameter #1 $label (string) is implicitly nullable via default value null. Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice for you to read, not errors. Booster does every numbered step above when you run it. Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run (The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
 
 **runRuns the plan; --dry-run previews every hop**
 
-$ bin/booster run --path=examples/raw-php --to-php=8.2 --dry-run BOOSTER dry run (nothing was changed) Baseline: SKIPPED (no tests ran in this run). A real run first runs your tests as they are now (the baseline), then again after every step (the gate). Replay: off, and the gate only proves every PHP file parses, so a hop can change what a page answers and still pass. Record the answers first: php bin/booster replay init --path=examples/raw-php drafts booster-replay.json from the routes; fill in its todo items, then run again with --replay. Step 1 (php-74-to-80) is the hop most likely to change an answer: loose comparisons of numbers and strings, and warnings that now throw. 1. php-74-to-80: PREVIEWED (1 file) Largest risk hop: loose comparison of numbers and strings changed, many warnings became thrown errors, and arithmetic on arrays throws. Write or extend tests before applying this hop, or record what the pages answer with the replay gate (\`booster replay init\`, then \`booster run --replay\`); only tests, the replay and review find behavior changes here. Behavior changes to check: Loose comparison of a number with a non-numeric string is now false: 0 == "foo", 0 == "" and 42 == "42foo" flip from true to false; \< / \<= against negative numbers also flip for such strings check: Audit loose comparisons of request parameters and string DB columns Default error_reporting is now E_ALL (previously excluded E_NOTICE and E_DEPRECATED); notices and deprecations now surface in logs and, with display_errors on, in output keep old: error_reporting = E_ALL & ~E_NOTICE & ~E_DEPRECATED in php.ini check: Watch error logs and rendered pages for new notices after the hop --- src/Legacy.php --- Original +++ New @@ -4,22 +4,18 @@ class Legacy { - /\*\* @var string \*/ - private $name; - - public function \_\_construct(string $name) + public function \_\_construct(private string $name) { - $this->name = $name; } public function mentionsAdmin(string $text): bool { - return strpos($text, 'admin') !== false; + return str_contains($text, 'admin'); } public function className($object): string { - return get_class($object); + return $object::class; } public function label(string $label = null): string 2. php-80-to-81: PREVIEWED (0 files) No edits needed for this step (dry run). General notes for this step (nothing found in your app, just good to know): mysqli now throws on errors by default; PDO on MySQL returns native int and float types; htmlspecialchars() now escapes single quotes. Passing null to a non-nullable built-in parameter is deprecated: check the log after the run. 3. php-81-to-82: PREVIEWED (0 files) No edits needed for this step (dry run). Unique files across hops: 1. Later hops were previewed against the original tree, so the same file can appear in several hops. RESULT: PASS (previewed, no tests ran) Dry run: these changes were previewed, none were applied. Nothing was changed. RESULT: PASS means the preview worked; no tests ran. Next, if the edits look right: php bin/booster run --path=examples/raw-php --to-php=8.2 (It needs Docker and a clean git folder. Commit or stash first.)
+$ bin/booster run --path=examples/raw-php --to-php=8.2 --dry-run BOOSTER dry run (nothing was changed) Baseline: SKIPPED (no tests ran in this run). A real run first runs your tests as they are now (the baseline), then again after every step (the gate). Replay: off, and the gate only proves every PHP file parses, so a hop can change what a page answers and still pass. Record the answers first: php bin/booster replay init --path=examples/raw-php drafts booster-replay.json from the routes; fill in its todo items, then run again with --replay. Step 1 (php-74-to-80) is the hop most likely to change an answer: loose comparisons of numbers and strings, and warnings that now throw. 1. php-74-to-80: PREVIEWED (1 file) Largest risk hop: loose comparison of numbers and strings changed, many warnings became thrown errors, and arithmetic on arrays throws. Write or extend tests before applying this hop, or record what the pages answer with the replay gate (\`booster replay init\`, then \`booster run --replay\`); only tests, the replay and review find behavior changes here. Behavior changes to check: Loose comparison of a number with a non-numeric string is now false: 0 == "foo", 0 == "" and 42 == "42foo" flip from true to false; \< / \<= against negative numbers also flip for such strings check: Audit loose comparisons of request parameters and string DB columns Default error_reporting is now E_ALL (previously excluded E_NOTICE and E_DEPRECATED); notices and deprecations now surface in logs and, with display_errors on, in output keep old: error_reporting = E_ALL & ~E_NOTICE & ~E_DEPRECATED in php.ini check: Watch error logs and rendered pages for new notices after the hop --- src/Legacy.php --- Original +++ New @@ -4,22 +4,18 @@ class Legacy { - /\*\* @var string \*/ - private $name; - - public function \_\_construct(string $name) + public function \_\_construct(private string $name) { - $this->name = $name; } public function mentionsAdmin(string $text): bool { - return strpos($text, 'admin') !== false; + return str_contains($text, 'admin'); } public function className($object): string { - return get_class($object); + return $object::class; } public function label(string $label = null): string 2. php-80-to-81: PREVIEWED (0 files) No edits needed for this step (dry run). General notes for this step (nothing found in your app, just good to know): mysqli now throws on errors by default; PDO on MySQL returns native int and float types; htmlspecialchars() now escapes single quotes. Passing null to a non-nullable built-in parameter is deprecated: check the log after the run. 3. php-81-to-82: PREVIEWED (0 files) No edits needed for this step (dry run). Unique files across hops: 1. Later hops were previewed against the original tree, so the same file can appear in several hops. RESULT: PASS (previewed, no tests ran) Dry run: these changes were previewed, none were applied. Nothing was changed. RESULT: PASS means the preview worked; no tests ran. Next, if the edits look right: php bin/booster run --path=examples/raw-php --to-php=8.2 (It needs Docker or Podman and a clean git folder. Commit or stash first.)
 
 **hopsEvery hop Booster knows**
 
@@ -1321,7 +1331,7 @@ booster run --dry-run
 booster run
 ```
 
-One shot, properly administered: the phar carries everything, so the machine needs PHP 8.3 or newer and nothing else. `detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit or stash first) and a Docker daemon for its test gate. On Windows, the PowerShell tab has the same lines.
+One shot, properly administered: the phar carries everything, so the machine needs PHP 8.3 or newer and nothing else. `detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit or stash first) and Docker or Podman for its test gate. On Windows, the PowerShell tab has the same lines.
 
 **Linux, macOS and WSL**
 
@@ -1359,7 +1369,7 @@ php bin\booster --version
 php bin\booster plan --path=..\my-app
 ```
 
-Both routes need PHP 8.3 or newer on PATH. For a real `run`, git and a Docker daemon are needed too. Progress lines print in red in PowerShell: they go to standard error, and they are not errors.
+Both routes need PHP 8.3 or newer on PATH. For a real `run`, git and Docker or Podman are needed too. Progress lines print in red in PowerShell: they go to standard error, and they are not errors.
 
 **Docker, no PHP**
 
@@ -1369,7 +1379,7 @@ docker run --rm -v "${PWD}:/booster" -w /booster composer:2.11.1@sha256:8de2184c
 docker run --rm -v "${PWD}:/booster" -v "/path/to/app:/app" -w /booster php:8.4-cli php bin/booster plan --path=/app
 ```
 
-This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker and uses git from inside Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself.
+This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker or Podman and uses git from inside Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself.
 
 The one-shot form, for a forced image upgrade
 
@@ -1441,7 +1451,7 @@ Task:
 2. Run bin/booster plan --path=../my-app. Expect PHP hops only, one minor at a time.
 3. Run bin/booster scan --path=../my-app --php=X.Y for the first hop's target and list what will break; add --removals for removed functions and --phpstan for static analysis.
 4. Run bin/booster run --path=../my-app --dry-run and summarize the diffs per hop.
-5. Only when I say so: bin/booster run --path=../my-app. It needs a clean git working copy and a Docker daemon for the gate, which runs `composer test` (or vendor/bin/phpunit) in the target PHP image.
+5. Only when I say so: bin/booster run --path=../my-app. It needs a clean git working copy and Docker or Podman for the gate, which runs `composer test` (or vendor/bin/phpunit) in the target PHP image.
 
 Constraints:
 - One hop at a time; a red gate stops the run and leaves the changes for me to read (`git checkout .` undoes them). Never commit or push.
@@ -1473,7 +1483,7 @@ Task:
 
 Constraints:
 - Plan and dry run only, until I say so. Never commit or push.
-- Node hops run npm in a node:26 container, so they need a Docker daemon but no Node on the machine.
+- Node hops run npm in a node:26 container, so they need Docker or Podman but no Node on the machine.
 - Ask me before you guess: a front end you cannot place, or a lock file that is missing.
 
 Output: the plan sorted into PHP, Node and Vue, the dry-run summary, the Vue playbook steps, then your questions.
@@ -1528,7 +1538,7 @@ Task:
 
 Constraints:
 - Plan and dry run only, until I say so. Never commit or push.
-- The node-pin-24 and mix-to-vite gates run npm ci and npm run build in a node:26 container before the tests, so they need a Docker daemon.
+- The node-pin-24 and mix-to-vite gates run npm ci and npm run build in a node:26 container before the tests, so they need Docker or Podman.
 - Ask me before you guess: a Mix config Booster refuses, or an asset no Mix entry covers.
 
 Output: the plan, the Mix to Vite verdict, the dry-run summary, the manual renames, then your questions.
@@ -1579,7 +1589,7 @@ Side effects are limited to the diff in your working copy. Read it, then merge i
 - ### Resolve more than the hop moves
   Inside the gate it runs a scoped `composer update -W` for the package a Laravel or PHPUnit hop moved, so the lock follows the constraint. It never resolves anything else; you decide when to update the rest.
 - ### Pass quietly
-  An unreadable policy, broken JSON, missing Docker or a Rector error stops the run with exit 1 or 2.
+  An unreadable policy, broken JSON, a missing container engine or a Rector error stops the run with exit 1 or 2.
 - ### Trust your file names
   Subprocesses take argument arrays, and control characters are stripped from everything printed. It reads no secrets, and its own network calls only read: the Packagist dependency check (`--no-package-check` turns it off) and a reachability probe of a wayne-cas repository.
 
@@ -1627,6 +1637,15 @@ Source: https://booster.apps.wayne.edu/docs/changelog.html
 All notable changes to Booster are recorded here. The format follows Keep a Changelog.
 
 ### \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
+
+### \[1.24.2\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-2-2026-12-12)
+
+`booster run` works on rootless Podman, the engine the Start here page installs on Debian.
+
+- Fixed: `booster run` works on rootless Podman, the engine the stack's Start here page installs on Debian. It failed three times in a row: "Docker is not available" (Booster only ever ran a program called `docker`), `short-name "composer@sha256:..." did not resolve` (Debian's Podman has no default registry for short image names), and git's `dubious ownership in repository at '/app'` (the gate passed `--user <uid>:<gid>`, which rootless Podman maps to a sub-uid, so the mounted app belonged to somebody else). The gate now picks Docker when `docker version` answers, else Podman when `podman info` answers (a `docker` command that is really Podman, such as `podman-docker`, is read as Podman), and on Podman it adds `--userns=keep-id` (rootless) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). The Composer cache volume's folder is made with the same mapping. The Docker command lines are unchanged apart from image names.
+- Added: `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` picks the container engine by hand; any other value is an error that names the two. With neither engine running, the error now reads "Neither Docker nor Podman is available, so the target-image gate cannot run", with the `--skip-gate` way out. `plan`, `detect` and `run --dry-run` still start no engine.
+- Changed: every image name in Booster's recipes carries its registry (`docker.io/library/debian`, `composer`, `php`, `node`, and `docker.io/mlocati/php-extension-installer`), the digests unchanged. The gate image's tag is a stamp of its Dockerfile, so the first run after this release builds it once more, on Docker too. Booster's own built images (`booster-target`, `booster-cakephp-upgrade`) keep their names. An image you pass to `--image` is used as typed; on Podman a failed pull adds a line telling you to give the full name, for example `docker.io/library/php:8.5-cli`.
+- Docs: Install, the quick start, the configuration reference (a `BOOSTER_ENGINE` row and a Container engine section) and the README say "Docker or Podman" where that is now true.
 
 ### \[1.24.1\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-1-2026-12-12)
 
@@ -2360,7 +2379,7 @@ This page explains the baseline `run` takes before the first hop. Next: [A smoke
 Before the first hop, `run` runs the app's own tests (or the built-in `php -l` syntax check when the app has no tests) on the PHP the app is on now, in the same `booster-target:<php>` image the gate uses. The point is to tell "Booster broke it" from "it was already broken": a red baseline means the suite was red before any change, so a later red gate is not proof of a bad hop. The baseline is recorded in the report (`passed`, `failed` or `skipped`, with the exit code and the last 20 lines of output).
 
 - A red baseline stops the run before the first hop, with a non-zero exit. `--allow-failing-baseline` lets it go on; each later gate failure is then labeled "the baseline was already failing" in the text and JSON output.
-- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker.
+- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker or Podman.
 - When the baseline's `composer install` fails on the PHP version, the report says which of two causes it was and what to run, instead of the general advice: `composer.json` already requires a newer `php` than `--from-php` (where a run stands after it stopped at a PHP hop; run again without `--from-php`), or a locked package's own `require.php` leaves that PHP out (the report names the `composer update -W` to run). The JSON baseline carries the same text as `advice`.
 - On a rerun after a hop stopped at its gate, the baseline runs on the PHP that hop landed on, so it is that hop's test gate again. When the hop's gate also built the front end, the build runs again right after the baseline (`Re-gate:` in the report), because the baseline never builds ([After a stop](https://booster.apps.wayne.edu/docs/recipes.html#14-after-a-stop)).
 - A Mix app's `public/mix-manifest.json` is a build artifact, not committed source: a fresh clone has no manifest, so the suite can be red before any hop. Build the assets before the baseline (the app's usual `npm ci && npm run build`), or pass `--allow-failing-baseline` knowing why.
@@ -2902,7 +2921,7 @@ Replace `<target>` with the PHP version you are heading for, for example the one
 
 Install the app's packages first (`composer install` in the app). Without `vendor/`, Rector and PHPStan cannot see the classes your packages provide: on one Laravel app the dry run previewed 10 files instead of 21, and PHPStan counted 3387 findings instead of 707. `detect` says when `vendor/` is missing, and `plan` and the dry run open with a warning. A real run is not affected, because its baseline installs `vendor/` before the first hop.
 
-A real run needs git and Docker on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
+A real run needs git and Docker or Podman on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
 
 Booster prints its progress lines on standard error. In Windows PowerShell they print in red, as if they were errors. They are not errors; the exit code tells you whether the run worked.
 
@@ -2967,27 +2986,27 @@ BOOSTER plan for examples/laravel-blade
 
 1. phpunit-10-to-11
    Move PHPUnit 10 tests to PHPUnit 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 2. laravel-10-to-11
    Move a Laravel 10 app to Laravel 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 3. laravel-11-to-12
    Move a Laravel 11 app to Laravel 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not define a local disk, its root now defaults to storage/app/private instead of storage/app (config/filesystems.php)
      keep old: define the local disk with 'root' => storage_path('app')
      check: Check where Storage::disk('local') writes after the hop
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. phpunit-11-to-12
    Move PHPUnit 11 tests to PHPUnit 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 6. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -2997,14 +3016,14 @@ BOOSTER plan for examples/laravel-blade
      check: Compare a cache key in the store before and after the hop
 7. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 8. phpunit-12-to-13
    Move PHPUnit 12 tests to PHPUnit 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 PHPCompatibility check for PHP 8.3: no findings.
@@ -3022,7 +3041,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-10-29 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-10-29)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-10-29)
 ```
 
 When the app already runs on lines the CREED policy still supports, the header says so in one more line under `policy:`. A new Sourdough app (PHP 8.3, PHPUnit 11) sees something like `Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.` Every hop stays in the plan; the line only says nothing is due yet, from the policy's own security dates (the earlier one when Laravel is in the plan too). The Laravel 10 example above gets no such line, because Laravel 10 is past its support. A CakePHP or Slim app never gets it: the policy has no dates for those lines. A JSON plan carries the line as `hops_optional`.
@@ -3638,7 +3657,7 @@ booster run --dry-run
 booster run
 ```
 
-`detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit or stash first) and a Docker daemon for its test gate.
+`detect` reads the app and prints its type and versions. `plan` lists the steps. `run --dry-run` previews the edits and changes nothing. `run` edits files and makes no commit. A real `run` also needs git, a clean git folder (commit or stash first) and Docker or Podman for its test gate (rootless Podman works, with nothing extra installed; Booster picks whichever answers, Docker first, and `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` makes the choice).
 
 The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`https://github.com/waynestate/booster/releases/download/<tag>/booster.phar`, with its `booster.phar.sha256` beside it), so a new release cannot change what your pipeline downloads.
 
@@ -3699,7 +3718,7 @@ docker run --rm -v "${PWD}:/booster" -v "/path/to/app:/app" -w /booster php:8.4-
 
 Run these from inside the booster folder.
 
-This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker and uses git from inside Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself. Node hops run `npm` in a `node:<major>` container (26 unless the plan pins another Node), so they need the same daemon but no Node installed on the machine.
+This route can run `detect`, `plan`, `scan` and `run --dry-run`. A real `run` starts Docker or Podman and uses git from inside Booster, which the `php:8.4-cli` image lacks, so for a real run use the single-file or clone route (in WSL on Windows). When Booster itself runs in a container, pass `--skip-gate` to `run` and run the tests yourself. Node hops run `npm` in a `node:<major>` container (26 unless the plan pins another Node), so they need the same daemon but no Node installed on the machine.
 
 Booster prints its progress lines on standard error. In Windows PowerShell they print in red, as if they were errors. They are not errors; the exit code tells you whether the run worked.
 
@@ -3772,7 +3791,7 @@ This page answers "how do I use Booster for X?" one situation at a time. Each re
 Two things hold for every recipe:
 
 - `plan` and `run` take the same options, so you can try any flag on `plan` first. `plan` changes nothing.
-- A real `run` needs the app under git with a clean working copy, plus Docker for the test gate. A dry run needs neither.
+- A real `run` needs the app under git with a clean working copy, plus Docker or Podman for the test gate. A dry run needs neither.
 
 ### 1. Just look first [#](https://booster.apps.wayne.edu/docs/recipes.html#1-just-look-first)
 
@@ -4105,7 +4124,7 @@ Usage: `booster replay [--path PATH] [--format FORMAT] [--file FILE] [--recordin
 | `--file=VALUE` | The request file, relative to the app or absolute. | `booster-replay.json` |
 | `--recording=VALUE` | Where record saves the answers and check reads them, relative to the app or absolute. | `booster-replay.recording.json` |
 | `--php=VALUE` | The PHP version to serve the app on (default: the version the app declares). |  |
-| `--image=VALUE` | Serve the app in this Docker image instead of booster-target, in the same three forms as run --image. |  |
+| `--image=VALUE` | Serve the app in this Docker or Podman image instead of booster-target, in the same three forms as run --image. |  |
 | `--out=VALUE` | Folder for the transcripts (default: a new booster-replay-- folder in the system temp folder). |  |
 | `--no-install` | Do not run composer install first; use the vendor/ the app already has. |  |
 | `--allow-failing-baseline` | record only: keep a baseline whose every answer is an error (a PHP fatal, a 5xx, one error page for every path), with a warning; by default such a baseline is refused. |  |
@@ -4148,7 +4167,7 @@ Usage: `booster run [--path PATH] [--format FORMAT] [--policy POLICY] [--today T
 | `--test-env=VALUE` | Environment variable (KEY=VALUE) passed to the baseline and every gate container with -e; repeat it. Values never appear in the report. |  |
 | `--memory-limit=VALUE` | Memory limit for the Rector process (for example 2G), or -1 for no limit. | `2G` |
 | `--skip-gate` | Do not run the tests in the target image after each hop, or the PROCTOR check at the end. |  |
-| `--image=VALUE` | Run the gate in this Docker image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2. |  |
+| `--image=VALUE` | Run the gate in this Docker or Podman image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2. |  |
 | `--allow-failing-baseline` | Continue even when the baseline (the app's tests on its current PHP) fails; later gate failures are labeled as pre-existing. |  |
 | `--allow-dirty` | Run even when the working copy has uncommitted changes. |  |
 | `--test-command=VALUE` | Command that runs the app tests inside the image (default: composer test, else vendor/bin/phpunit). |  |
@@ -4221,10 +4240,17 @@ This page lists the environment variables Booster reads; the table is generated 
 | --- | --- | --- | --- |
 | BOOSTER_BOT_TOKEN | Group access token for the hop data robot (bin/hop-data-bot.php): api for the merge request lookup, write_repository for the push. Never in git, never logged, never printed | none | src/Refresh/HopDataBot.php |
 | BOOSTER_COMPOSER_CACHE | Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder, mounted as COMPOSER_CACHE_DIR | none (each gate container downloads every package) | src/Run/CacheMount.php |
+| BOOSTER_ENGINE | The container engine for the gate: docker or podman. Any other value is an error that names the two | none (Docker when it answers, else Podman) | src/Run/ContainerEngine.php |
 | BOOSTER_NPM_CACHE | Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm | none (each Node container downloads every package) | src/Run/CacheMount.php |
 | BOOSTER_POLICY | Path to CREED's policy.json | none (uses the policy.json in the waynestate/creed package) | bin/refresh-hop-data.php |
 
 Booster reads the policy straight from the `waynestate/creed` package in its own `vendor/`, so there is no copy to drift: `composer update waynestate/creed` is the whole refresh. `--policy` and `BOOSTER_POLICY` still override it for one run.
+
+### Container engine [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#container-engine)
+
+The gate runs in Docker or in Podman, rootless included. Booster uses Docker when `docker version` answers (a `docker` command that is really Podman, such as Debian's `podman-docker`, counts as Podman), else Podman when `podman info` answers, and says so when neither does: start one of them, or pass `--skip-gate`. `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` picks one by hand; any other value is an error. The engine is asked once, and only when a container is first needed, so `plan`, `detect` and `run --dry-run` never start one.
+
+On Podman the gate container runs with `--userns=keep-id` when rootless (your uid means the same person inside and out, so the app's files stay yours) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). Every image Booster builds `FROM` carries its registry (`docker.io/library/...`), because Debian's Podman has no default one: an image you pass to `--image` should be a full name too, for example `docker.io/library/php:8.5-cli`.
 
 ### Download caches [#](https://booster.apps.wayne.edu/docs/reference/configuration.html#download-caches)
 
@@ -4520,6 +4546,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+### 1.24.2 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-2)
+
+Nothing to do for a Docker user, except that the first real `run` rebuilds the gate image once: every image name in the recipe now carries its registry (`docker.io/library/php`, and so on), which changes the Dockerfile and so its stamp. No hop, exit code, flag or JSON key changed. The one new setting is `BOOSTER_ENGINE` (`docker` or `podman`), and you only need it to override the choice: Booster uses Docker when it answers, else Podman, so a machine with only rootless Podman (Debian after the Start here page) needs nothing extra. An image you pass to `--image` is used as typed; on Podman give it a full name, for example `docker.io/library/php:8.5-cli`.
+
 ### 1.24.1 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-1)
 
 Nothing to do. No hop, exit code, flag or JSON key changed. A new Sourdough app's plan no longer lists the `OCI_*` constants as errors, the same way 1.24.0 left out the `oci_*()` functions; the hint now reads "`oci_*()` and `OCI_*` removed since PHP 8.4".
@@ -4738,7 +4768,7 @@ Source: https://booster.apps.wayne.edu/proof.html
 
 ## Real output, from Booster's own example apps
 
-Captured on 2026-12-12 with Booster 1.24.1. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-12 with Booster 1.24.2. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ### laravel-blade
 
@@ -4758,27 +4788,27 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. phpunit-10-to-11
    Move PHPUnit 10 tests to PHPUnit 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 2. laravel-10-to-11
    Move a Laravel 10 app to Laravel 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 3. laravel-11-to-12
    Move a Laravel 11 app to Laravel 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not define a local disk, its root now defaults to storage/app/private instead of storage/app (config/filesystems.php)
      keep old: define the local disk with 'root' => storage_path('app')
      check: Check where Storage::disk('local') writes after the hop
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. phpunit-11-to-12
    Move PHPUnit 11 tests to PHPUnit 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 6. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -4788,14 +4818,14 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 7. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 8. phpunit-12-to-13
    Move PHPUnit 12 tests to PHPUnit 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
@@ -4815,7 +4845,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-12)
 ```
 
 #### Dry run
@@ -4965,7 +4995,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ### laravel-blade-vue
@@ -4986,7 +5016,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -4996,15 +5026,15 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 4. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
 
@@ -5018,7 +5048,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12)
 ```
 
 #### Dry run
@@ -5085,7 +5115,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -5095,18 +5125,18 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 4. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 5. inertia-2-to-3
    Move an Inertia 2 app to Inertia 3: pin inertiajs/inertia-laravel to ^3.0 and @inertiajs/vue3 to ^3.0.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
 
@@ -5120,7 +5150,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)
 ```
 
 #### Dry run
@@ -5192,7 +5222,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ### laravel-wayne-cas
@@ -5213,7 +5243,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -5223,11 +5253,11 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
@@ -5251,7 +5281,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12)
 ```
 
 #### Dry run
@@ -5309,7 +5339,7 @@ BOOSTER plan for examples/raw-php
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Give this hop the most review time.
    Removed between PHP 7.4 and PHP 8.0: none found.
    Behavior changes to check:
@@ -5320,28 +5350,28 @@ BOOSTER plan for examples/raw-php
      check: Watch error logs and rendered pages for new notices after the hop
 2. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 3. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 1 class Booster read.
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 6. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 7. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 
 PHPCompatibility check for PHP 8.0: no findings.
@@ -5355,7 +5385,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
 ```
 
 #### Dry run
@@ -5449,7 +5479,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ### vue-spa
@@ -5466,38 +5496,38 @@ BOOSTER plan for examples/vue-spa
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 2. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 0 classes Booster read.
 3. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 4. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 5. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 6. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 7. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 8. vue-27-to-compat
    Move a Vue 2.7 front end to Vue 3 through the @vue/compat build.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. vue-compat-codemod
    Run the vue-upgrade-tool codemod over the front end and keep every manual item it lists.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 PHPCompatibility check for PHP 8.1: no findings.
 
@@ -5507,7 +5537,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
 ```
 
 #### Dry run

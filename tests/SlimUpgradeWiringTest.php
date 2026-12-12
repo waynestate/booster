@@ -30,6 +30,6 @@ final class SlimUpgradeWiringTest extends TestCase
 
         // The map reaches the executor the run command builds.
         $source = (string) file_get_contents(dirname(__DIR__) . '/src/Console/RunCommand.php');
-        self::assertStringContainsString('frameworkEngines: self::frameworkEngines($this->processes, $composerEditor),', $source);
+        self::assertStringContainsString('frameworkEngines: self::frameworkEngines($this->processes, $composerEditor, $engine),', $source);
     }
 }

@@ -24,6 +24,7 @@ use Waynestate\Booster\Run\CacheMount;
 use Waynestate\Booster\Run\Cake\CakeUpgradeMigration;
 use Waynestate\Booster\Run\CakeUpgradeRunner;
 use Waynestate\Booster\Run\ComposerEditor;
+use Waynestate\Booster\Run\ContainerEngine;
 use Waynestate\Booster\Run\FrameworkEngine;
 use Waynestate\Booster\Run\GateImage;
 use Waynestate\Booster\Run\HopExecutor;
@@ -57,7 +58,7 @@ final class RunCommand extends BaseCommand
             ->addOption('test-env', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Environment variable (KEY=VALUE) passed to the baseline and every gate container with -e; repeat it. Values never appear in the report.')
             ->addOption('memory-limit', null, InputOption::VALUE_REQUIRED, 'Memory limit for the Rector process (for example 2G), or -1 for no limit.', RectorRunner::DEFAULT_MEMORY_LIMIT)
             ->addOption('skip-gate', null, InputOption::VALUE_NONE, 'Do not run the tests in the target image after each hop, or the PROCTOR check at the end.')
-            ->addOption('image', null, InputOption::VALUE_REQUIRED, 'Run the gate in this Docker image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2.')
+            ->addOption('image', null, InputOption::VALUE_REQUIRED, 'Run the gate in this Docker or Podman image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2.')
             ->addOption('allow-failing-baseline', null, InputOption::VALUE_NONE, 'Continue even when the baseline (the app\'s tests on its current PHP) fails; later gate failures are labeled as pre-existing.')
             ->addOption('allow-dirty', null, InputOption::VALUE_NONE, 'Run even when the working copy has uncommitted changes.')
             ->addOption('test-command', null, InputOption::VALUE_REQUIRED, 'Command that runs the app tests inside the image (default: composer test, else vendor/bin/phpunit).')
@@ -154,16 +155,18 @@ final class RunCommand extends BaseCommand
         $registry = $this->planRegistry ?? new HopRegistry();
         // The download caches are opt-in: unset, every gate starts empty, as before.
         $composerEditor = new ComposerEditor();
-        $targetImage = new TargetImageRunner($this->processes, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER));
+        // One engine for the whole run: probed on the first container, never by plan or --dry-run.
+        $engine = ContainerEngine::fromEnvironment($this->processes);
+        $targetImage = new TargetImageRunner($this->processes, engine: $engine, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER));
         $executor = new HopExecutor(
             new RectorRunner($this->processes),
             $composerEditor,
             $targetImage,
             $this->processes,
-            new NodeRunner($this->processes, (int) $registry->nodePinTarget(), npmCache: CacheMount::fromEnvironment(CacheMount::NPM)),
+            new NodeRunner($this->processes, (int) $registry->nodePinTarget(), engine: $engine, npmCache: CacheMount::fromEnvironment(CacheMount::NPM)),
             $registry,
             new ProctorRunner($this->processes),
-            frameworkEngines: self::frameworkEngines($this->processes, $composerEditor),
+            frameworkEngines: self::frameworkEngines($this->processes, $composerEditor, $engine),
             // The strangler's real parts: Step 0 and the Laravel half's sign-in, the mount (Sourdough in the gate image), the route table, the Slim and CakePHP movers.
             stranglerParts: new LaneStranglerParts(new MountSourdough($targetImage)),
             // A PHP hop whose gate fails inside a dependency may raise it to its next major (DependencyRaise).
@@ -338,9 +341,9 @@ final class RunCommand extends BaseCommand
      *
      * @return array<string, FrameworkEngine>
      */
-    public static function frameworkEngines(ProcessRunner $processes, ComposerEditor $composerEditor): array
+    public static function frameworkEngines(ProcessRunner $processes, ComposerEditor $composerEditor, ?ContainerEngine $engine = null): array
     {
-        $cakeUpgradeRunner = new CakeUpgradeRunner($processes, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER));
+        $cakeUpgradeRunner = new CakeUpgradeRunner($processes, engine: $engine, composerCache: CacheMount::fromEnvironment(CacheMount::COMPOSER));
 
         return [
             EngineId::CakeUpgrade->value => new CakeUpgradeMigration($cakeUpgradeRunner, $composerEditor),

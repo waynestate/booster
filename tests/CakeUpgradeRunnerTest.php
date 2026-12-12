@@ -109,8 +109,8 @@ final class CakeUpgradeRunnerTest extends TestCase
         $fake = new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(0, '', ''));
         (new CakeUpgradeRunner($fake))->ensureImage();
 
-        self::assertCount(1, $fake->calls);
-        self::assertSame(['docker', 'image', 'inspect', CakeUpgradeRunner::imageTag()], $fake->calls[0]['command']);
+        self::assertSame([['docker', 'image', 'inspect', CakeUpgradeRunner::imageTag()]], $fake->commandsContaining('image'));
+        self::assertSame([], $fake->commandsContaining('build'));
     }
 
     public function test_ensure_image_builds_with_both_build_args_when_the_image_is_missing(): void
@@ -124,14 +124,14 @@ final class CakeUpgradeRunnerTest extends TestCase
 
         self::assertSame(
             ['docker', 'build', '--build-arg', 'COMPOSER_VERSION=' . TargetImageRunner::COMPOSER_VERSION_CURRENT, '--build-arg', 'UPGRADE_REF=' . CakeUpgradeRunner::UPGRADE_REF, '-t', CakeUpgradeRunner::imageTag(), $this->dockerDir()],
-            $fake->calls[1]['command'],
+            $fake->commandsContaining('build')[0],
         );
     }
 
     public function test_a_failed_build_is_a_tool_error_with_the_end_of_the_output(): void
     {
-        $fake = new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(
-            1,
+        $fake = new FakeProcessRunner(static fn(array $command): ProcessResult => new ProcessResult(
+            in_array('build', $command, true) || in_array('inspect', $command, true) ? 1 : 0,
             '',
             implode("\n", array_map(static fn(int $i): string => "step $i failed", range(1, 30))),
         ));

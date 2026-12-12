@@ -48,12 +48,22 @@ final class TargetImageRunner
      */
     private array $cacheDirsReady = [];
 
+    private readonly ContainerEngine $engine;
+
     public function __construct(
         private readonly ProcessRunner $processes,
         private readonly ?string $dockerDir = null,
-        private readonly string $docker = 'docker',
+        ?ContainerEngine $engine = null,
         private readonly ?CacheMount $composerCache = null,
-    ) {}
+    ) {
+        $this->engine = $engine ?? new ContainerEngine($processes);
+    }
+
+    /** The engine every runner of this command shares (Docker or Podman, probed once). */
+    public function engine(): ContainerEngine
+    {
+        return $this->engine;
+    }
 
     /**
      * COMPOSER_CACHE_DIR inside the container. A host folder belongs to the
@@ -76,8 +86,9 @@ final class TargetImageRunner
     /**
      * The one-off root container that makes the user's folder inside a cache
      * volume and hands it to that user, or null when none is needed (no
-     * cache, a host folder, or a root or unknown user). Exposed so tests can
-     * assert on it.
+     * cache, a host folder, or a root or unknown user). On rootless Podman the
+     * container maps the person's uid too (--userns=keep-id), or the folder
+     * would end up owned by a sub-uid. Exposed so tests can assert on it.
      *
      * @return list<string>|null
      */
@@ -89,7 +100,9 @@ final class TargetImageRunner
         }
 
         return [
-            $this->docker, 'run', '--rm', '--user', '0:0',
+            $this->engine->binary(), 'run', '--rm',
+            ...($this->engine->isRootless() ? ['--userns=keep-id'] : []),
+            '--user', '0:0',
             ...$this->composerCache->mountArgs(self::COMPOSER_CACHE_MOUNT),
             $image, 'sh', '-c', sprintf('mkdir -p %1$s && chown %2$d:%3$d %1$s', $dir, (int) $uid, $gid),
         ];
@@ -257,7 +270,7 @@ final class TargetImageRunner
     }
 
     /**
-     * The argument array for `docker run`, exposed so tests can assert on it.
+     * The argument array for `docker run` (or `podman run`), exposed so tests can assert on it.
      *
      * @param list<string> $env environment variables (KEY=VALUE) passed to the container with -e
      * @return list<string>
@@ -267,7 +280,7 @@ final class TargetImageRunner
         // COMPOSER_PROCESS_TIMEOUT=0: Composer cuts a script such as `composer test`
         // off at 300 seconds, which failed a real app's slow suite (2026-11-06);
         // the gate's own one-hour limit is the one that should govern.
-        $command = [$this->docker, 'run', '--rm', '-v', $appPath . ':/app', '-w', '/app', '-e', 'COMPOSER_HOME=/tmp/composer', '-e', 'HOME=/tmp', '-e', 'COMPOSER_PROCESS_TIMEOUT=0'];
+        $command = [$this->engine->binary(), 'run', '--rm', ...$this->engine->mountArgs(), '-v', $appPath . ':/app', '-w', '/app', '-e', 'COMPOSER_HOME=/tmp/composer', '-e', 'HOME=/tmp', '-e', 'COMPOSER_PROCESS_TIMEOUT=0'];
         foreach ($env as $pair) {
             array_push($command, '-e', $pair);
         }
@@ -278,8 +291,9 @@ final class TargetImageRunner
             array_push($command, '-e', 'COMPOSER_CACHE_DIR=' . $this->composerCacheDir($uid !== null && $gid !== null ? $uid : null));
         }
         if ($uid !== null && $gid !== null) {
-            // Keep files the container writes owned by the person running Booster.
-            array_push($command, '--user', $uid . ':' . $gid);
+            // Keep files the container writes owned by the person running Booster
+            // (on rootless Podman the number also needs --userns=keep-id).
+            array_push($command, ...$this->engine->userArgs($uid, $gid));
         }
         array_push($command, $image ?? $this->imageTag($php), 'sh', '-c', $script);
 
@@ -289,20 +303,21 @@ final class TargetImageRunner
     public function ensureImage(string $php): void
     {
         $tag = $this->imageTag($php);
-        if ($this->processes->run([$this->docker, 'image', 'inspect', $tag], null, [], 60)->successful()) {
+        if ($this->processes->run([$this->engine->binary(), 'image', 'inspect', $tag], null, [], 60)->successful()) {
             return;
         }
 
         $composer = version_compare($php, '7.2', '<') ? self::COMPOSER_VERSION_LEGACY : self::COMPOSER_VERSION_CURRENT;
         $dir = $this->dockerDir ?? PharFiles::path('docker');
-        $build = $this->processes->run([$this->docker, 'build', '--build-arg', 'PHP_VERSION=' . $php, '--build-arg', 'COMPOSER_VERSION=' . $composer, '-t', $tag, $dir], null, [], 1800);
+        $build = $this->processes->run([$this->engine->binary(), 'build', '--build-arg', 'PHP_VERSION=' . $php, '--build-arg', 'COMPOSER_VERSION=' . $composer, '-t', $tag, $dir], null, [], 1800);
         if (!$build->successful()) {
             // BuildKit prints its whole progress log on stderr; the failing step is at the end.
             $lines = preg_split('/\R/', trim($build->stderr . "\n" . $build->stdout)) ?: [];
             $tail = implode("\n", array_slice($lines, -40));
             throw new ToolError(sprintf(
-                "Could not build %s (docker build exit %d), so the gate cannot run. Fix the build (the end of its output is below), pass --image to use your own image, or pass --skip-gate and run the tests yourself.\n%s",
+                "Could not build %s (%s build exit %d), so the gate cannot run. Fix the build (the end of its output is below), pass --image to use your own image, or pass --skip-gate and run the tests yourself.\n%s",
                 $tag,
+                strtolower($this->engine->name()),
                 $build->exitCode,
                 $tail,
             ));
@@ -331,17 +346,14 @@ final class TargetImageRunner
     }
 
     /**
-     * Checks that Docker answers and that the image for this PHP version
+     * Checks that an engine (Docker or Podman) answers and that the image for this PHP version
      * exists (building booster-target or pulling a --image image as needed),
      * and returns the image to run. The replay gate shares it, so the app is
      * served in exactly the image its tests ran in.
      */
     public function prepareImage(string $php, ?GateImage $image = null): string
     {
-        $version = $this->processes->run([$this->docker, 'version', '--format', '{{.Server.Version}}'], null, [], 30);
-        if (!$version->successful()) {
-            throw new ToolError('Docker is not available, so the target-image gate cannot run. Start Docker, or pass --skip-gate and run the tests yourself.');
-        }
+        $this->engine->resolve();
         if ($image === null) {
             $this->ensureImage($php);
 
@@ -365,10 +377,10 @@ final class TargetImageRunner
         if (isset($this->customImagesReady[$image])) {
             return;
         }
-        if (!$this->processes->run([$this->docker, 'image', 'inspect', $image], null, [], 60)->successful()) {
-            $pull = $this->processes->run([$this->docker, 'pull', $image], null, [], 1800);
+        if (!$this->processes->run([$this->engine->binary(), 'image', 'inspect', $image], null, [], 60)->successful()) {
+            $pull = $this->processes->run([$this->engine->binary(), 'pull', $image], null, [], 1800);
             if (!$pull->successful()) {
-                throw new ToolError(sprintf('The gate image %s was not found locally and could not be pulled.', $image));
+                throw new ToolError(sprintf('The gate image %s was not found locally and could not be pulled.', $image) . $this->engine->shortNameHint());
             }
         }
 

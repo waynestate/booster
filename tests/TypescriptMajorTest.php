@@ -234,7 +234,7 @@ final class TypescriptMajorTest extends TestCase
         self::assertSame([StepResult::APPLIED], $this->statuses($report));
         self::assertStringContainsString('Gate skipped', implode("\n", $report->results[0]->messages));
         // Only the lock sync runs in the Node container, as in vite-major: no npm ci, no build.
-        $docker = array_values(array_filter($fake->calls, static fn(array $c): bool => $c['command'][0] === 'docker'));
+        $docker = array_values(array_filter($fake->calls, static fn(array $c): bool => $c['command'][0] === 'docker' && $c['command'][1] === 'run'));
         self::assertCount(1, $docker);
         self::assertSame(['npm', 'install'], array_slice($docker[0]['command'], -2));
     }

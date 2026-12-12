@@ -12,6 +12,7 @@ This page lists the environment variables Booster reads; the table is generated 
 | --- | --- | --- | --- |
 | BOOSTER_BOT_TOKEN | Group access token for the hop data robot (bin/hop-data-bot.php): api for the merge request lookup, write_repository for the push. Never in git, never logged, never printed | none | src/Refresh/HopDataBot.php |
 | BOOSTER_COMPOSER_CACHE | Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder, mounted as COMPOSER_CACHE_DIR | none (each gate container downloads every package) | src/Run/CacheMount.php |
+| BOOSTER_ENGINE | The container engine for the gate: docker or podman. Any other value is an error that names the two | none (Docker when it answers, else Podman) | src/Run/ContainerEngine.php |
 | BOOSTER_NPM_CACHE | Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm | none (each Node container downloads every package) | src/Run/CacheMount.php |
 | BOOSTER_POLICY | Path to CREED's policy.json | none (uses the policy.json in the waynestate/creed package) | bin/refresh-hop-data.php |
 <!-- /generated -->
@@ -19,6 +20,19 @@ This page lists the environment variables Booster reads; the table is generated 
 Booster reads the policy straight from the `waynestate/creed` package in its own `vendor/`, so there is no copy to
 drift: `composer update waynestate/creed` is the whole refresh. `--policy` and `BOOSTER_POLICY` still override it for
 one run.
+
+## Container engine
+
+The gate runs in Docker or in Podman, rootless included. Booster uses Docker when `docker version` answers (a `docker`
+command that is really Podman, such as Debian's `podman-docker`, counts as Podman), else Podman when `podman info`
+answers, and says so when neither does: start one of them, or pass `--skip-gate`. `BOOSTER_ENGINE=docker` or
+`BOOSTER_ENGINE=podman` picks one by hand; any other value is an error. The engine is asked once, and only when a
+container is first needed, so `plan`, `detect` and `run --dry-run` never start one.
+
+On Podman the gate container runs with `--userns=keep-id` when rootless (your uid means the same person inside and
+out, so the app's files stay yours) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount).
+Every image Booster builds `FROM` carries its registry (`docker.io/library/...`), because Debian's Podman has no
+default one: an image you pass to `--image` should be a full name too, for example `docker.io/library/php:8.5-cli`.
 
 ## Download caches
 

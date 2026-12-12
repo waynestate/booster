@@ -256,7 +256,7 @@ final class CakeUpgradeMigrationTest extends TestCase
             }
         }
         self::assertSame($expected, self::rectorCalls($fake));
-        self::assertSame(['docker', 'image', 'inspect', CakeUpgradeRunner::imageTag()], $fake->calls[0]['command'], 'the image is checked first');
+        self::assertSame(['docker', 'image', 'inspect', CakeUpgradeRunner::imageTag()], $fake->commandsContaining('inspect')[0], 'the image is checked');
         self::assertCount(1, $fake->commandsContaining('inspect'), 'and only once');
         self::assertContains('Ran cakephp41 on src, tests, config.', $result->changes);
         self::assertContains('Ran migrations45 on src, tests, config.', $result->changes);

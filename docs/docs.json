@@ -51,6 +51,10 @@
                     "Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder, mounted as COMPOSER_CACHE_DIR",
                     "none (each gate container downloads every package)"
                 ],
+                "BOOSTER_ENGINE": [
+                    "The container engine for the gate: docker or podman. Any other value is an error that names the two",
+                    "none (Docker when it answers, else Podman)"
+                ],
                 "BOOSTER_NPM_CACHE": [
                     "Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm",
                     "none (each Node container downloads every package)"

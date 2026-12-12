@@ -60,9 +60,9 @@ final class VueCompatCodemodTest extends TestCase
         self::assertStringContainsString('vue-upgrade-tool is lightly maintained', $messages);
 
         $commands = array_map(static fn(array $call): array => $call['command'], $fake->calls);
-        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'node:24-bookworm-slim', 'npx', '--yes', 'vue-upgrade-tool@1.0.37', '--files', 'src/**/*'], $commands);
-        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'ci'], $commands);
-        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'run', 'build'], $commands);
+        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npx', '--yes', 'vue-upgrade-tool@1.0.37', '--files', 'src/**/*'], $commands);
+        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'ci'], $commands);
+        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'run', 'build'], $commands);
         self::assertSame([], array_filter($commands, static fn(array $command): bool => in_array('npm', $command, true) && in_array('test', $command, true)));
     }
 
@@ -196,7 +196,7 @@ final class VueCompatCodemodTest extends TestCase
 
         self::assertSame([StepResult::APPLIED], $this->statuses($report));
         $commands = array_map(static fn(array $call): array => $call['command'], $fake->calls);
-        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'test'], $commands);
+        self::assertContains(['docker', 'run', '--rm', '-v', $dir . ':/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'test'], $commands);
     }
 
     public function test_a_crashing_codemod_fails_the_step(): void

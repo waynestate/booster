@@ -8,7 +8,7 @@ generator: Squire agent-ready
 
 # Real output, from Booster's own example apps
 
-Captured on 2026-12-12 with Booster 1.24.1. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-12 with Booster 1.24.2. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ## laravel-blade
 
@@ -28,27 +28,27 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. phpunit-10-to-11
    Move PHPUnit 10 tests to PHPUnit 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 2. laravel-10-to-11
    Move a Laravel 10 app to Laravel 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 3. laravel-11-to-12
    Move a Laravel 11 app to Laravel 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not define a local disk, its root now defaults to storage/app/private instead of storage/app (config/filesystems.php)
      keep old: define the local disk with 'root' => storage_path('app')
      check: Check where Storage::disk('local') writes after the hop
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. phpunit-11-to-12
    Move PHPUnit 11 tests to PHPUnit 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 6. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -58,14 +58,14 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 7. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 8. phpunit-12-to-13
    Move PHPUnit 12 tests to PHPUnit 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
@@ -85,7 +85,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-12)
 ```
 
 ### Dry run
@@ -235,7 +235,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ## laravel-blade-vue
@@ -256,7 +256,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -266,15 +266,15 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 4. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
 
@@ -288,7 +288,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12)
 ```
 
 ### Dry run
@@ -355,7 +355,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -365,18 +365,18 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 4. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 5. inertia-2-to-3
    Move an Inertia 2 app to Inertia 3: pin inertiajs/inertia-laravel to ^3.0 and @inertiajs/vue3 to ^3.0.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
 
@@ -390,7 +390,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)
 ```
 
 ### Dry run
@@ -462,7 +462,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ## laravel-wayne-cas
@@ -483,7 +483,7 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
 
 1. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -493,11 +493,11 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
      check: Compare a cache key in the store before and after the hop
 2. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 3. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
@@ -521,7 +521,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12)
 ```
 
 ### Dry run
@@ -579,7 +579,7 @@ BOOSTER plan for examples/raw-php
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Give this hop the most review time.
    Removed between PHP 7.4 and PHP 8.0: none found.
    Behavior changes to check:
@@ -590,28 +590,28 @@ BOOSTER plan for examples/raw-php
      check: Watch error logs and rendered pages for new notices after the hop
 2. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 3. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 1 class Booster read.
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 6. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 7. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 
 PHPCompatibility check for PHP 8.0: no findings.
@@ -625,7 +625,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
 ```
 
 ### Dry run
@@ -719,7 +719,7 @@ RESULT: PASS (previewed, no tests ran)
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
 Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-12-12
-(It needs Docker and a clean git folder. Commit or stash first.)
+(It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
 ## vue-spa
@@ -736,38 +736,38 @@ BOOSTER plan for examples/vue-spa
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 2. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 0 classes Booster read.
 3. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 4. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 5. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 6. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 7. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 8. vue-27-to-compat
    Move a Vue 2.7 front end to Vue 3 through the @vue/compat build.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. vue-compat-codemod
    Run the vue-upgrade-tool codemod over the front end and keep every manual item it lists.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 
 PHPCompatibility check for PHP 8.1: no findings.
 
@@ -777,7 +777,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
 ```
 
 ### Dry run

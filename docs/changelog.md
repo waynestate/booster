@@ -11,6 +11,15 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+## [1.24.2] - 2026-12-12
+
+`booster run` works on rootless Podman, the engine the Start here page installs on Debian.
+
+- Fixed: `booster run` works on rootless Podman, the engine the stack's Start here page installs on Debian. It failed three times in a row: "Docker is not available" (Booster only ever ran a program called `docker`), `short-name "composer@sha256:..." did not resolve` (Debian's Podman has no default registry for short image names), and git's `dubious ownership in repository at '/app'` (the gate passed `--user <uid>:<gid>`, which rootless Podman maps to a sub-uid, so the mounted app belonged to somebody else). The gate now picks Docker when `docker version` answers, else Podman when `podman info` answers (a `docker` command that is really Podman, such as `podman-docker`, is read as Podman), and on Podman it adds `--userns=keep-id` (rootless) and `--security-opt label=disable` (Fedora and RHEL block an unlabelled mount). The Composer cache volume's folder is made with the same mapping. The Docker command lines are unchanged apart from image names.
+- Added: `BOOSTER_ENGINE=docker` or `BOOSTER_ENGINE=podman` picks the container engine by hand; any other value is an error that names the two. With neither engine running, the error now reads "Neither Docker nor Podman is available, so the target-image gate cannot run", with the `--skip-gate` way out. `plan`, `detect` and `run --dry-run` still start no engine.
+- Changed: every image name in Booster's recipes carries its registry (`docker.io/library/debian`, `composer`, `php`, `node`, and `docker.io/mlocati/php-extension-installer`), the digests unchanged. The gate image's tag is a stamp of its Dockerfile, so the first run after this release builds it once more, on Docker too. Booster's own built images (`booster-target`, `booster-cakephp-upgrade`) keep their names. An image you pass to `--image` is used as typed; on Podman a failed pull adds a line telling you to give the full name, for example `docker.io/library/php:8.5-cli`.
+- Docs: Install, the quick start, the configuration reference (a `BOOSTER_ENGINE` row and a Container engine section) and the README say "Docker or Podman" where that is now true.
+
 ## [1.24.1] - 2026-12-12
 
 A fresh Sourdough app's plan no longer lists the `OCI_*` constants as errors.

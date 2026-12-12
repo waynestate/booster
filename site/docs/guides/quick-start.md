@@ -23,7 +23,7 @@ Replace `<target>` with the PHP version you are heading for, for example the one
 
 Install the app's packages first (`composer install` in the app). Without `vendor/`, Rector and PHPStan cannot see the classes your packages provide: on one Laravel app the dry run previewed 10 files instead of 21, and PHPStan counted 3387 findings instead of 707. `detect` says when `vendor/` is missing, and `plan` and the dry run open with a warning. A real run is not affected, because its baseline installs `vendor/` before the first hop.
 
-A real run needs git and Docker on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
+A real run needs git and Docker or Podman on the machine that runs Booster. If you used the Docker-only route, the first four commands above work as they are, but the last one does not: its `php:8.4-cli` image has no git. Use the single-file or clone route for `booster run` (see Install).
 
 Booster prints its progress lines on standard error. In Windows PowerShell they print in red, as if they were errors. They are not errors; the exit code tells you whether the run worked.
 
@@ -88,27 +88,27 @@ BOOSTER plan for examples/laravel-blade
 
 1. phpunit-10-to-11
    Move PHPUnit 10 tests to PHPUnit 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 2. laravel-10-to-11
    Move a Laravel 10 app to Laravel 11.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 3. laravel-11-to-12
    Move a Laravel 11 app to Laravel 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not define a local disk, its root now defaults to storage/app/private instead of storage/app (config/filesystems.php)
      keep old: define the local disk with 'root' => storage_path('app')
      check: Check where Storage::disk('local') writes after the hop
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. phpunit-11-to-12
    Move PHPUnit 11 tests to PHPUnit 12.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 6. laravel-12-to-13
    Move a Laravel 12 app to Laravel 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Behavior changes to check:
    When the app does not set its session cookie name, Laravel 13 derives the fallback name from APP_NAME differently, so the name can change and every signed-in user is signed out once after the deploy (config/session.php)
      keep old: set SESSION_COOKIE in .env to the cookie name the app sends today
@@ -118,14 +118,14 @@ BOOSTER plan for examples/laravel-blade
      check: Compare a cache key in the store before and after the hop
 7. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 8. phpunit-12-to-13
    Move PHPUnit 12 tests to PHPUnit 13.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
 9. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 
 PHPCompatibility check for PHP 8.3: no findings.
@@ -143,7 +143,7 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-10-29 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-10-29)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-10-29)
 ```
 
 When the app already runs on lines the CREED policy still supports, the header says so in one more line under `policy:`. A new Sourdough app (PHP 8.3, PHPUnit 11) sees something like `Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.` Every hop stays in the plan; the line only says nothing is due yet, from the policy's own security dates (the earlier one when Laravel is in the plan too). The Laravel 10 example above gets no such line, because Laravel 10 is past its support. A CakePHP or Slim app never gets it: the policy has no dates for those lines. A JSON plan carries the line as `hops_optional`.

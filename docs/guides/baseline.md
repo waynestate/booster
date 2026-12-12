@@ -15,7 +15,7 @@ with the exit code and the last 20 lines of output).
 
 - A red baseline stops the run before the first hop, with a non-zero exit. `--allow-failing-baseline` lets it go on;
   each later gate failure is then labeled "the baseline was already failing" in the text and JSON output.
-- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker.
+- `--skip-gate` and `--dry-run` skip the baseline (reported as `skipped`), so a dry run never starts Docker or Podman.
 - When the baseline's `composer install` fails on the PHP version, the report says which of two causes it was and
   what to run, instead of the general advice: `composer.json` already requires a newer `php` than `--from-php` (where
   a run stands after it stopped at a PHP hop; run again without `--from-php`), or a locked package's own

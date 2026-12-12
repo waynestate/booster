@@ -13,15 +13,15 @@ ARG COMPOSER_VERSION=2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b783
 # images are pinned by their multi-arch list digests (amd64 and arm64 alike);
 # only their key files are used. bullseye-slim carries the buster, bullseye and
 # bookworm keys as separate files, trixie-slim the bullseye to trixie ring.
-FROM debian:bullseye-slim@sha256:e5b6442dd2e9684cf5e87d8338b5968f3b348636fc0be6d7850a381e3731a2bd AS keys-bullseye
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS keys-trixie
-FROM composer:${COMPOSER_VERSION} AS composer
+FROM docker.io/library/debian:bullseye-slim@sha256:e5b6442dd2e9684cf5e87d8338b5968f3b348636fc0be6d7850a381e3731a2bd AS keys-bullseye
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS keys-trixie
+FROM docker.io/library/composer:${COMPOSER_VERSION} AS composer
 
 # Redis and imagick on PHP 8.6: the newest releases (phpredis 6.3.0, imagick
 # 3.8.1) do not compile on 8.6 as shipped, so the 8.6 branch builds them from
 # these tag archives with the remirepo patches in docker/patches/php8.6/. Drop
 # the patches once phpredis and imagick publish releases that support 8.6.
-FROM php:${PHP_VERSION}-cli
+FROM docker.io/library/php:${PHP_VERSION}-cli
 ARG REDIS_VERSION=6.3.0
 ARG REDIS_SHA256=cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad
 ARG IMAGICK_VERSION=3.8.1
@@ -100,7 +100,7 @@ RUN set -eux; \
         rm -rf /tmp/pear ~/.pearrc; \
         pecl version; \
     fi
-COPY --from=mlocati/php-extension-installer:2.13.3@sha256:edda5f9d936fba9b495bdc96ecd19cc8fda7c2574f85db4574795644ae57b456 /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=docker.io/mlocati/php-extension-installer:2.13.3@sha256:edda5f9d936fba9b495bdc96ecd19cc8fda7c2574f85db4574795644ae57b456 /usr/bin/install-php-extensions /usr/local/bin/
 COPY patches/php8.6/ /usr/src/booster-patches/
 # One extension step for every line, and the last step that touches apt. On
 # PHP 8.6 and later, install-php-extensions takes everything but redis and

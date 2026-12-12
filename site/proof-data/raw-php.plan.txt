@@ -5,7 +5,7 @@ BOOSTER plan for examples/raw-php
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Give this hop the most review time.
    Removed between PHP 7.4 and PHP 8.0: none found.
    Behavior changes to check:
@@ -16,28 +16,28 @@ BOOSTER plan for examples/raw-php
      check: Watch error logs and rendered pages for new notices after the hop
 2. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.0 and PHP 8.1: none found.
 3. php-81-to-82
    Move PHP 8.1 code to PHP 8.2.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.1 and PHP 8.2: none found.
    Dynamic properties (deprecated in PHP 8.2): none found in the 1 class Booster read.
 4. php-82-to-83
    Move PHP 8.2 code to PHP 8.3.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.2 and PHP 8.3: none found.
 5. php-83-to-84
    Move PHP 8.3 code to PHP 8.4.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.3 and PHP 8.4: none found.
 6. php-84-to-85
    Move PHP 8.4 code to PHP 8.5.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.4 and PHP 8.5: none found.
 7. php-85-to-86
    Move PHP 8.5 code to PHP 8.6.
-   After this step your tests run in Docker.
+   After this step your tests run in a container.
    Removed between PHP 8.5 and PHP 8.6: none found.
 
 PHPCompatibility check for PHP 8.0: no findings.
@@ -51,4 +51,4 @@ Nothing was changed. The numbered list above is the order Booster would do thing
 for you to read, not errors.
 Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)

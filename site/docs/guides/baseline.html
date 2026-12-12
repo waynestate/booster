@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The baseline | Booster docs</title>
 <meta name="description" content="The test run that separates a bad hop from a suite that was already red.">
-<meta name="docs-version" content="1.24.1">
+<meta name="docs-version" content="1.24.2">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
 <link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
 <link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
@@ -20,7 +20,7 @@
     <a class="masthead__brand" href="../../index.html">
       <img src="../../brand/booster-avatar-256.png" width="36" height="36" alt="">
       <span class="masthead__name">BOOSTER</span>
-      <span class="masthead__ver">1.24.1</span>
+      <span class="masthead__ver">1.24.2</span>
     </a>
     <nav class="masthead__nav" aria-label="Site">
       <a href="../../index.html#record">Record</a>
@@ -51,7 +51,7 @@ with the exit code and the last 20 lines of output).</p>
 <ul>
 <li>A red baseline stops the run before the first hop, with a non-zero exit. <code>--allow-failing-baseline</code> lets it go on;
 each later gate failure is then labeled &quot;the baseline was already failing&quot; in the text and JSON output.</li>
-<li><code>--skip-gate</code> and <code>--dry-run</code> skip the baseline (reported as <code>skipped</code>), so a dry run never starts Docker.</li>
+<li><code>--skip-gate</code> and <code>--dry-run</code> skip the baseline (reported as <code>skipped</code>), so a dry run never starts Docker or Podman.</li>
 <li>When the baseline's <code>composer install</code> fails on the PHP version, the report says which of two causes it was and
 what to run, instead of the general advice: <code>composer.json</code> already requires a newer <code>php</code> than <code>--from-php</code> (where
 a run stands after it stopped at a PHP hop; run again without <code>--from-php</code>), or a locked package's own
@@ -75,7 +75,7 @@ records what the pages answer and fails a hop that changes one.</li>
   </div>
 </div>
 <footer class="docs-footer">
-  <span>Documents Booster <span data-docs-version>1.24.1</span></span>
+  <span>Documents Booster <span data-docs-version>1.24.2</span></span>
   <span><a rel="noopener" href="https://github.com/waynestate/booster">Source</a> <a href="baseline.md">Markdown</a></span>
 </footer>
 </body>

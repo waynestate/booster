@@ -104,7 +104,7 @@ Usage: `booster replay [--path PATH] [--format FORMAT] [--file FILE] [--recordin
 | `--file=VALUE` | The request file, relative to the app or absolute. | `booster-replay.json` |
 | `--recording=VALUE` | Where record saves the answers and check reads them, relative to the app or absolute. | `booster-replay.recording.json` |
 | `--php=VALUE` | The PHP version to serve the app on (default: the version the app declares). |  |
-| `--image=VALUE` | Serve the app in this Docker image instead of booster-target, in the same three forms as run --image. |  |
+| `--image=VALUE` | Serve the app in this Docker or Podman image instead of booster-target, in the same three forms as run --image. |  |
 | `--out=VALUE` | Folder for the transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder). |  |
 | `--no-install` | Do not run composer install first; use the vendor/ the app already has. |  |
 | `--allow-failing-baseline` | record only: keep a baseline whose every answer is an error (a PHP fatal, a 5xx, one error page for every path), with a warning; by default such a baseline is refused. |  |
@@ -147,7 +147,7 @@ Usage: `booster run [--path PATH] [--format FORMAT] [--policy POLICY] [--today T
 | `--test-env=VALUE` | Environment variable (KEY=VALUE) passed to the baseline and every gate container with -e; repeat it. Values never appear in the report. |  |
 | `--memory-limit=VALUE` | Memory limit for the Rector process (for example 2G), or -1 for no limit. | `2G` |
 | `--skip-gate` | Do not run the tests in the target image after each hop, or the PROCTOR check at the end. |  |
-| `--image=VALUE` | Run the gate in this Docker image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2. |  |
+| `--image=VALUE` | Run the gate in this Docker or Podman image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2. |  |
 | `--allow-failing-baseline` | Continue even when the baseline (the app's tests on its current PHP) fails; later gate failures are labeled as pre-existing. |  |
 | `--allow-dirty` | Run even when the working copy has uncommitted changes. |  |
 | `--test-command=VALUE` | Command that runs the app tests inside the image (default: composer test, else vendor/bin/phpunit). |  |

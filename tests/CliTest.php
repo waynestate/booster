@@ -119,7 +119,7 @@ final class CliTest extends TestCase
         self::assertStringNotContainsString('php-84-to-85', $out);
         // Automatic steps drop the gate id and say in plain words where the tests run.
         self::assertStringNotContainsString('[target-image-tests]', $out);
-        self::assertStringContainsString("1. php-74-to-80\n   Move PHP 7.4 code to PHP 8.0.\n   After this step your tests run in Docker.", $out);
+        self::assertStringContainsString("1. php-74-to-80\n   Move PHP 7.4 code to PHP 8.0.\n   After this step your tests run in a container.", $out);
         self::assertStringContainsString('PHPCompatibility check for PHP 8.0: no findings.', $out);
     }
 
@@ -291,7 +291,7 @@ final class CliTest extends TestCase
         self::assertStringContainsString('Booster does every numbered step above when you run it. Steps marked [manual: you do this one by hand] are yours to do by hand.', $out);
         // The plan flags ride along, so both lines run the plan just shown.
         self::assertStringContainsString('Preview the edits: php bin/booster run --path=' . $dir . ' --today=' . self::TODAY . ' --goal=php-74-to-84 --no-package-check --dry-run', $out);
-        self::assertStringContainsString('(The real run needs Docker, and your app committed in git: php bin/booster run --path=' . $dir . ' --today=' . self::TODAY . ' --goal=php-74-to-84 --no-package-check)', $out);
+        self::assertStringContainsString('(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=' . $dir . ' --today=' . self::TODAY . ' --goal=php-74-to-84 --no-package-check)', $out);
     }
 
     public function test_plan_survives_a_broken_scan(): void
@@ -1205,7 +1205,7 @@ final class CliTest extends TestCase
         self::assertStringContainsString('Dry run: these changes were previewed, none were applied.', $out);
         self::assertStringContainsString('Nothing was changed. RESULT: PASS means the preview worked; no tests ran.', $out);
         self::assertStringContainsString('Next, if the edits look right: php bin/booster run --path=' . $app, $out);
-        self::assertStringContainsString('(It needs Docker and a clean git folder. Commit or stash first.)', $out);
+        self::assertStringContainsString('(It needs Docker or Podman and a clean git folder. Commit or stash first.)', $out);
     }
 
     public function test_the_dry_run_next_line_keeps_the_flags_the_run_needs(): void

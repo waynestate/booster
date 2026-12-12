@@ -192,7 +192,7 @@ final class TailwindUpgradeTest extends TestCase
         self::assertSame([StepResult::APPLIED], $this->statuses($report));
         self::assertStringContainsString('Gate skipped', implode("\n", $report->results[0]->messages));
         // Only the upgrade tool and the lock sync still run in the Node container.
-        $docker = array_values(array_filter($fake->calls, static fn(array $c): bool => $c['command'][0] === 'docker'));
+        $docker = array_values(array_filter($fake->calls, static fn(array $c): bool => $c['command'][0] === 'docker' && $c['command'][1] === 'run'));
         self::assertCount(2, $docker);
         self::assertContains('npx', $docker[0]['command']);
         self::assertSame(['npm', 'install'], array_slice($docker[1]['command'], -2));

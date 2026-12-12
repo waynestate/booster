@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Waynestate\Booster\Replay;
 
 use Waynestate\Booster\Packaging\PharFiles;
+use Waynestate\Booster\Run\ContainerEngine;
 use Waynestate\Booster\Run\GateImage;
 use Waynestate\Booster\Run\ProcessRunner;
 use Waynestate\Booster\Run\TargetImageRunner;
@@ -26,12 +27,19 @@ final class ReplayRunner
     /** Where the scratch folder (plan, client, results, logs) is mounted inside the container. */
     public const MOUNT = '/booster-replay';
 
+    private readonly ContainerEngine $engine;
+
+    /**
+     * @param ?ContainerEngine $engine the gate's own engine unless one is given, so the replay runs where the tests ran
+     */
     public function __construct(
         private readonly TargetImageRunner $gate,
         private readonly ProcessRunner $processes,
-        private readonly string $docker = 'docker',
+        ?ContainerEngine $engine = null,
         private readonly ?string $resourceDir = null,
-    ) {}
+    ) {
+        $this->engine = $engine ?? $gate->engine();
+    }
 
     /**
      * The shell script the container runs: the file's setup command (which
@@ -75,7 +83,7 @@ final class ReplayRunner
     }
 
     /**
-     * The `docker run` argument array, exposed so tests can assert on it.
+     * The `docker run` (or `podman run`) argument array, exposed so tests can assert on it.
      *
      * @return list<string>
      */
@@ -83,7 +91,7 @@ final class ReplayRunner
     {
         // BOOSTER_REPLAY=1 tells a strangled app's dispatcher to name the half
         // that answered (X-Booster-Half); nothing else reads it.
-        $command = [$this->docker, 'run', '--rm', '--network', $network ?? 'none', '-v', $appPath . ':/app', '-v', $scratch . ':' . self::MOUNT, '-w', '/app', '-e', 'HOME=/tmp', '-e', 'BOOSTER_REPLAY=1'];
+        $command = [$this->engine->binary(), 'run', '--rm', ...$this->engine->mountArgs(), '--network', $network ?? 'none', '-v', $appPath . ':/app', '-v', $scratch . ':' . self::MOUNT, '-w', '/app', '-e', 'HOME=/tmp', '-e', 'BOOSTER_REPLAY=1'];
         foreach ($file->env as $key => $value) {
             array_push($command, '-e', $key . '=' . $value);
         }
@@ -94,7 +102,7 @@ final class ReplayRunner
             array_push($command, '-e', 'BOOSTER_REPLAY_FRONT=' . $file->frontController);
         }
         if ($uid !== null && $gid !== null) {
-            array_push($command, '--user', $uid . ':' . $gid);
+            array_push($command, ...$this->engine->userArgs($uid, $gid));
         }
         array_push($command, $image, 'sh', '-c', self::containerScript($file));
 
@@ -147,10 +155,10 @@ final class ReplayRunner
             return $this->readRun($scratch, $result->exitCode, $result->stdout . "\n" . $result->stderr);
         } finally {
             foreach ($services as $name) {
-                $this->processes->run([$this->docker, 'rm', '-f', $name], null, [], 60);
+                $this->processes->run([$this->engine->binary(), 'rm', '-f', $name], null, [], 60);
             }
             if ($network !== null) {
-                $this->processes->run([$this->docker, 'network', 'rm', $network], null, [], 60);
+                $this->processes->run([$this->engine->binary(), 'network', 'rm', $network], null, [], 60);
             }
             self::removeTree($scratch);
         }
@@ -167,14 +175,14 @@ final class ReplayRunner
     private function startServices(ReplayFile $file, string $suffix): array
     {
         $network = 'booster-replay-' . substr($suffix, -12);
-        $created = $this->processes->run([$this->docker, 'network', 'create', '--internal', $network], null, [], 60);
+        $created = $this->processes->run([$this->engine->binary(), 'network', 'create', '--internal', $network], null, [], 60);
         if (!$created->successful()) {
             throw new ToolError(sprintf('Could not create the private replay network %s: %s', $network, trim($created->stderr)));
         }
         $started = [];
         foreach ($file->services as $service) {
             $name = $network . '-' . $service['name'];
-            $command = [$this->docker, 'run', '-d', '--rm', '--name', $name, '--network', $network, '--network-alias', $service['name']];
+            $command = [$this->engine->binary(), 'run', '-d', '--rm', '--name', $name, '--network', $network, '--network-alias', $service['name']];
             foreach ($service['env'] as $key => $value) {
                 array_push($command, '-e', $key . '=' . $value);
             }
@@ -182,9 +190,9 @@ final class ReplayRunner
             $run = $this->processes->run($command, null, [], 1800);
             if (!$run->successful()) {
                 foreach ($started as $done) {
-                    $this->processes->run([$this->docker, 'rm', '-f', $done], null, [], 60);
+                    $this->processes->run([$this->engine->binary(), 'rm', '-f', $done], null, [], 60);
                 }
-                $this->processes->run([$this->docker, 'network', 'rm', $network], null, [], 60);
+                $this->processes->run([$this->engine->binary(), 'network', 'rm', $network], null, [], 60);
                 throw new ToolError(sprintf('Could not start the replay service %s (%s): %s', $service['name'], $service['image'], trim($run->stderr)));
             }
             $started[] = $name;

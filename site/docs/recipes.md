@@ -13,7 +13,7 @@ This page answers "how do I use Booster for X?" one situation at a time. Each re
 Two things hold for every recipe:
 
 - `plan` and `run` take the same options, so you can try any flag on `plan` first. `plan` changes nothing.
-- A real `run` needs the app under git with a clean working copy, plus Docker for the test gate. A dry run needs neither.
+- A real `run` needs the app under git with a clean working copy, plus Docker or Podman for the test gate. A dry run needs neither.
 
 ## 1. Just look first [#](https://booster.apps.wayne.edu/docs/recipes.html#1-just-look-first)
 

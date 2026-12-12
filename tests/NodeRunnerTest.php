@@ -18,11 +18,13 @@ final class NodeRunnerTest extends TestCase
         $result = $runner->run('/srv/my app', ['npm', 'run', 'build']);
 
         self::assertTrue($result->successful());
+        $runs = $fake->callsWith('run');
+        self::assertCount(1, $runs);
         self::assertSame(
-            ['docker', 'run', '--rm', '-v', '/srv/my app:/app', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'run', 'build'],
-            $fake->calls[0]['command'],
+            ['docker', 'run', '--rm', '-v', '/srv/my app:/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'run', 'build'],
+            $runs[0]['command'],
         );
-        self::assertNull($fake->calls[0]['cwd']);
+        self::assertNull($runs[0]['cwd']);
     }
 
     public function test_the_image_major_follows_the_constructor_argument(): void
@@ -30,7 +32,7 @@ final class NodeRunnerTest extends TestCase
         $fake = new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(0, '', ''));
         $command = (new NodeRunner($fake, 26))->runCommand('/app', ['npm', 'ci']);
 
-        self::assertSame('node:26-bookworm-slim', $command[7]);
+        self::assertSame('docker.io/library/node:26-bookworm-slim', $command[7]);
     }
 
     public function test_an_npm_cache_volume_is_mounted_at_root_npm(): void
@@ -40,7 +42,7 @@ final class NodeRunnerTest extends TestCase
         $command = (new NodeRunner($fake, 24, npmCache: $cache))->runCommand('/srv/app', ['npm', 'ci']);
 
         self::assertSame(
-            ['docker', 'run', '--rm', '-v', '/srv/app:/app', '-v', 'stack-npm-cache:/root/.npm', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'ci'],
+            ['docker', 'run', '--rm', '-v', '/srv/app:/app', '-v', 'stack-npm-cache:/root/.npm', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'ci'],
             $command,
         );
     }
@@ -62,12 +64,12 @@ final class NodeRunnerTest extends TestCase
     {
         $command = (new NodeRunner(new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(0, '', ''))))->runCommand('/srv/app', ['npm', 'ci']);
 
-        self::assertSame(['docker', 'run', '--rm', '-v', '/srv/app:/app', '-w', '/app', 'node:24-bookworm-slim', 'npm', 'ci'], $command);
+        self::assertSame(['docker', 'run', '--rm', '-v', '/srv/app:/app', '-w', '/app', 'docker.io/library/node:24-bookworm-slim', 'npm', 'ci'], $command);
     }
 
     public function test_a_non_zero_exit_is_reported_not_thrown(): void
     {
-        $fake = new FakeProcessRunner(static fn(): ProcessResult => new ProcessResult(1, '', 'npm ERR!'));
+        $fake = new FakeProcessRunner(static fn(array $command): ProcessResult => $command[1] === 'run' ? new ProcessResult(1, '', 'npm ERR!') : new ProcessResult(0, '', ''));
         $result = (new NodeRunner($fake))->run('/app', ['npm', 'ci']);
 
         self::assertFalse($result->successful());

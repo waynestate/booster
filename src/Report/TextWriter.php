@@ -72,7 +72,7 @@ final class TextWriter
             $lines[] = $this->stepLine($step);
             $lines[] = '   ' . $step->hop->summary;
             if (in_array(Planner::GATE_TESTS, $step->gates, true)) {
-                $lines[] = '   After this step your tests run in Docker.';
+                $lines[] = '   After this step your tests run in a container.';
             }
             if ($step->hop->extraReview) {
                 $lines[] = '   Give this hop the most review time.';
@@ -205,7 +205,7 @@ final class TextWriter
             'for you to read, not errors.',
             'Booster does every numbered step above when you run it.' . ($manual ? ' Steps marked [manual: you do this one by hand] are yours to do by hand.' : ''),
             sprintf('Preview the edits: %s run --path=%s --dry-run', $program, $pathArg),
-            sprintf('(The real run needs Docker, and your app committed in git: %s run --path=%s)', $program, $pathArg),
+            sprintf('(The real run needs Docker or Podman, and your app committed in git: %s run --path=%s)', $program, $pathArg),
         ]);
     }
 
@@ -645,7 +645,7 @@ final class TextWriter
                 'Dry run: these changes were previewed, none were applied.',
                 'Nothing was changed. RESULT: PASS means the preview worked; no tests ran.',
                 sprintf('Next, if the edits look right: %s run --path=%s%s', $program, Invocation::pathArg($path), Invocation::flagsText($flags)),
-                '(It needs Docker and a clean git folder. Commit or stash first.)',
+                '(It needs Docker or Podman and a clean git folder. Commit or stash first.)',
                 // The values may be credentials, so the line above never carries them: say so,
                 // or a copied line runs the gates without them.
                 ...($report->testEnvKeys !== [] ? [sprintf(

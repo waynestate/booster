@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configuration | Booster docs</title>
 <meta name="description" content="The environment variables Booster reads, and where it gets the policy.">
-<meta name="docs-version" content="1.24.1">
+<meta name="docs-version" content="1.24.2">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
 <link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
 <link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
@@ -20,7 +20,7 @@
     <a class="masthead__brand" href="../../index.html">
       <img src="../../brand/booster-avatar-256.png" width="36" height="36" alt="">
       <span class="masthead__name">BOOSTER</span>
-      <span class="masthead__ver">1.24.1</span>
+      <span class="masthead__ver">1.24.2</span>
     </a>
     <nav class="masthead__nav" aria-label="Site">
       <a href="../../index.html#record">Record</a>
@@ -67,6 +67,12 @@
 <td data-label="Read in">src/Run/CacheMount.php</td>
 </tr>
 <tr>
+<td data-label="Variable">BOOSTER_ENGINE</td>
+<td data-label="Meaning">The container engine for the gate: docker or podman. Any other value is an error that names the two</td>
+<td data-label="Default">none (Docker when it answers, else Podman)</td>
+<td data-label="Read in">src/Run/ContainerEngine.php</td>
+</tr>
+<tr>
 <td data-label="Variable">BOOSTER_NPM_CACHE</td>
 <td data-label="Meaning">Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm</td>
 <td data-label="Default">none (each Node container downloads every package)</td>
@@ -84,6 +90,16 @@
 <p>Booster reads the policy straight from the <code>waynestate/creed</code> package in its own <code>vendor/</code>, so there is no copy to
 drift: <code>composer update waynestate/creed</code> is the whole refresh. <code>--policy</code> and <code>BOOSTER_POLICY</code> still override it for
 one run.</p>
+<h2 id="container-engine">Container <span class="docs-heading-tail"><span>engine</span><a class="docs-heading-link" aria-label="Link to this section" href="#container-engine">#</a></span></h2>
+<p>The gate runs in Docker or in Podman, rootless included. Booster uses Docker when <code>docker version</code> answers (a <code>docker</code>
+command that is really Podman, such as Debian's <code>podman-docker</code>, counts as Podman), else Podman when <code>podman info</code>
+answers, and says so when neither does: start one of them, or pass <code>--skip-gate</code>. <code>BOOSTER_ENGINE=docker</code> or
+<code>BOOSTER_ENGINE=podman</code> picks one by hand; any other value is an error. The engine is asked once, and only when a
+container is first needed, so <code>plan</code>, <code>detect</code> and <code>run --dry-run</code> never start one.</p>
+<p>On Podman the gate container runs with <code>--userns=keep-id</code> when rootless (your uid means the same person inside and
+out, so the app's files stay yours) and <code>--security-opt label=disable</code> (Fedora and RHEL block an unlabelled mount).
+Every image Booster builds <code>FROM</code> carries its registry (<code>docker.io/library/...</code>), because Debian's Podman has no
+default one: an image you pass to <code>--image</code> should be a full name too, for example <code>docker.io/library/php:8.5-cli</code>.</p>
 <h2 id="download-caches">Download <span class="docs-heading-tail"><span>caches</span><a class="docs-heading-link" aria-label="Link to this section" href="#download-caches">#</a></span></h2>
 <p>The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times.
 Set <code>BOOSTER_COMPOSER_CACHE</code> and the baseline fills a cache that every later gate reads from. It is off by default:
@@ -133,10 +149,10 @@ They are internal; do not set them.</p>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/reference/commands.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Commands</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/reference/hops.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">Hops</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#download-caches">Download caches</a></li><li class="docs-toc__item"><a href="#update-notice">Update notice</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#container-engine">Container engine</a></li><li class="docs-toc__item"><a href="#download-caches">Download caches</a></li><li class="docs-toc__item"><a href="#update-notice">Update notice</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
-  <span>Documents Booster <span data-docs-version>1.24.1</span></span>
+  <span>Documents Booster <span data-docs-version>1.24.2</span></span>
   <span><a rel="noopener" href="https://github.com/waynestate/booster">Source</a> <a href="configuration.md">Markdown</a></span>
 </footer>
 </body>

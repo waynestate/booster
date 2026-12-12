@@ -13,6 +13,15 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.2
+
+Nothing to do for a Docker user, except that the first real `run` rebuilds the gate image once: every image name in the
+recipe now carries its registry (`docker.io/library/php`, and so on), which changes the Dockerfile and so its stamp. No
+hop, exit code, flag or JSON key changed. The one new setting is `BOOSTER_ENGINE` (`docker` or `podman`), and you only
+need it to override the choice: Booster uses Docker when it answers, else Podman, so a machine with only rootless Podman
+(Debian after the Start here page) needs nothing extra. An image you pass to `--image` is used as typed; on Podman give it
+a full name, for example `docker.io/library/php:8.5-cli`.
+
 ## 1.24.1
 
 Nothing to do. No hop, exit code, flag or JSON key changed. A new Sourdough app's plan no longer lists the `OCI_*`

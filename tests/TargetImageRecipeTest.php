@@ -85,8 +85,8 @@ final class TargetImageRecipeTest extends TestCase
     public function test_the_key_images_are_pinned_multi_arch_debian_images(): void
     {
         $recipe = $this->recipe();
-        self::assertMatchesRegularExpression('/^FROM debian:bullseye-slim@sha256:[0-9a-f]{64} AS keys-bullseye$/m', $recipe);
-        self::assertMatchesRegularExpression('/^FROM debian:trixie-slim@sha256:[0-9a-f]{64} AS keys-trixie$/m', $recipe);
+        self::assertMatchesRegularExpression('/^FROM docker.io\/library\/debian:bullseye-slim@sha256:[0-9a-f]{64} AS keys-bullseye$/m', $recipe);
+        self::assertMatchesRegularExpression('/^FROM docker.io\/library\/debian:trixie-slim@sha256:[0-9a-f]{64} AS keys-trixie$/m', $recipe);
         self::assertStringContainsString('COPY --from=keys-bullseye /etc/apt/trusted.gpg.d/ /usr/local/share/booster-archive-keys/', $recipe);
         // Only the active ring: trixie's removed-keys ring holds retired keys that never expire.
         self::assertStringContainsString('COPY --from=keys-trixie /usr/share/keyrings/debian-archive-keyring.pgp ', $recipe);
