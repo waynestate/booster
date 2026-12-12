@@ -157,9 +157,17 @@ final class Planner
         $supportedPhp = $this->policy->supported('php', $today);
         $toPhp = $options->toPhp !== null ? $this->normalisePhp($options->toPhp, '--to-php') : $this->highest($supportedPhp, 'php');
 
+        $eolTarget = $this->assertTarget('php', $toPhp, $today, $warnings);
+
         $toLaravel = null;
+        $ceilingWarning = null;
         if ($fromLaravel !== null) {
             $toLaravel = $options->toLaravel ?? $this->highest($this->policy->supported('laravel', $today), 'laravel');
+            // Validated before the pair check, so an unknown Laravel is named as
+            // such instead of as a bad pair. Its warnings follow the PHP ones.
+            $laravelWarnings = [];
+            $eolTarget = $this->assertTarget('laravel', $toLaravel, $today, $laravelWarnings) || $eolTarget;
+            array_push($warnings, ...$laravelWarnings);
             if (version_compare($toLaravel, $fromLaravel, '<')) {
                 throw new ToolError(sprintf('Target Laravel %s is older than the current Laravel %s.', $toLaravel, $fromLaravel));
             }
@@ -169,6 +177,7 @@ final class Planner
                 // list, never below where the app runs today. An explicit --to-php is
                 // still refused.
                 $ceiling = null;
+                $stays = false;
                 if ($options->toPhp === null) {
                     foreach ($supportedPhp as $php) {
                         if (version_compare($php, $fromPhp, '>=') && $this->registry->laravelSupportsPhp($toLaravel, $php)) {
@@ -179,18 +188,21 @@ final class Planner
                         // The app already runs a PHP the target Laravel does not list:
                         // it stays where it is and moves only Laravel.
                         $ceiling = $fromPhp;
+                        $stays = true;
                     }
                 }
                 if ($ceiling === null) {
                     throw new ToolError(sprintf('Laravel %s does not run on PHP %s. Pick a PHP and Laravel pair that Laravel supports.', $toLaravel, $toPhp));
                 }
+                $newest = $this->highest($supportedPhp, 'php');
                 $toPhp = $ceiling;
-                $warnings[] = sprintf('Laravel %s does not list PHP %s yet, so the plan stops at PHP %s.', $toLaravel, $this->highest($supportedPhp, 'php'), $toPhp);
+                $ceilingWarning = $stays
+                    ? sprintf('Laravel %s does not list PHP %s yet; the app stays on PHP %s.', $toLaravel, $newest, $toPhp)
+                    : sprintf('Laravel %s does not list PHP %s yet, so the plan stops at PHP %s.', $toLaravel, $newest, $toPhp);
             }
         }
-        $eolTarget = $this->assertTarget('php', $toPhp, $today, $warnings);
-        if ($toLaravel !== null) {
-            $eolTarget = $this->assertTarget('laravel', $toLaravel, $today, $warnings) || $eolTarget;
+        if ($ceilingWarning !== null) {
+            $warnings[] = $ceilingWarning;
         }
         if (version_compare($toPhp, $fromPhp, '<')) {
             throw new ToolError(sprintf('Target PHP %s is older than the current PHP %s.', $toPhp, $fromPhp));

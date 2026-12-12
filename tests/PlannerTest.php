@@ -800,7 +800,7 @@ final class PlannerTest extends TestCase
         $plan = (new Planner($policy, new HopRegistry($dataFile)))->plan($project, new PlanOptions(), $this->today());
 
         self::assertSame('8.6', $plan->targetPhp);
-        self::assertContains('Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.6.', $plan->warnings);
+        self::assertContains('Laravel 13 does not list PHP 8.6 yet; the app stays on PHP 8.6.', $plan->warnings);
     }
 
     public function test_every_example_plans_against_the_shipped_policy_and_data(): void
@@ -810,16 +810,35 @@ final class PlannerTest extends TestCase
         // on today's real date.
         $policy = PolicyLocator::locate(null, null);
         $examples = dirname(__DIR__) . '/examples';
+        $planned = 0;
         foreach (scandir($examples) ?: [] as $name) {
             if ($name === '.' || $name === '..' || !is_dir("$examples/$name")) {
                 continue;
             }
             if (!is_file("$examples/$name/composer.json")) {
-                $this->markTestSkipped("Example $name has no composer.json.");
+                continue;
             }
             $project = (new ProjectDetector())->detect("$examples/$name");
             $plan = (new Planner($policy, new HopRegistry()))->plan($project, new PlanOptions(), new DateTimeImmutable());
             self::assertIsArray($this->ids($plan));
+            $planned++;
+        }
+        self::assertGreaterThanOrEqual(4, $planned, 'At least four examples should have been planned.');
+    }
+
+    public function test_an_unknown_laravel_is_named_as_such_not_as_a_bad_pair(): void
+    {
+        $policy = $this->policyWithPhp86();
+        $dataFile = $this->hopData('13', '8.3', '8.5');
+        $project = (new ProjectDetector())->detect($this->example('laravel-blade'));
+
+        foreach ([new PlanOptions(toLaravel: 'foo'), new PlanOptions(toPhp: '8.5', toLaravel: 'foo')] as $options) {
+            try {
+                (new Planner($policy, new HopRegistry($dataFile)))->plan($project, $options, $this->today());
+                self::fail('Expected a ToolError.');
+            } catch (ToolError $e) {
+                self::assertStringContainsString('Laravel foo is not a version the policy supports. Pick one of:', $e->getMessage());
+            }
         }
     }
 
