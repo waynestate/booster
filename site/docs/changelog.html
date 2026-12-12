@@ -8,10 +8,10 @@
 <meta name="description" content="All notable changes to this project.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css">
-<link rel="stylesheet" href="../docs/theme/booster.css">
+<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="changelog.md">
-<script src="../assets/docs.js" defer></script>
+<script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -46,6 +46,9 @@
 <p>All notable changes to Booster are recorded here. The format follows Keep a Changelog.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>[Unreleased]</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
+<li>
+<p>Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.</p>
+</li>
 <li>
 <p>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. It replaces the hand-written table, so a new part is one edit in ADVISOR, not one per README. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</p>
 </li>

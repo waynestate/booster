@@ -8,10 +8,10 @@
 <meta name="description" content="What a real run tells a Citadel app about its next deploy, and the install script it writes when one is needed.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="citadel.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -54,20 +54,20 @@ deploy needs and says so at the end of the report, in a <code>Deploy:</code> lin
 </thead>
 <tbody>
 <tr>
-<td>Only dev packages moved (a PHPUnit major, say)</td>
-<td>Nothing to write: <code>composer install --no-dev</code> gets the same <code>vendor/</code>. The report says so.</td>
+<td data-label="The app">Only dev packages moved (a PHPUnit major, say)</td>
+<td data-label="What Booster does">Nothing to write: <code>composer install --no-dev</code> gets the same <code>vendor/</code>. The report says so.</td>
 </tr>
 <tr>
-<td>Has <code>scripts/release.sh</code> that runs <code>composer install</code> (Squire's deploy kit)</td>
-<td>Nothing to write: the release script installs on every release. The report says so.</td>
+<td data-label="The app">Has <code>scripts/<wbr>release.<wbr>sh</code> that runs <code>composer install</code> (Squire's deploy kit)</td>
+<td data-label="What Booster does">Nothing to write: the release script installs on every release. The report says so.</td>
 </tr>
 <tr>
-<td>Has a <code>deployments/</code> folder and no such release script</td>
-<td>Writes <code>deployments/0000_composer_install_&lt;YYYYMMDDHHMM&gt;</code> (below).</td>
+<td data-label="The app">Has a <code>deployments/</code> folder and no such release script</td>
+<td data-label="What Booster does">Writes <code>deployments/<wbr>0000_<wbr>composer_<wbr>install_<wbr>&lt;YYYYMMDDHHMM&gt;</code> (below).</td>
 </tr>
 <tr>
-<td>Has neither</td>
-<td>Writes nothing, and the report says what every server must run on its next release.</td>
+<td data-label="The app">Has neither</td>
+<td data-label="What Booster does">Writes nothing, and the report says what every server must run on its next release.</td>
 </tr>
 </tbody>
 </table></div>

@@ -8,10 +8,10 @@
 <meta name="description" content="The first commands to run, and what a plan looks like.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="quick-start.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -69,16 +69,16 @@ warning. A real run is not affected, because its baseline installs <code>vendor/
 </thead>
 <tbody>
 <tr>
-<td><code>booster detect</code></td>
-<td>Reads <code>composer.json</code> and <code>composer.lock</code>, and reports PHP, Laravel, PHPUnit and the front-end setup. Changes nothing.</td>
+<td data-label="Command"><code>booster detect</code></td>
+<td data-label="With no other flags">Reads <code>composer.json</code> and <code>composer.lock</code>, and reports PHP, Laravel, PHPUnit and the front-end setup. Changes nothing.</td>
 </tr>
 <tr>
-<td><code>booster plan</code></td>
-<td>Starts from what <code>detect</code> found and plans every hop up to the newest PHP, Laravel and PHPUnit the policy supports. Changes nothing.</td>
+<td data-label="Command"><code>booster plan</code></td>
+<td data-label="With no other flags">Starts from what <code>detect</code> found and plans every hop up to the newest PHP, Laravel and PHPUnit the policy supports. Changes nothing.</td>
 </tr>
 <tr>
-<td><code>booster run</code></td>
-<td>Does the whole plan in one go, in order.</td>
+<td data-label="Command"><code>booster run</code></td>
+<td data-label="With no other flags">Does the whole plan in one go, in order.</td>
 </tr>
 </tbody>
 </table></div>

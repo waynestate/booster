@@ -8,10 +8,10 @@
 <meta name="description" content="The environment variables Booster reads, and where it gets the policy.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="configuration.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -55,28 +55,28 @@
 </thead>
 <tbody>
 <tr>
-<td>BOOSTER_BOT_TOKEN</td>
-<td>Group access token for the hop data robot (bin/hop-data-bot.php): api for the merge request lookup, write_repository for the push. Never in git, never logged, never printed</td>
-<td>none</td>
-<td>src/Refresh/HopDataBot.php</td>
+<td data-label="Variable">BOOSTER_BOT_TOKEN</td>
+<td data-label="Meaning">Group access token for the hop data robot (bin/hop-data-bot.php): api for the merge request lookup, write_repository for the push. Never in git, never logged, never printed</td>
+<td data-label="Default">none</td>
+<td data-label="Read in">src/Refresh/HopDataBot.php</td>
 </tr>
 <tr>
-<td>BOOSTER_COMPOSER_CACHE</td>
-<td>Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder, mounted as COMPOSER_CACHE_DIR</td>
-<td>none (each gate container downloads every package)</td>
-<td>src/Run/CacheMount.php</td>
+<td data-label="Variable">BOOSTER_COMPOSER_CACHE</td>
+<td data-label="Meaning">Opt-in Composer download cache for the baseline and every gate: a Docker volume name or a host folder, mounted as COMPOSER_CACHE_DIR</td>
+<td data-label="Default">none (each gate container downloads every package)</td>
+<td data-label="Read in">src/Run/CacheMount.php</td>
 </tr>
 <tr>
-<td>BOOSTER_NPM_CACHE</td>
-<td>Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm</td>
-<td>none (each Node container downloads every package)</td>
-<td>src/Run/CacheMount.php</td>
+<td data-label="Variable">BOOSTER_NPM_CACHE</td>
+<td data-label="Meaning">Opt-in npm download cache for every Node container (npm ci, npm run build, the front-end hops): a Docker volume name or a host folder, mounted at /root/.npm</td>
+<td data-label="Default">none (each Node container downloads every package)</td>
+<td data-label="Read in">src/Run/CacheMount.php</td>
 </tr>
 <tr>
-<td>BOOSTER_POLICY</td>
-<td>Path to CREED's policy.json</td>
-<td>none (uses the policy.json in the waynestate/creed package)</td>
-<td>bin/refresh-hop-data.php</td>
+<td data-label="Variable">BOOSTER_POLICY</td>
+<td data-label="Meaning">Path to CREED's policy.json</td>
+<td data-label="Default">none (uses the policy.json in the waynestate/creed package)</td>
+<td data-label="Read in">bin/refresh-hop-data.php</td>
 </tr>
 </tbody>
 </table></div>

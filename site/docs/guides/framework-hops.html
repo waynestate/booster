@@ -8,10 +8,10 @@
 <meta name="description" content="The vendored-to-composer hop moves an app&#039;s hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto their maintained Composer releases, with the replay gate as proof.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="framework-hops.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -83,22 +83,22 @@ does not change. Booster checked these against Packagist on 2026-11-06.</p>
 </thead>
 <tbody>
 <tr>
-<td>Doctrine 2.x (<code>vendor/Doctrine</code>)</td>
-<td><code>doctrine/orm ^2.20</code>, <code>doctrine/annotations ^1.14</code>, <code>symfony/cache</code></td>
-<td>7.1</td>
-<td>unchanged: ORM 2.20 still has <code>Setup</code>, <code>EntityManager::create()</code> and docblock annotations</td>
+<td data-label="Copy under vendor/">Doctrine 2.x (<code>vendor/Doctrine</code>)</td>
+<td data-label="Moves to"><code>doctrine/<wbr>orm ^2.20</code>, <code>doctrine/<wbr>annotations ^1.14</code>, <code>symfony/cache</code></td>
+<td data-label="Needs PHP">7.1</td>
+<td data-label="The app&apos;s code">unchanged: ORM 2.20 still has <code>Setup</code>, <code>EntityManager::<wbr>create()</code> and docblock annotations</td>
 </tr>
 <tr>
-<td>Smarty 3.x (<code>vendor/Smarty</code>)</td>
-<td><code>smarty/smarty ^4.5</code></td>
-<td>7.1</td>
-<td>unchanged: Smarty 4 keeps the <code>Smarty</code> class and its API</td>
+<td data-label="Copy under vendor/">Smarty 3.x (<code>vendor/Smarty</code>)</td>
+<td data-label="Moves to"><code>smarty/<wbr>smarty ^4.5</code></td>
+<td data-label="Needs PHP">7.1</td>
+<td data-label="The app&apos;s code">unchanged: Smarty 4 keeps the <code>Smarty</code> class and its API</td>
 </tr>
 <tr>
-<td>Slim 1.x (<code>vendor/Slim</code>)</td>
-<td><code>slim/slim ^4.15</code>, <code>slim/psr7 ^1.6</code>, plus <code>slim1-bridge.php</code></td>
-<td>7.4</td>
-<td>unchanged: the bridge keeps <code>new Slim()</code>, <code>$app-&gt;get()</code>, <code>render()</code>, <code>redirect()</code> and friends</td>
+<td data-label="Copy under vendor/">Slim 1.x (<code>vendor/Slim</code>)</td>
+<td data-label="Moves to"><code>slim/slim ^4.15</code>, <code>slim/psr7 ^1.6</code>, plus <code>slim1-bridge.<wbr>php</code></td>
+<td data-label="Needs PHP">7.4</td>
+<td data-label="The app&apos;s code">unchanged: the bridge keeps <code>new Slim()</code>, <code>$app-&gt;get()</code>, <code>render()</code>, <code>redirect()</code> and friends</td>
 </tr>
 </tbody>
 </table></div>
@@ -219,22 +219,22 @@ pick the line (the newest by default).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>cakephp-4-to-4.6</code></td>
-<td>CakePHP 4.0 to 4.5</td>
-<td>4.6</td>
-<td>first, on the PHP the app runs today, when 4.6 runs on it (7.4 or newer); below 7.4, right after the PHP hop that lands on 7.4</td>
+<td data-label="Hop"><code>cakephp-4-to-4.6</code></td>
+<td data-label="From">CakePHP 4.0 to 4.5</td>
+<td data-label="To">4.6</td>
+<td data-label="Where the plan puts it">first, on the PHP the app runs today, when 4.6 runs on it (7.4 or newer); below 7.4, right after the PHP hop that lands on 7.4</td>
 </tr>
 <tr>
-<td><code>cakephp-4.6-to-5</code></td>
-<td>CakePHP 4.6</td>
-<td>5.4</td>
-<td>at the first PHP 5.4 runs on (8.2), after the PHP hops that get there</td>
+<td data-label="Hop"><code>cakephp-4.6-to-5</code></td>
+<td data-label="From">CakePHP 4.6</td>
+<td data-label="To">5.4</td>
+<td data-label="Where the plan puts it">at the first PHP 5.4 runs on (8.2), after the PHP hops that get there</td>
 </tr>
 <tr>
-<td><code>slim-3-to-4</code></td>
-<td>Slim 3</td>
-<td>4.15</td>
-<td>at the first PHP 4.15 runs on (7.4), after the PHP hops that get there</td>
+<td data-label="Hop"><code>slim-3-to-4</code></td>
+<td data-label="From">Slim 3</td>
+<td data-label="To">4.15</td>
+<td data-label="Where the plan puts it">at the first PHP 4.15 runs on (7.4), after the PHP hops that get there</td>
 </tr>
 </tbody>
 </table></div>

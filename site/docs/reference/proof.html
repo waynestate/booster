@@ -8,10 +8,10 @@
 <meta name="description" content="Proof runs against real Wayne State applications are on the private site proof.apps.wayne.edu/booster behind a Wayne State employee sign-in; the Real output page is public.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="proof.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -54,49 +54,49 @@
 </thead>
 <tbody>
 <tr>
-<td>Manifest</td>
-<td><code>composer validate --strict</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Manifest</td>
+<td data-label="Command"><code>composer validate --strict</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Tests</td>
-<td><code>phpunit</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Tests</td>
+<td data-label="Command"><code>phpunit</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Style</td>
-<td><code>pint --test</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Style</td>
+<td data-label="Command"><code>pint --test</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Static analysis</td>
-<td><code>phpstan analyse --memory-limit=1G</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Static analysis</td>
+<td data-label="Command"><code>phpstan analyse --memory-limit=1G</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Audit</td>
-<td><code>composer audit</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Audit</td>
+<td data-label="Command"><code>composer audit</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Hop data freshness</td>
-<td><code>php bin/refresh-hop-data.php --check</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Hop data freshness</td>
+<td data-label="Command"><code>php bin/<wbr>refresh-hop-data.<wbr>php --check</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Agent-ready files</td>
-<td><code>php bin/agent-ready.php --check</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Agent-ready files</td>
+<td data-label="Command"><code>php bin/<wbr>agent-ready.<wbr>php --check</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Real output page</td>
-<td><code>php bin/build-proof.php --check</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Real output page</td>
+<td data-label="Command"><code>php bin/<wbr>build-proof.<wbr>php --check</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 <tr>
-<td>Docs site</td>
-<td><code>php bin/docs-site.php --check</code></td>
-<td>run <code>composer ci</code> to refresh</td>
+<td data-label="Check">Docs site</td>
+<td data-label="Command"><code>php bin/<wbr>docs-site.<wbr>php --check</code></td>
+<td data-label="Result">run <code>composer ci</code> to refresh</td>
 </tr>
 </tbody>
 </table></div>

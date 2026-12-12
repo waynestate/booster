@@ -8,10 +8,10 @@
 <meta name="description" content="The session-strict-mode hop turns on session.use_strict_mode and session.use_only_cookies in a raw PHP app that calls session_start() itself, with one guarded line before each call.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="strict-sessions.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -111,24 +111,24 @@ and names each one:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>session_id($id)</code> with an argument</td>
-<td>The app sets the ID itself; strict mode would replace an ID the server never issued</td>
+<td data-label="Stop sign"><code>session_id($id)</code> with an argument</td>
+<td data-label="Why">The app sets the ID itself; strict mode would replace an ID the server never issued</td>
 </tr>
 <tr>
-<td>The <code>SID</code> constant</td>
-<td>It carries the session ID in URLs, which cookie-only IDs drop</td>
+<td data-label="Stop sign">The <code>SID</code> constant</td>
+<td data-label="Why">It carries the session ID in URLs, which cookie-only IDs drop</td>
 </tr>
 <tr>
-<td><code>session.use_trans_sid</code> on</td>
-<td>Session IDs travel in URLs</td>
+<td data-label="Stop sign"><code>session.<wbr>use_<wbr>trans_<wbr>sid</code> on</td>
+<td data-label="Why">Session IDs travel in URLs</td>
 </tr>
 <tr>
-<td><code>session.use_only_cookies</code> or <code>session.use_cookies</code> off</td>
-<td>The app expects IDs to arrive some other way</td>
+<td data-label="Stop sign"><code>session.<wbr>use_<wbr>only_<wbr>cookies</code> or <code>session.<wbr>use_<wbr>cookies</code> off</td>
+<td data-label="Why">The app expects IDs to arrive some other way</td>
 </tr>
 <tr>
-<td><code>&lt;?= session_start() ?&gt;</code></td>
-<td>No statement can go inside an echo tag</td>
+<td data-label="Stop sign"><code>&lt;?= session_<wbr>start() ?&gt;</code></td>
+<td data-label="Why">No statement can go inside an echo tag</td>
 </tr>
 </tbody>
 </table></div>

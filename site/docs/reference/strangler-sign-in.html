@@ -8,10 +8,10 @@
 <meta name="description" content="What Booster&#039;s strangler changes to move an app&#039;s sign-in onto SESAME (Step 0), how the Laravel half signs in under /_laravel/, how one logout ends both halves, and what the finish puts back.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="strangler-sign-in.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -57,34 +57,34 @@
 </thead>
 <tbody>
 <tr>
-<td>none</td>
-<td>no sign-in at all</td>
-<td>nothing; Step 0 is done</td>
+<td data-label="Shape">none</td>
+<td data-label="What Booster finds">no sign-in at all</td>
+<td data-label="What Step 0 does">nothing; Step 0 is done</td>
 </tr>
 <tr>
-<td>sesame</td>
-<td><code>new Sesame(...)</code>, <code>WayneAuth::boot(...)</code> or <code>SesameAuthenticator</code></td>
-<td>adds the shared sign-out store as a named <code>revocations:</code> argument</td>
+<td data-label="Shape">sesame</td>
+<td data-label="What Booster finds"><code>new Sesame(...)</code>, <code>WayneAuth::<wbr>boot(...)</code> or <code>SesameAuthenticator</code></td>
+<td data-label="What Step 0 does">adds the shared sign-out store as a named <code>revocations:</code> argument</td>
 </tr>
 <tr>
-<td>validuser, CakePHP</td>
-<td>the old validUser cookie check: an <code>AuthController</code>, or the shared <code>SsoController</code> plus <code>SsoAuthenticator</code></td>
-<td>the method that posted the cookie to the old validator asks SESAME instead and keeps its return shape; the hand-off to the old SSO page goes to CAS through SESAME, back to the same destination; <code>TicketMiddleware</code> runs before <code>AuthenticationMiddleware</code>; the logout signs SESAME out too</td>
+<td data-label="Shape">validuser, CakePHP</td>
+<td data-label="What Booster finds">the old validUser cookie check: an <code>AuthController</code>, or the shared <code>SsoController</code> plus <code>SsoAuthenticator</code></td>
+<td data-label="What Step 0 does">the method that posted the cookie to the old validator asks SESAME instead and keeps its return shape; the hand-off to the old SSO page goes to CAS through SESAME, back to the same destination; <code>TicketMiddleware</code> runs before <code>AuthenticationMi<wbr>ddleware</code>; the logout signs SESAME out too</td>
 </tr>
 <tr>
-<td>form, CakePHP</td>
-<td><code>Authentication.Form</code></td>
-<td>it becomes SESAME's <code>SesameAuthenticator</code>; the login action hands a guest to SESAME instead of showing the form</td>
+<td data-label="Shape">form, CakePHP</td>
+<td data-label="What Booster finds"><code>Authentication.<wbr>Form</code></td>
+<td data-label="What Step 0 does">it becomes SESAME's <code>SesameAuthenticator</code>; the login action hands a guest to SESAME instead of showing the form</td>
 </tr>
 <tr>
-<td>validuser, Slim</td>
-<td>the WSUCookie family (a <code>CheckWSUCookie()</code> that sets <code>$this-&gt;user-&gt;id($uid)</code>)</td>
-<td>that method asks SESAME, then runs the app's own authz check; the login page hands a guest to CAS instead of showing the LDAP form; the logout signs SESAME out too</td>
+<td data-label="Shape">validuser, Slim</td>
+<td data-label="What Booster finds">the WSUCookie family (a <code>CheckWSUCookie()</code> that sets <code>$this-&gt;user-&gt;id($uid)</code>)</td>
+<td data-label="What Step 0 does">that method asks SESAME, then runs the app's own authz check; the login page hands a guest to CAS instead of showing the LDAP form; the logout signs SESAME out too</td>
 </tr>
 <tr>
-<td>custom</td>
-<td>sign-in Booster cannot map (an LDAP form on its own, a hand-rolled session check)</td>
-<td>a MANUAL line; Step 0 stays pending until the owner moves it by hand</td>
+<td data-label="Shape">custom</td>
+<td data-label="What Booster finds">sign-in Booster cannot map (an LDAP form on its own, a hand-rolled session check)</td>
+<td data-label="What Step 0 does">a MANUAL line; Step 0 stays pending until the owner moves it by hand</td>
 </tr>
 </tbody>
 </table></div>

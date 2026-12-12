@@ -8,10 +8,10 @@
 <meta name="description" content="Every Booster command and option, generated from the tool itself.">
 <meta name="docs-version" content="1.23.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/booster.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
 <link rel="alternate" type="text/markdown" href="commands.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -53,32 +53,32 @@
 </thead>
 <tbody>
 <tr>
-<td><code>booster detect</code></td>
-<td>Say which of the five stack permutations an app is, and its PHP, Laravel and Vue versions.</td>
+<td data-label="Command"><code>booster detect</code></td>
+<td data-label="What it does">Say which of the five stack permutations an app is, and its PHP, Laravel and Vue versions.</td>
 </tr>
 <tr>
-<td><code>booster hops</code></td>
-<td>List every hop Booster knows.</td>
+<td data-label="Command"><code>booster hops</code></td>
+<td data-label="What it does">List every hop Booster knows.</td>
 </tr>
 <tr>
-<td><code>booster init</code></td>
-<td>Write the coding-tab playbooks (.agents/skills). With --check, fail when they are stale.</td>
+<td data-label="Command"><code>booster init</code></td>
+<td data-label="What it does">Write the coding-tab playbooks (.agents/skills). With --check, fail when they are stale.</td>
 </tr>
 <tr>
-<td><code>booster plan</code></td>
-<td>Show the ordered hops from the app to a supported version. Changes nothing.</td>
+<td data-label="Command"><code>booster plan</code></td>
+<td data-label="What it does">Show the ordered hops from the app to a supported version. Changes nothing.</td>
 </tr>
 <tr>
-<td><code>booster replay</code></td>
-<td>The replay gate on its own: init drafts booster-replay.json, record saves how the app answers now, check fails when an answer changed.</td>
+<td data-label="Command"><code>booster replay</code></td>
+<td data-label="What it does">The replay gate on its own: init drafts booster-replay.json, record saves how the app answers now, check fails when an answer changed.</td>
 </tr>
 <tr>
-<td><code>booster run</code></td>
-<td>Run the plan: Rector, composer.json edits and a test gate per hop. Edits the working copy only.</td>
+<td data-label="Command"><code>booster run</code></td>
+<td data-label="What it does">Run the plan: Rector, composer.json edits and a test gate per hop. Edits the working copy only.</td>
 </tr>
 <tr>
-<td><code>booster scan</code></td>
-<td>Advisory scans: show what will break on a PHP version, and what PHPStan says there. Changes nothing.</td>
+<td data-label="Command"><code>booster scan</code></td>
+<td data-label="What it does">Advisory scans: show what will break on a PHP version, and what PHPStan says there. Changes nothing.</td>
 </tr>
 </tbody>
 </table></div>
@@ -95,19 +95,19 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -124,14 +124,14 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -148,24 +148,24 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--dir=VALUE</code></td>
-<td>Skills directory (default: <path>/.agents/skills).</td>
-<td></td>
+<td data-label="Option"><code>--dir=VALUE</code></td>
+<td data-label="Meaning">Skills directory (default: <path>/.agents/skills).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--check</code></td>
-<td>Change nothing; exit 1 when a playbook is missing or out of date.</td>
-<td></td>
+<td data-label="Option"><code>--check</code></td>
+<td data-label="Meaning">Change nothing; exit 1 when a playbook is missing or out of date.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -182,124 +182,124 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--policy=VALUE</code></td>
-<td>Path to CREED's policy.json (default: BOOSTER_POLICY, then the waynestate/creed package).</td>
-<td></td>
+<td data-label="Option"><code>--policy=VALUE</code></td>
+<td data-label="Meaning">Path to CREED's policy.json (default: BOOSTER_POLICY, then the waynestate/creed package).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--today=VALUE</code></td>
-<td>Override today's date (YYYY-MM-DD).</td>
-<td></td>
+<td data-label="Option"><code>--today=VALUE</code></td>
+<td data-label="Meaning">Override today's date (YYYY-MM-DD).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--goal=VALUE</code></td>
-<td>Shorthand such as php-74-to-84: sets --from-php and --to-php.</td>
-<td></td>
+<td data-label="Option"><code>--goal=VALUE</code></td>
+<td data-label="Meaning">Shorthand such as php-74-to-84: sets --from-php and --to-php.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--from-php=VALUE</code></td>
-<td>The PHP version the app runs on (major.minor).</td>
-<td></td>
+<td data-label="Option"><code>--from-php=VALUE</code></td>
+<td data-label="Meaning">The PHP version the app runs on (major.minor).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-php=VALUE</code></td>
-<td>Target PHP version (default: the newest the policy supports).</td>
-<td></td>
+<td data-label="Option"><code>--to-php=VALUE</code></td>
+<td data-label="Meaning">Target PHP version (default: the newest the policy supports).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--from-laravel=VALUE</code></td>
-<td>The Laravel major the app runs on.</td>
-<td></td>
+<td data-label="Option"><code>--from-laravel=VALUE</code></td>
+<td data-label="Meaning">The Laravel major the app runs on.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-laravel=VALUE</code></td>
-<td>Target Laravel major (default: the newest the policy supports). Bare --to-laravel on a CakePHP or Slim app opts in to the move onto Laravel (cakephp-to-laravel, slim-to-laravel), planned last.</td>
-<td></td>
+<td data-label="Option"><code>--to-laravel=VALUE</code></td>
+<td data-label="Meaning">Target Laravel major (default: the newest the policy supports). Bare --to-laravel on a CakePHP or Slim app opts in to the move onto Laravel (cakephp-to-laravel, slim-to-laravel), planned last.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-phpunit=VALUE</code></td>
-<td>Target PHPUnit major (default: the newest that runs on the target PHP).</td>
-<td></td>
+<td data-label="Option"><code>--to-phpunit=VALUE</code></td>
+<td data-label="Meaning">Target PHPUnit major (default: the newest that runs on the target PHP).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-cakephp=VALUE</code></td>
-<td>Target CakePHP line (default: the newest Booster supports, 5.4).</td>
-<td></td>
+<td data-label="Option"><code>--to-cakephp=VALUE</code></td>
+<td data-label="Meaning">Target CakePHP line (default: the newest Booster supports, 5.4).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-slim=VALUE</code></td>
-<td>Target Slim line (default: the newest Booster supports, 4.15).</td>
-<td></td>
+<td data-label="Option"><code>--to-slim=VALUE</code></td>
+<td data-label="Meaning">Target Slim line (default: the newest Booster supports, 4.15).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--with-node</code></td>
-<td>Include the Node front-end hops (Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, Vue) even when you passed a target version</td>
-<td></td>
+<td data-label="Option"><code>--with-node</code></td>
+<td data-label="Meaning">Include the Node front-end hops (Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, Vue) even when you passed a target version</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--node=VALUE</code></td>
-<td>The Node major to pin (22, 24 or 26 today). Default: the Node the app's Citadel image ships, else the newest the policy supports. Implies --with-node</td>
-<td></td>
+<td data-label="Option"><code>--node=VALUE</code></td>
+<td data-label="Meaning">The Node major to pin (22, 24 or 26 today). Default: the Node the app's Citadel image ships, else the newest the policy supports. Implies --with-node</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--sesame</code></td>
-<td>Include the wayne-cas to SESAME swap.</td>
-<td></td>
+<td data-label="Option"><code>--sesame</code></td>
+<td data-label="Meaning">Include the wayne-cas to SESAME swap.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--wayneui</code></td>
-<td>Include the WayneUI 1.x to 2.x move.</td>
-<td></td>
+<td data-label="Option"><code>--wayneui</code></td>
+<td data-label="Meaning">Include the WayneUI 1.x to 2.x move.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--vendored</code></td>
-<td>Include the move of hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto Composer.</td>
-<td></td>
+<td data-label="Option"><code>--vendored</code></td>
+<td data-label="Meaning">Include the move of hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto Composer.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--strict-session</code></td>
-<td>Include the hop that turns on strict session IDs before each session_start() in a raw PHP app.</td>
-<td></td>
+<td data-label="Option"><code>--strict-session</code></td>
+<td data-label="Meaning">Include the hop that turns on strict session IDs before each session_start() in a raw PHP app.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--skip=VALUE</code></td>
-<td>Hop id to leave out (repeatable).</td>
-<td></td>
+<td data-label="Option"><code>--skip=VALUE</code></td>
+<td data-label="Meaning">Hop id to leave out (repeatable).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--no-package-check</code></td>
-<td>Skip the Packagist checks: the plan's dependency check and a run's dependency raise (for offline use).</td>
-<td></td>
+<td data-label="Option"><code>--no-package-check</code></td>
+<td data-label="Meaning">Skip the Packagist checks: the plan's dependency check and a run's dependency raise (for offline use).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--until=VALUE</code></td>
-<td>Cut the plan after this hop id: that step and everything before it stay.</td>
-<td></td>
+<td data-label="Option"><code>--until=VALUE</code></td>
+<td data-label="Meaning">Cut the plan after this hop id: that step and everything before it stay.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--only=VALUE</code></td>
-<td>Plan and run just this one hop id; the app must sit on the hop's starting versions.</td>
-<td></td>
+<td data-label="Option"><code>--only=VALUE</code></td>
+<td data-label="Meaning">Plan and run just this one hop id; the app must sit on the hop's starting versions.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--no-scan</code></td>
-<td>Skip the advisory scans (PHPCompatibility and PHPStan).</td>
-<td></td>
+<td data-label="Option"><code>--no-scan</code></td>
+<td data-label="Meaning">Skip the advisory scans (PHPCompatibility and PHPStan).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -316,9 +316,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>action</code></td>
-<td>yes</td>
-<td>init, record or check.</td>
+<td data-label="Argument"><code>action</code></td>
+<td data-label="Required">yes</td>
+<td data-label="Meaning">init, record or check.</td>
 </tr>
 </tbody>
 </table></div>
@@ -332,64 +332,64 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--file=VALUE</code></td>
-<td>The request file, relative to the app or absolute.</td>
-<td><code>booster-replay.json</code></td>
+<td data-label="Option"><code>--file=VALUE</code></td>
+<td data-label="Meaning">The request file, relative to the app or absolute.</td>
+<td data-label="Default"><code>booster-replay.<wbr>json</code></td>
 </tr>
 <tr>
-<td><code>--recording=VALUE</code></td>
-<td>Where record saves the answers and check reads them, relative to the app or absolute.</td>
-<td><code>booster-replay.recording.json</code></td>
+<td data-label="Option"><code>--recording=VALUE</code></td>
+<td data-label="Meaning">Where record saves the answers and check reads them, relative to the app or absolute.</td>
+<td data-label="Default"><code>booster-replay.<wbr>recording.<wbr>json</code></td>
 </tr>
 <tr>
-<td><code>--php=VALUE</code></td>
-<td>The PHP version to serve the app on (default: the version the app declares).</td>
-<td></td>
+<td data-label="Option"><code>--php=VALUE</code></td>
+<td data-label="Meaning">The PHP version to serve the app on (default: the version the app declares).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--image=VALUE</code></td>
-<td>Serve the app in this Docker image instead of booster-target, in the same three forms as run --image.</td>
-<td></td>
+<td data-label="Option"><code>--image=VALUE</code></td>
+<td data-label="Meaning">Serve the app in this Docker image instead of booster-target, in the same three forms as run --image.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--out=VALUE</code></td>
-<td>Folder for the transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder).</td>
-<td></td>
+<td data-label="Option"><code>--out=VALUE</code></td>
+<td data-label="Meaning">Folder for the transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--no-install</code></td>
-<td>Do not run composer install first; use the vendor/ the app already has.</td>
-<td></td>
+<td data-label="Option"><code>--no-install</code></td>
+<td data-label="Meaning">Do not run composer install first; use the vendor/ the app already has.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--allow-failing-baseline</code></td>
-<td>record only: keep a baseline whose every answer is an error (a PHP fatal, a 5xx, one error page for every path), with a warning; by default such a baseline is refused.</td>
-<td></td>
+<td data-label="Option"><code>--allow-failing-baseline</code></td>
+<td data-label="Meaning">record only: keep a baseline whose every answer is an error (a PHP fatal, a 5xx, one error page for every path), with a warning; by default such a baseline is refused.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--serve-changed</code></td>
-<td>check only: the hop changed how the app is served (docroot, front controller, setup); compare answers anyway, as long as the requests are the same.</td>
-<td></td>
+<td data-label="Option"><code>--serve-changed</code></td>
+<td data-label="Meaning">check only: the hop changed how the app is served (docroot, front controller, setup); compare answers anyway, as long as the requests are the same.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--force</code></td>
-<td>init only: overwrite an existing request file.</td>
-<td></td>
+<td data-label="Option"><code>--force</code></td>
+<td data-label="Meaning">init only: overwrite an existing request file.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -406,204 +406,204 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--policy=VALUE</code></td>
-<td>Path to CREED's policy.json (default: BOOSTER_POLICY, then the waynestate/creed package).</td>
-<td></td>
+<td data-label="Option"><code>--policy=VALUE</code></td>
+<td data-label="Meaning">Path to CREED's policy.json (default: BOOSTER_POLICY, then the waynestate/creed package).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--today=VALUE</code></td>
-<td>Override today's date (YYYY-MM-DD).</td>
-<td></td>
+<td data-label="Option"><code>--today=VALUE</code></td>
+<td data-label="Meaning">Override today's date (YYYY-MM-DD).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--goal=VALUE</code></td>
-<td>Shorthand such as php-74-to-84: sets --from-php and --to-php.</td>
-<td></td>
+<td data-label="Option"><code>--goal=VALUE</code></td>
+<td data-label="Meaning">Shorthand such as php-74-to-84: sets --from-php and --to-php.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--from-php=VALUE</code></td>
-<td>The PHP version the app runs on (major.minor).</td>
-<td></td>
+<td data-label="Option"><code>--from-php=VALUE</code></td>
+<td data-label="Meaning">The PHP version the app runs on (major.minor).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-php=VALUE</code></td>
-<td>Target PHP version (default: the newest the policy supports).</td>
-<td></td>
+<td data-label="Option"><code>--to-php=VALUE</code></td>
+<td data-label="Meaning">Target PHP version (default: the newest the policy supports).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--from-laravel=VALUE</code></td>
-<td>The Laravel major the app runs on.</td>
-<td></td>
+<td data-label="Option"><code>--from-laravel=VALUE</code></td>
+<td data-label="Meaning">The Laravel major the app runs on.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-laravel=VALUE</code></td>
-<td>Target Laravel major (default: the newest the policy supports). Bare --to-laravel on a CakePHP or Slim app opts in to the move onto Laravel (cakephp-to-laravel, slim-to-laravel), planned last.</td>
-<td></td>
+<td data-label="Option"><code>--to-laravel=VALUE</code></td>
+<td data-label="Meaning">Target Laravel major (default: the newest the policy supports). Bare --to-laravel on a CakePHP or Slim app opts in to the move onto Laravel (cakephp-to-laravel, slim-to-laravel), planned last.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-phpunit=VALUE</code></td>
-<td>Target PHPUnit major (default: the newest that runs on the target PHP).</td>
-<td></td>
+<td data-label="Option"><code>--to-phpunit=VALUE</code></td>
+<td data-label="Meaning">Target PHPUnit major (default: the newest that runs on the target PHP).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-cakephp=VALUE</code></td>
-<td>Target CakePHP line (default: the newest Booster supports, 5.4).</td>
-<td></td>
+<td data-label="Option"><code>--to-cakephp=VALUE</code></td>
+<td data-label="Meaning">Target CakePHP line (default: the newest Booster supports, 5.4).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--to-slim=VALUE</code></td>
-<td>Target Slim line (default: the newest Booster supports, 4.15).</td>
-<td></td>
+<td data-label="Option"><code>--to-slim=VALUE</code></td>
+<td data-label="Meaning">Target Slim line (default: the newest Booster supports, 4.15).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--with-node</code></td>
-<td>Include the Node front-end hops (Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, Vue) even when you passed a target version</td>
-<td></td>
+<td data-label="Option"><code>--with-node</code></td>
+<td data-label="Meaning">Include the Node front-end hops (Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, Vue) even when you passed a target version</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--node=VALUE</code></td>
-<td>The Node major to pin (22, 24 or 26 today). Default: the Node the app's Citadel image ships, else the newest the policy supports. Implies --with-node</td>
-<td></td>
+<td data-label="Option"><code>--node=VALUE</code></td>
+<td data-label="Meaning">The Node major to pin (22, 24 or 26 today). Default: the Node the app's Citadel image ships, else the newest the policy supports. Implies --with-node</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--sesame</code></td>
-<td>Include the wayne-cas to SESAME swap.</td>
-<td></td>
+<td data-label="Option"><code>--sesame</code></td>
+<td data-label="Meaning">Include the wayne-cas to SESAME swap.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--wayneui</code></td>
-<td>Include the WayneUI 1.x to 2.x move.</td>
-<td></td>
+<td data-label="Option"><code>--wayneui</code></td>
+<td data-label="Meaning">Include the WayneUI 1.x to 2.x move.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--vendored</code></td>
-<td>Include the move of hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto Composer.</td>
-<td></td>
+<td data-label="Option"><code>--vendored</code></td>
+<td data-label="Meaning">Include the move of hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto Composer.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--strict-session</code></td>
-<td>Include the hop that turns on strict session IDs before each session_start() in a raw PHP app.</td>
-<td></td>
+<td data-label="Option"><code>--strict-session</code></td>
+<td data-label="Meaning">Include the hop that turns on strict session IDs before each session_start() in a raw PHP app.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--skip=VALUE</code></td>
-<td>Hop id to leave out (repeatable).</td>
-<td></td>
+<td data-label="Option"><code>--skip=VALUE</code></td>
+<td data-label="Meaning">Hop id to leave out (repeatable).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--no-package-check</code></td>
-<td>Skip the Packagist checks: the plan's dependency check and a run's dependency raise (for offline use).</td>
-<td></td>
+<td data-label="Option"><code>--no-package-check</code></td>
+<td data-label="Meaning">Skip the Packagist checks: the plan's dependency check and a run's dependency raise (for offline use).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--until=VALUE</code></td>
-<td>Cut the plan after this hop id: that step and everything before it stay.</td>
-<td></td>
+<td data-label="Option"><code>--until=VALUE</code></td>
+<td data-label="Meaning">Cut the plan after this hop id: that step and everything before it stay.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--only=VALUE</code></td>
-<td>Plan and run just this one hop id; the app must sit on the hop's starting versions.</td>
-<td></td>
+<td data-label="Option"><code>--only=VALUE</code></td>
+<td data-label="Meaning">Plan and run just this one hop id; the app must sit on the hop's starting versions.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--dry-run</code></td>
-<td>Show the diffs Rector would make and change nothing.</td>
-<td></td>
+<td data-label="Option"><code>--dry-run</code></td>
+<td data-label="Meaning">Show the diffs Rector would make and change nothing.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--max-changes=VALUE</code></td>
-<td>Hard limit on files changed per hop, with no prompt (0 = no limit). Without it, a hop over 200 files asks first, or stops when not interactive.</td>
-<td></td>
+<td data-label="Option"><code>--max-changes=VALUE</code></td>
+<td data-label="Meaning">Hard limit on files changed per hop, with no prompt (0 = no limit). Without it, a hop over 200 files asks first, or stops when not interactive.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--test-env=VALUE</code></td>
-<td>Environment variable (KEY=VALUE) passed to the baseline and every gate container with -e; repeat it. Values never appear in the report.</td>
-<td></td>
+<td data-label="Option"><code>--test-env=VALUE</code></td>
+<td data-label="Meaning">Environment variable (KEY=VALUE) passed to the baseline and every gate container with -e; repeat it. Values never appear in the report.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--memory-limit=VALUE</code></td>
-<td>Memory limit for the Rector process (for example 2G), or -1 for no limit.</td>
-<td><code>2G</code></td>
+<td data-label="Option"><code>--memory-limit=VALUE</code></td>
+<td data-label="Meaning">Memory limit for the Rector process (for example 2G), or -1 for no limit.</td>
+<td data-label="Default"><code>2G</code></td>
 </tr>
 <tr>
-<td><code>--skip-gate</code></td>
-<td>Do not run the tests in the target image after each hop, or the PROCTOR check at the end.</td>
-<td></td>
+<td data-label="Option"><code>--skip-gate</code></td>
+<td data-label="Meaning">Do not run the tests in the target image after each hop, or the PROCTOR check at the end.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--image=VALUE</code></td>
-<td>Run the gate in this Docker image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2.</td>
-<td></td>
+<td data-label="Option"><code>--image=VALUE</code></td>
+<td data-label="Meaning">Run the gate in this Docker image instead of building booster-target (it needs php and composer on PATH): one name for every PHP version, a {php} template such as registry/php-apache:{php}, or a map such as 8.0=foo:1,8.1=bar:2.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--allow-failing-baseline</code></td>
-<td>Continue even when the baseline (the app's tests on its current PHP) fails; later gate failures are labeled as pre-existing.</td>
-<td></td>
+<td data-label="Option"><code>--allow-failing-baseline</code></td>
+<td data-label="Meaning">Continue even when the baseline (the app's tests on its current PHP) fails; later gate failures are labeled as pre-existing.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--allow-dirty</code></td>
-<td>Run even when the working copy has uncommitted changes.</td>
-<td></td>
+<td data-label="Option"><code>--allow-dirty</code></td>
+<td data-label="Meaning">Run even when the working copy has uncommitted changes.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--test-command=VALUE</code></td>
-<td>Command that runs the app tests inside the image (default: composer test, else vendor/bin/phpunit).</td>
-<td></td>
+<td data-label="Option"><code>--test-command=VALUE</code></td>
+<td data-label="Meaning">Command that runs the app tests inside the image (default: composer test, else vendor/bin/phpunit).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--proctor-command=VALUE</code></td>
-<td>Extra command run in the image after the tests, for example a PROCTOR check.</td>
-<td></td>
+<td data-label="Option"><code>--proctor-command=VALUE</code></td>
+<td data-label="Meaning">Extra command run in the image after the tests, for example a PROCTOR check.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--proctor-advisory</code></td>
-<td>Report the PROCTOR result but do not fail the run on it.</td>
-<td></td>
+<td data-label="Option"><code>--proctor-advisory</code></td>
+<td data-label="Meaning">Report the PROCTOR result but do not fail the run on it.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--replay=VALUE</code></td>
-<td>Also gate on request replay: record how the app answers before the first hop, replay after each hop, fail on a changed answer. Takes the request file (default: booster-replay.json).</td>
-<td></td>
+<td data-label="Option"><code>--replay=VALUE</code></td>
+<td data-label="Meaning">Also gate on request replay: record how the app answers before the first hop, replay after each hop, fail on a changed answer. Takes the request file (default: booster-replay.json).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--replay-out=VALUE</code></td>
-<td>Folder for the replay transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder).</td>
-<td></td>
+<td data-label="Option"><code>--replay-out=VALUE</code></td>
+<td data-label="Meaning">Folder for the replay transcripts (default: a new booster-replay-<app>-<time> folder in the system temp folder).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--moves=VALUE</code></td>
-<td>Strangler runs after the mount: move this many units onto Laravel this run, in move order (default 1).</td>
-<td></td>
+<td data-label="Option"><code>--moves=VALUE</code></td>
+<td data-label="Meaning">Strangler runs after the mount: move this many units onto Laravel this run, in move order (default 1).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--route=VALUE</code></td>
-<td>Strangler runs after the mount: move just this unit (its id from booster-strangler.json, for example &quot;GET /users/{id}&quot;).</td>
-<td></td>
+<td data-label="Option"><code>--route=VALUE</code></td>
+<td data-label="Meaning">Strangler runs after the mount: move just this unit (its id from booster-strangler.json, for example &quot;GET /users/{id}&quot;).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--hand</code></td>
-<td>Strangler runs, with --route: a person ported this unit; check route:list, flip it in the route table and gate it.</td>
-<td></td>
+<td data-label="Option"><code>--hand</code></td>
+<td data-label="Meaning">Strangler runs, with --route: a person ported this unit; check route:list, flip it in the route table and gate it.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--finish</code></td>
-<td>Strangler runs, once no unit is left in legacy: delete legacy/, put back the stock front controller, move /login to Laravel.</td>
-<td></td>
+<td data-label="Option"><code>--finish</code></td>
+<td data-label="Meaning">Strangler runs, once no unit is left in legacy: delete legacy/, put back the stock front controller, move /login to Laravel.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -620,34 +620,34 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--path=VALUE</code></td>
-<td>Path to the application.</td>
-<td><code>.</code></td>
+<td data-label="Option"><code>--path=VALUE</code></td>
+<td data-label="Meaning">Path to the application.</td>
+<td data-label="Default"><code>.</code></td>
 </tr>
 <tr>
-<td><code>--php=VALUE</code></td>
-<td>The PHP version to ask about (major.minor).</td>
-<td></td>
+<td data-label="Option"><code>--php=VALUE</code></td>
+<td data-label="Meaning">The PHP version to ask about (major.minor).</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--removals</code></td>
-<td>List uses of functions and constructs removed in PHP up to --php, instead of the PHPCompatibility scan.</td>
-<td></td>
+<td data-label="Option"><code>--removals</code></td>
+<td data-label="Meaning">List uses of functions and constructs removed in PHP up to --php, instead of the PHPCompatibility scan.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--format=VALUE</code></td>
-<td>Output format (text, json).</td>
-<td><code>text</code></td>
+<td data-label="Option"><code>--format=VALUE</code></td>
+<td data-label="Meaning">Output format (text, json).</td>
+<td data-label="Default"><code>text</code></td>
 </tr>
 <tr>
-<td><code>--phpstan</code></td>
-<td>Also run the PHPStan scan (Pinstripe preset) at the same PHP version.</td>
-<td></td>
+<td data-label="Option"><code>--phpstan</code></td>
+<td data-label="Meaning">Also run the PHPStan scan (Pinstripe preset) at the same PHP version.</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--silent</code></td>
-<td>Do not output any message</td>
-<td></td>
+<td data-label="Option"><code>--silent</code></td>
+<td data-label="Meaning">Do not output any message</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
@@ -662,39 +662,39 @@
 </thead>
 <tbody>
 <tr>
-<td><code>-h</code>, <code>--help</code></td>
-<td>Display help for the given command. When no command is given display help for the list command</td>
-<td></td>
+<td data-label="Option"><code>-h</code>, <code>--help</code></td>
+<td data-label="Meaning">Display help for the given command. When no command is given display help for the list command</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>-q</code>, <code>--quiet</code></td>
-<td>Only errors are displayed. All other output is suppressed</td>
-<td></td>
+<td data-label="Option"><code>-q</code>, <code>--quiet</code></td>
+<td data-label="Meaning">Only errors are displayed. All other output is suppressed</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td>`-v</td>
-<td>-vv</td>
-<td>-vvv<code>, </code>--verbose`</td>
+<td data-label="Option">`-v</td>
+<td data-label="Meaning">-vv</td>
+<td data-label="Default">-vvv<code>, </code>--verbose`</td>
 </tr>
 <tr>
-<td><code>-V</code>, <code>--version</code></td>
-<td>Display this application version</td>
-<td></td>
+<td data-label="Option"><code>-V</code>, <code>--version</code></td>
+<td data-label="Meaning">Display this application version</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--ansi</code></td>
-<td>Force (or disable --no-ansi) ANSI output</td>
-<td></td>
+<td data-label="Option"><code>--ansi</code></td>
+<td data-label="Meaning">Force (or disable --no-ansi) ANSI output</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>--no-ansi</code></td>
-<td>Negate the &quot;--ansi&quot; option</td>
-<td></td>
+<td data-label="Option"><code>--no-ansi</code></td>
+<td data-label="Meaning">Negate the &quot;--ansi&quot; option</td>
+<td data-label="Default"></td>
 </tr>
 <tr>
-<td><code>-n</code>, <code>--no-interaction</code></td>
-<td>Do not ask any interactive question</td>
-<td></td>
+<td data-label="Option"><code>-n</code>, <code>--no-interaction</code></td>
+<td data-label="Meaning">Do not ask any interactive question</td>
+<td data-label="Default"></td>
 </tr>
 </tbody>
 </table></div>
