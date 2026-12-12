@@ -2,7 +2,8 @@ BOOSTER plan for examples/laravel-inertia-vue
   app type: laravel-inertia-vue
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.8 (today 2026-12-04)
+  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  Optional for now: PHP 8.3 is supported until 2027-12-31 and Laravel 12 is supported until 2027-02-24, so the PHP and Laravel hops can wait until 2027-02-24.
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -31,6 +32,8 @@ Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes 
    Move an Inertia 2 app to Inertia 3: pin inertiajs/inertia-laravel to ^3.0 and @inertiajs/vue3 to ^3.0.
    After this step your tests run in Docker.
 
+Warning: Laravel 13 does not list PHP 8.6 yet, so the plan stops at PHP 8.5.
+
 PHPCompatibility check for PHP 8.4: no findings.
 
 PHPStan scan: could not run
@@ -40,5 +43,5 @@ PHPStan scan: could not run
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-04 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-04)
+Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)

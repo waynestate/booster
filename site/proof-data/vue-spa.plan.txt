@@ -1,7 +1,7 @@
 BOOSTER plan for examples/vue-spa
   app type: raw-php-vue
-  PHP: 8.0 -> 8.5
-  policy: waynestate/creed 0.1.8 (today 2026-12-04)
+  PHP: 8.0 -> 8.6
+  policy: waynestate/creed 0.1.15 (today 2026-12-12)
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
@@ -24,22 +24,26 @@ BOOSTER plan for examples/vue-spa
    Move PHP 8.4 code to PHP 8.5.
    After this step your tests run in Docker.
    Removed between PHP 8.4 and PHP 8.5: none found.
-6. node-pin-24 (pins Node 26)
+6. php-85-to-86
+   Move PHP 8.5 code to PHP 8.6.
+   After this step your tests run in Docker.
+   Removed between PHP 8.5 and PHP 8.6: none found.
+7. node-pin-24 (pins Node 26)
    Pin the app to Node 26: set engines.node in package.json and write .nvmrc. Node 26, the newest the policy supports. Booster cannot see which Node the app's deploy image ships (no .squire/base-fallback.Dockerfile); if it ships an older one, pass --node=<major> to match it.
    After this step your tests run in Docker.
-7. vue-27-to-compat
+8. vue-27-to-compat
    Move a Vue 2.7 front end to Vue 3 through the @vue/compat build.
    After this step your tests run in Docker.
-8. vue-compat-codemod
+9. vue-compat-codemod
    Run the vue-upgrade-tool codemod over the front end and keep every manual item it lists.
    After this step your tests run in Docker.
 
 PHPCompatibility check for PHP 8.1: no findings.
 
-PHPStan on PHP 8.5: no findings.
+PHPStan on PHP 8.6: no findings.
 
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-04 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-04)
+Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-12 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)

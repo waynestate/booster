@@ -4,33 +4,25 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
-- Fixed: `booster plan` with no options on a Laravel app exited 2 with "Laravel 13 does not run on PHP 8.6" once the policy listed PHP 8.6 while Laravel 13 still runs on 8.5 at most (main only, never in a release). Without `--to-php`, the plan now stops at the newest PHP both the policy and the target Laravel support, with a warning naming the PHP it stopped at; an app that already runs a PHP the target Laravel does not list keeps that PHP (and a warning says so) and moves only Laravel, and an explicit `--to-php` the target Laravel does not run on is still refused.
-- Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.
-- Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. It replaces the hand-written table, so a new part is one edit in ADVISOR, not one per README. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
+## [1.24.0] - 2026-12-12
+
+On a Laravel app, `booster plan` plans again with no options once the policy lists PHP 8.6 before Laravel does. A new Sourdough app's plan stops reporting false `oci_*()` errors and a diff of `public/wayne-ui.php` (weld#3), and the plan header says when the hops can wait. The README gets the stack's parts table and a Getting access section, PEREGRINE joins the cast, the gate image builds PHP 8.6, and the Preflight and Squire pins move.
+
+- Added: when every PHP and Laravel line the app runs today is still supported by the CREED policy, the plan header says the hops can wait, with the earliest security end date (`Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.`). The hops stay in the plan; a JSON plan carries the line as `hops_optional`. CakePHP and Slim apps get no line, because the policy has no dates for those lines.
 - Fixed: a new Sourdough app's plan no longer reports its own `src/Oracle.php` and `oracle-check.php` as 19 "`oci_*()` is removed since PHP 8.4" errors (weld#3). The PHPCompatibility scan now also counts `ext-oci8` under composer.json's `suggest`, and reads the Citadel image from the Squire kit's `.squire/Dockerfile` (what Sourdough ships today) and from Parity's `parity.json`; Citadel's PHP images install oci8 from PECL. Those findings are left out with a one-line note saying how many and why, now also when the reason is the `ext-oci8` declaration.
 - Fixed: the pre-pass and Rector leave WayneUI's standalone build alone (`wayne-ui.php` in a directory named `public`, at any depth), so a dry run no longer shows a diff of the file the Start here page tells you to download as-is (weld#3). Laravel's `config/wayne-ui.php` still gets the hops.
-- Added: when every PHP and Laravel line the app runs today is still supported by the CREED policy, the plan header says the hops can wait, with the earliest security end date (`Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.`). The hops stay in the plan; a JSON plan carries the line as `hops_optional`. CakePHP and Slim apps get no line, because the policy has no dates for those lines.
+- Fixed: SlimMover's shadow check identifies routes with spl_object_id instead of spl_object_hash, and two CakeUpgradeRunnerTest data providers use PHPUnit attributes instead of doc comments; both clear PHP 8.6 deprecations.
+- Changed: the gate's target image (`docker/Dockerfile`) builds PHP 8.6 (ZTS, Debian trixie) and its default PHP_VERSION is now 8.6. On 8.6 it builds mbstring (the base image lacks it), restores pecl from PHP's bundled installer, installs the other extensions with install-php-extensions (oci8 included), and builds phpredis 6.3.0 and imagick 3.8.1 from their pinned tag archives with the remirepo patches in `docker/patches/php8.6/` until both projects ship releases that support 8.6. xdebug and pcov are not part of the image. Older PHP lines build as before; `scripts/check-target-image.sh` now defaults to 8.3 through 8.6.
+- Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default. On the way: 0.13.2 (the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2) and 0.14.0. The php-test matrix now includes PHP 8.6.
+- Changed: Squire kit 0.13.1, fallback base on PHP 8.6.
+- Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.
+- Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), the front page links its name to peregrine.apps.wayne.edu, and the parts tables in the README and docs drop "in development, no release yet". PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture. PEREGRINE joins the cast lists (in development, no release or site yet).
+- Changed: the README's cast strip catches up with the class: Parity and PEREGRINE join it after Squire (sixteen parts, like every sibling README), and the readme-art kit makes their tiles. PEREGRINE has no link while it is in development.
+- Changed: the front page team keeps three across on a tablet again, with Booster's own card on a row of its own, so the cards are wide enough to read and every row is full (four across on a desktop, two on a phone).
+- Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. It replaces the hand-written table, so a new part is one edit in ADVISOR, not one per README. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 - Docs: the README carries the Getting access section (VPN, git.wayne.edu sign-in, the enterprise-apps group, CAS and Citadel registration).
 - Docs: the quick start names PHP 8.6 and Laravel 13 as the current lines.
-
 - Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
-- Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), the front page links its name to peregrine.apps.wayne.edu, and the parts tables in the README and docs drop "in development, no release yet".
-- Changed: the README's cast strip catches up with the class: Parity and PEREGRINE join it after Squire (sixteen parts, like every sibling README), and the readme-art kit makes their tiles. PEREGRINE has no link while it is in development.
-- Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
-- Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
-- Changed: the front page team keeps three across on a tablet again, with Booster's own card on a row of its own, so the cards are wide enough to read and every row is full (four across on a desktop, two on a phone).
-
-- Changed: the gate's target image (`docker/Dockerfile`) builds PHP 8.6 (ZTS, Debian trixie) and its default PHP_VERSION is now 8.6. On 8.6 it builds mbstring (the base image lacks it), restores pecl from PHP's bundled installer, installs the other extensions with install-php-extensions (oci8 included), and builds phpredis 6.3.0 and imagick 3.8.1 from their pinned tag archives with the remirepo patches in `docker/patches/php8.6/` until both projects ship releases that support 8.6. xdebug and pcov are not part of the image. Older PHP lines build as before; `scripts/check-target-image.sh` now defaults to 8.3 through 8.6.
-
-- Changed: Squire kit 0.13.1, fallback base on PHP 8.6.
-
-- Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
-
-- Changed: SlimMover's shadow check identifies routes with spl_object_id instead of spl_object_hash, and two CakeUpgradeRunnerTest data providers use PHPUnit attributes instead of doc comments; both clear PHP 8.6 deprecations.
-
-- Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
-
-- Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
 
 ## [1.23.0] - 2026-12-04
 

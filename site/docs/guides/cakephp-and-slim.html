@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CakePHP and Slim apps to PHP 8.5 | Booster docs</title>
 <meta name="description" content="Booster 1.20 moves a CakePHP 4 app to CakePHP 5.4 and a Slim 3 app to Slim 4.15, with the PHP hops to 8.5 around them, the replay as the real gate and a MANUAL list for what only a person can do.">
-<meta name="docs-version" content="1.23.0">
+<meta name="docs-version" content="1.24.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
 <link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
 <link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
@@ -20,7 +20,7 @@
     <a class="masthead__brand" href="../../index.html">
       <img src="../../brand/booster-avatar-256.png" width="36" height="36" alt="">
       <span class="masthead__name">BOOSTER</span>
-      <span class="masthead__ver">1.23.0</span>
+      <span class="masthead__ver">1.24.0</span>
     </a>
     <nav class="masthead__nav" aria-label="Site">
       <a href="../../index.html#record">Record</a>
@@ -50,10 +50,11 @@ steps. The frameworks hold PHP back: CakePHP 4.5 stops at PHP 8.3 and Slim 3.12 
 framework hop that lets them go on. PHP 8.6 is out; Booster's 8.6 hops follow once CakePHP and Slim support it.</p>
 <p>CakePHP and Slim are being phased out at WSU (D-124): these hops keep existing apps supported; new apps start on raw PHP or Laravel (Sourdough or WELD).</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>composer global require waynestate/booster:^1.20
-booster detect --path=../my-app
-booster plan   --path=../my-app --to-php 8.5
-booster run    --path=../my-app --replay --to-php 8.5
+<pre tabindex="0"><code>composer create-project waynestate/booster booster ^1.0
+cd booster
+php bin/booster detect --path=../my-app
+php bin/booster plan   --path=../my-app --to-php 8.5
+php bin/booster run    --path=../my-app --replay --to-php 8.5
 </code></pre>
 <p><code>detect</code> names the framework and its major.minor (<code>framework cakephp 4.5</code> or <code>framework slim 3.12</code>), read from
 <code>composer.lock</code>. With no lock, <code>detect</code> shows the floor of the <code>composer.json</code> constraint, but <code>plan</code> uses the line
@@ -64,7 +65,7 @@ by the app's tests and the replay. Pass <code>--to-php 8.5</code> to both: it ke
 <p><strong>Point Booster at the folder with <code>composer.json</code>.</strong> Plenty of Slim apps keep it under <code>src/</code>, next to the code, not
 at the repository root. Booster reads the framework from that file and refuses a hop without it, so give it that folder:</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster plan --path=../my-app/src --to-php 8.5
+<pre tabindex="0"><code>php bin/booster plan --path=../my-app/src --to-php 8.5
 </code></pre>
 <p><code>--replay</code> matters here. The tests a CakePHP or Slim app ships with (often the skeleton's, or none) prove very little
 about a framework move, so the replay is the real gate for both frameworks. Run <code>booster replay init --path=../my-app</code>
@@ -243,7 +244,7 @@ this release does it.</p>
   <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#what-a-cakephp-4-app-gets">What a CakePHP 4 app gets</a></li><li class="docs-toc__item"><a href="#what-a-slim-3-app-gets">What a Slim 3 app gets</a></li><li class="docs-toc__item"><a href="#what-has-no-hop-yet">What has no hop yet</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
-  <span>Documents Booster <span data-docs-version>1.23.0</span></span>
+  <span>Documents Booster <span data-docs-version>1.24.0</span></span>
   <span><a rel="noopener" href="https://github.com/waynestate/booster">Source</a> <a href="cakephp-and-slim.md">Markdown</a></span>
 </footer>
 </body>

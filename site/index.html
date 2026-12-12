@@ -48,7 +48,7 @@
     <a class="masthead__brand" href="#main">
       <img src="brand/booster-avatar-256.png" width="36" height="36" alt="">
       <span class="masthead__name">BOOSTER</span>
-      <span class="masthead__ver">1.23</span>
+      <span class="masthead__ver">1.24</span>
     </a>
     <nav class="masthead__nav" aria-label="On this page">
       <a href="#record">Record</a>
@@ -127,7 +127,7 @@
   <!-- ========================================================= record card -->
   <!-- The magic: pick an app, press Run the plan, and watch the countdown,
        each dose stamped as its gate passes, and the version climb. The data is
-          real Booster 1.23 output for the example apps in examples/. -->
+          real Booster 1.24 output for the example apps in examples/. -->
   <section class="section section--record" id="record" aria-labelledby="record-title">
     <div class="wsu-container">
       <div class="head head--split">
@@ -173,7 +173,7 @@
               <dl class="card__fields">
                 <div><dt>App type</dt><dd data-card-type>laravel-blade</dd></div>
                 <div><dt>Course</dt><dd data-card-course>PHP 8.2 → 8.5 · Laravel 10 → 13 · PHPUnit 10 → 13</dd></div>
-                <div><dt>Policy</dt><dd>waynestate/creed 0.1.8</dd></div>
+                <div><dt>Policy</dt><dd>waynestate/creed 0.1.15</dd></div>
                 <div><dt>Next booster due</dt><dd data-card-due>17 Mar 2028</dd></div>
               </dl>
             </header>
@@ -400,11 +400,11 @@ Nothing was changed. This is what Booster read from composer.json and package.js
 composer.json allows, not what your server runs (if it is wrong, add --from-php=X.Y to plan).
 Keys: composer_json = composer.json found, framework = CakePHP or Slim and its major.minor, read from composer.lock (else composer.json), mix_file = webpack.mix.js found, wayne_cas = the cit-web-infra/wayne-cas package, wayne_auth = the old Wayne Auth sign-in in the app's own code, wayneui_1 = the cit-web-infra/wayne-ui package, boost = the laravel/boost package, helmet = the waynestate/helmet package.
 Next: php bin/booster plan --path=examples/vue-spa</pre>
-<pre class="out" role="tabpanel" id="out-plan" aria-labelledby="tab-plan" tabindex="0" hidden><span class="out__cmd">$ bin/booster plan --path=examples/raw-php --today=2026-10-29</span>
+<pre class="out" role="tabpanel" id="out-plan" aria-labelledby="tab-plan" tabindex="0" hidden><span class="out__cmd">$ bin/booster plan --path=examples/raw-php --today=2026-12-12</span>
 BOOSTER plan for examples/raw-php
   app type: raw-php
-  PHP: 7.4 -&gt; 8.5
-  policy: waynestate/creed 0.1.8 (today 2026-10-29)
+  PHP: 7.4 -&gt; 8.6
+  policy: waynestate/creed 0.1.15 (today 2026-12-12)
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
@@ -438,10 +438,14 @@ BOOSTER plan for examples/raw-php
    Move PHP 8.4 code to PHP 8.5.
    After this step your tests run in Docker.
    Removed between PHP 8.4 and PHP 8.5: none found.
+7. php-85-to-86
+   Move PHP 8.5 code to PHP 8.6.
+   After this step your tests run in Docker.
+   Removed between PHP 8.5 and PHP 8.6: none found.
 
 PHPCompatibility check for PHP 8.0: no findings.
 
-PHPStan on PHP 8.5: 3 findings (code quality hints, not upgrade blockers).
+PHPStan on PHP 8.6: 3 findings (code quality hints, not upgrade blockers).
    src/Legacy.php:20 [missingType.parameter] Method Example\Legacy::className() has parameter $object with no type specified.
    src/Legacy.php:22 [return.type] Method Example\Legacy::className() should return string but returns class-string|false.
    src/Legacy.php:25 [parameter.implicitlyNullable] Deprecated in PHP 8.4: Parameter #1 $label (string) is implicitly nullable via default value null.
@@ -449,8 +453,9 @@ PHPStan on PHP 8.5: 3 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-10-29 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-10-29)</pre>
+Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+</pre>
 <pre class="out" role="tabpanel" id="out-run" aria-labelledby="tab-run" tabindex="0" hidden><span class="out__cmd">$ bin/booster run --path=examples/raw-php --to-php=8.2 --dry-run</span>
 BOOSTER dry run (nothing was changed)
 
@@ -935,7 +940,7 @@ Output: the plan sorted by kind, the Inertia checks per Laravel hop, the dry-run
   <section class="section section--next" aria-labelledby="next-title">
     <div class="wsu-container next">
       <div>
-        <p class="label"><span class="label__dot" aria-hidden="true"></span>Version 1.23</p>
+        <p class="label"><span class="label__dot" aria-hidden="true"></span>Version 1.24</p>
         <h2 id="next-title">Next</h2>
         <p>The six example apps prove the plumbing end to end, and the gate now ends with PROCTOR checking the result against CREED's policy. What stays open, from <a href="https://github.com/waynestate/booster/blob/main/OPEN_QUESTIONS.md">OPEN_QUESTIONS.md</a>:</p>
       </div>

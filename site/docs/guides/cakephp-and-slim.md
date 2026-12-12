@@ -15,10 +15,11 @@ Booster 1.20 takes a CakePHP 4 app to CakePHP 5.4 and a Slim 3 app to Slim 4.15,
 CakePHP and Slim are being phased out at WSU (D-124): these hops keep existing apps supported; new apps start on raw PHP or Laravel (Sourdough or WELD).
 
 ```
-composer global require waynestate/booster:^1.20
-booster detect --path=../my-app
-booster plan   --path=../my-app --to-php 8.5
-booster run    --path=../my-app --replay --to-php 8.5
+composer create-project waynestate/booster booster ^1.0
+cd booster
+php bin/booster detect --path=../my-app
+php bin/booster plan   --path=../my-app --to-php 8.5
+php bin/booster run    --path=../my-app --replay --to-php 8.5
 ```
 
 `detect` names the framework and its major.minor (`framework cakephp 4.5` or `framework slim 3.12`), read from `composer.lock`. With no lock, `detect` shows the floor of the `composer.json` constraint, but `plan` uses the line Composer would install: the newest line that constraint allows on the app's PHP (`slim/slim ^4.10` plans as Slim 4.15). `plan` puts the framework hops between the PHP hops, and `run` applies them one at a time, each gated by the app's tests and the replay. Pass `--to-php 8.5` to both: it keeps the plan and the run on the same target. `--to-cakephp` and `--to-slim` pick the framework line (the newest by default; `--to-cakephp 4` stops on 4.6).
@@ -26,7 +27,7 @@ booster run    --path=../my-app --replay --to-php 8.5
 **Point Booster at the folder with `composer.json`.** Plenty of Slim apps keep it under `src/`, next to the code, not at the repository root. Booster reads the framework from that file and refuses a hop without it, so give it that folder:
 
 ```
-booster plan --path=../my-app/src --to-php 8.5
+php bin/booster plan --path=../my-app/src --to-php 8.5
 ```
 
 `--replay` matters here. The tests a CakePHP or Slim app ships with (often the skeleton's, or none) prove very little about a framework move, so the replay is the real gate for both frameworks. Run `booster replay init --path=../my-app` first and read the draft (see [The replay gate](https://booster.apps.wayne.edu/docs/guides/replay-gate.html)). For Slim it lists the route calls it finds with their group prefixes, including groups that call a class's static `addRoutes($app)` in another file; keep at least one request per group, which is what catches a group that lost its prefix. For CakePHP it serves `webroot/index.php`, creates the `tmp/` and `logs/` folders git does not keep, sets `DEBUG=false` and a fake salt, and drafts the routes in `config/routes.php` (scopes, prefixes, `connect()` and the verb routes, one request per page template for `/pages/*`) plus, where the file calls `fallbacks()`, one request per public controller action. Check the draft against `bin/cake routes`, fill in the ids, and delete the actions that change data.

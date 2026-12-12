@@ -17,10 +17,11 @@ CakePHP and Slim are being phased out at WSU (D-124): these hops keep existing a
 
 <!-- docs-test: skip run on your own app -->
 ```
-composer global require waynestate/booster:^1.20
-booster detect --path=../my-app
-booster plan   --path=../my-app --to-php 8.5
-booster run    --path=../my-app --replay --to-php 8.5
+composer create-project waynestate/booster booster ^1.0
+cd booster
+php bin/booster detect --path=../my-app
+php bin/booster plan   --path=../my-app --to-php 8.5
+php bin/booster run    --path=../my-app --replay --to-php 8.5
 ```
 
 `detect` names the framework and its major.minor (`framework cakephp 4.5` or `framework slim 3.12`), read from
@@ -35,7 +36,7 @@ at the repository root. Booster reads the framework from that file and refuses a
 
 <!-- docs-test: skip run on your own app -->
 ```
-booster plan --path=../my-app/src --to-php 8.5
+php bin/booster plan --path=../my-app/src --to-php 8.5
 ```
 
 `--replay` matters here. The tests a CakePHP or Slim app ships with (often the skeleton's, or none) prove very little

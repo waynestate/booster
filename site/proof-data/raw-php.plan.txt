@@ -1,7 +1,7 @@
 BOOSTER plan for examples/raw-php
   app type: raw-php
-  PHP: 7.4 -> 8.5
-  policy: waynestate/creed 0.1.8 (today 2026-12-04)
+  PHP: 7.4 -> 8.6
+  policy: waynestate/creed 0.1.15 (today 2026-12-12)
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
@@ -35,10 +35,14 @@ BOOSTER plan for examples/raw-php
    Move PHP 8.4 code to PHP 8.5.
    After this step your tests run in Docker.
    Removed between PHP 8.4 and PHP 8.5: none found.
+7. php-85-to-86
+   Move PHP 8.5 code to PHP 8.6.
+   After this step your tests run in Docker.
+   Removed between PHP 8.5 and PHP 8.6: none found.
 
 PHPCompatibility check for PHP 8.0: no findings.
 
-PHPStan on PHP 8.5: 3 findings (code quality hints, not upgrade blockers).
+PHPStan on PHP 8.6: 3 findings (code quality hints, not upgrade blockers).
    src/Legacy.php:20 [missingType.parameter] Method Example\Legacy::className() has parameter $object with no type specified.
    src/Legacy.php:22 [return.type] Method Example\Legacy::className() should return string but returns class-string|false.
    src/Legacy.php:25 [parameter.implicitlyNullable] Deprecated in PHP 8.4: Parameter #1 $label (string) is implicitly nullable via default value null.
@@ -46,5 +50,5 @@ PHPStan on PHP 8.5: 3 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-04 --dry-run
-(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-04)
+Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
+(The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)

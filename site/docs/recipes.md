@@ -55,7 +55,7 @@ booster run --path=../my-app --goal=php-74-to-84
 What happens depends on the app:
 
 - **No framework:** you get the PHP hops from the current minor to the target, plus a PHPUnit step wherever PHP allows one. Nothing else moves.
-- **Laravel app:** passing only `--to-php` does not freeze Laravel. The Laravel target still defaults to the newest the policy supports, so Booster plans the Laravel hops too, or stops with an error such as "Laravel 13 does not run on PHP 8.2" when that newest Laravel cannot run on the PHP you asked for. To move PHP and leave Laravel alone, name the Laravel you are on:
+- **Laravel app:** passing only `--to-php` does not freeze Laravel. The Laravel target still defaults to the newest the policy supports, so Booster plans the Laravel hops too, or stops with an error such as "Laravel 13 does not run on PHP 8.2" when that newest Laravel cannot run on the PHP you asked for. Without `--to-php`, Booster picks the newest PHP both the policy and the target Laravel support. To move PHP and leave Laravel alone, name the Laravel you are on:
 
 ```
 booster run --path=../my-app --to-php=8.3 --to-laravel=10

@@ -13,6 +13,23 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.0
+
+No hop was added or removed, and no exit code or flag changed. The JSON plan gains one key.
+
+### What you see
+
+- **The plan header says when the hops can wait.** When every PHP and Laravel line the app runs is still supported by
+  the CREED policy, the header carries `Optional for now:` with the earliest security end date, and the JSON plan
+  carries the line as `hops_optional`. The hops stay in the plan. CakePHP and Slim apps get no line.
+- **A new Sourdough app's plan is quiet.** Its own `src/Oracle.php` and `oracle-check.php` are no longer reported as
+  `oci_*()` errors: the scan counts `ext-oci8` under `suggest`, the Squire kit's `.squire/Dockerfile` and Parity's
+  `parity.json`, and says in one line how many findings it left out and why.
+- **WayneUI's standalone `public/wayne-ui.php` is left as downloaded.** A dry run no longer shows a diff of it;
+  Laravel's `config/wayne-ui.php` still gets the hops.
+- **A Laravel app plans to the newest PHP its target Laravel lists.** Without `--to-php`, the plan stops below a PHP
+  the policy supports but Laravel does not list yet, and a warning names where it stopped.
+
 ## 1.23.0
 
 No hop was added or removed, and no exit code or flag changed. The JSON report gains one key.

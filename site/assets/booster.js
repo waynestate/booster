@@ -97,7 +97,7 @@
   var PASS = '<span class="result result--pass">RESULT: PASS</span> Review with <code>git diff</code>, run your own checks, then commit. Booster never commits or pushes.';
 
   /* Next booster due: when the last version in the course leaves security
-     support, from CREED's policy (Laravel 13: 2028-03-17, PHP 8.5: 2029-12-31). */
+     support, from CREED's policy (Laravel 13: 2028-03-17, PHP 8.5: 2029-12-31, PHP 8.6: 2030-12-31). */
   var SCENARIOS = {
     blade: {
       title: "examples/laravel-blade",
@@ -111,8 +111,8 @@
     raw: {
       title: "examples/raw-php",
       type: "raw-php",
-      course: "PHP 7.4 → 8.5",
-      due: "31 Dec 2029",
+      course: "PHP 7.4 → 8.6",
+      due: "31 Dec 2030",
       start: { php: "7.4", lara: null },
       doses: [
         dose("php-74-to-80", "Move PHP 7.4 code to PHP 8.0.", "8.0", null, { flag: "Most review time" }),
@@ -120,7 +120,8 @@
         dose("php-81-to-82", "Move PHP 8.1 code to PHP 8.2.", "8.2", null),
         dose("php-82-to-83", "Move PHP 8.2 code to PHP 8.3.", "8.3", null),
         dose("php-83-to-84", "Move PHP 8.3 code to PHP 8.4.", "8.4", null),
-        dose("php-84-to-85", "Move PHP 8.4 code to PHP 8.5.", "8.5", null)
+        dose("php-84-to-85", "Move PHP 8.4 code to PHP 8.5.", "8.5", null),
+        dose("php-85-to-86", "Move PHP 8.5 code to PHP 8.6.", "8.6", null)
       ],
       result: PASS
     },
