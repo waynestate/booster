@@ -187,6 +187,11 @@ Booster does every numbered step above when you run it.
 Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-10-29 --dry-run
 (The real run needs Docker, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-10-29)
 </code></pre>
+<p>When the app already runs on lines the CREED policy still supports, the header says so in one more line under
+<code>policy:</code>. A new Sourdough app (PHP 8.3, PHPUnit 11) sees something like <code>Optional for now: PHP 8.3 is supported until 2027-12-31, so the PHP and PHPUnit hops can wait until then.</code> Every hop stays in the plan; the line only says nothing
+is due yet, from the policy's own security dates (the earlier one when Laravel is in the plan too). The Laravel 10
+example above gets no such line, because Laravel 10 is past its support. A CakePHP or Slim app never gets it: the
+policy has no dates for those lines. A JSON plan carries the line as <code>hops_optional</code>.</p>
 <div align="center">
   <img src="../readme/record.svg" width="100%" alt="Booster's immunization record for the Laravel 10 example app: after a short countdown, a Gate passed stamp lands on each Laravel and PHP hop in turn, laravel-10-to-11, laravel-11-to-12, php-82-to-83, laravel-12-to-13, php-83-to-84 and php-84-to-85, ending in RESULT: PASS.">
   <br><sub>The plan's Laravel and PHP hops, written up the way your doctor would: one stamp per hop, one hop at a time.</sub>

@@ -169,6 +169,12 @@ final class NewByReferenceFixer
                 }
             }
             $name = $file->getFilename();
+            // WayneUI's standalone build is vendored on purpose (the Start here
+            // page tells the reader to download it into public/): leave it byte
+            // for byte alone. A wayne-ui.php anywhere else is app code.
+            if ($relative === 'public/wayne-ui.php' || str_ends_with($relative, '/public/wayne-ui.php')) {
+                continue;
+            }
             // IDE helper files are editor output, not app source.
             $lower = strtolower($name);
             if ($lower === '.phpstorm.meta.php' || (str_starts_with($lower, '_ide_helper') && str_ends_with($lower, '.php'))) {

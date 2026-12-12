@@ -11,6 +11,10 @@ On PHP hops a pre-pass runs first: PHP 4 era `$a = &new Foo();` becomes a plain 
 refuse to compile the old spelling and Rector would never get a parse tree. The report lists the rewrites per file
 under `Pre-pass fixes:`.
 
+Neither the pre-pass nor Rector touches WayneUI's standalone build: `wayne-ui.php` in a directory named `public`, at
+any depth, is the file WayneUI's Start here page tells you to download and keep as it is, so no hop rewrites it and a
+dry run shows no diff for it. Laravel's `config/wayne-ui.php` is your own code and gets the hops like the rest.
+
 1. Rector runs as a dry run. If it reports errors, the run stops before anything is written. So does a hop that would
    change more than 200 files, unless an interactive run confirms it after showing the per-rule summary; an explicit
    `--max-changes` is a hard limit that never asks. An empty Rector report usually means the process ran out of memory,

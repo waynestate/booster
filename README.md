@@ -381,6 +381,13 @@ Preview the edits: booster run --path=examples/laravel-blade --today=2026-10-29 
 (The real run needs Docker, and your app committed in git: booster run --path=examples/laravel-blade --today=2026-10-29)
 ```
 
+When the app already runs on lines the CREED policy still supports, the header says so in one more line under
+`policy:`. A new Sourdough app (PHP 8.3, PHPUnit 11) sees something like `Optional for now: PHP 8.3 is supported until
+2027-12-31, so the PHP and PHPUnit hops can wait until then.` Every hop stays in the plan; the line only says nothing
+is due yet, from the policy's own security dates (the earlier one when Laravel is in the plan too). The Laravel 10
+example above gets no such line, because Laravel 10 is past its support. A CakePHP or Slim app never gets it: the
+policy has no dates for those lines. A JSON plan carries the line as `hops_optional`.
+
 <div align="center">
   <img src="docs/readme/record.svg" width="100%" alt="Booster's immunization record for the Laravel 10 example app: after a short countdown, a Gate passed stamp lands on each Laravel and PHP hop in turn, laravel-10-to-11, laravel-11-to-12, php-82-to-83, laravel-12-to-13, php-83-to-84 and php-84-to-85, ending in RESULT: PASS.">
   <br><sub>The plan's Laravel and PHP hops, written up the way your doctor would: one stamp per hop, one hop at a time.</sub>
@@ -515,7 +522,7 @@ to reinstall Booster's dependencies (`composer install` in Booster's folder) or 
 The scan ignores `vendor/`, `node_modules/` and `storage/`, because those hold third-party code and generated files,
 not the app's. It reads the app only and changes nothing. `booster scan --path=../my-app --php=<target>` runs the same scan
 on its own, for any PHP version Booster knows, and exits 0 even when it finds a wall of removed functions.
-If the app's `composer.json` declares `ext-oci8` (in `require`, `require-dev` or `config.platform`), the scan leaves out the "`oci_*()` is removed since PHP 8.4" findings: PHP 8.4 moved oci8 out of the PHP download and into PECL, and an app that declares the extension installs the PECL one on purpose, so those lines would be false alarms. An app that deploys on Citadel gets the same treatment: when its Squire kit names `citadel/php-apache`, the scan leaves those findings out too, because every Citadel PHP image installs oci8 from PECL, and the report says how many it left out and why. With neither, the findings stay, with a hint that they mean "install the PECL extension", not "Oracle support is gone". An `oci_*()` function removed before 8.4 (such as `oci_internal_debug()`, dropped in PHP 8.0) is gone from the PECL extension too, so that finding always stays, as does every other one.
+If the app's `composer.json` declares `ext-oci8` (in `require`, `require-dev`, `suggest` or `config.platform`), the scan leaves out the "`oci_*()` is removed since PHP 8.4" findings: PHP 8.4 moved oci8 out of the PHP download and into PECL, and an app that declares the extension installs the PECL one on purpose, so those lines would be false alarms. An app that deploys on Citadel gets the same treatment: when its Squire kit (`.squire/Dockerfile`, which every new Sourdough app carries, or the older `.env.squire.example`, `.env.squire` and `docker-compose.squire.yml`) or Parity's `parity.json` names `citadel/php-apache`, the scan leaves those findings out too, because every Citadel PHP image installs oci8 from PECL. Either way the report says in one line how many it left out and why, so a new app's own `src/Oracle.php` and `oracle-check.php` no longer show up as 19 errors. With neither, the findings stay, with a hint that they mean "install the PECL extension", not "Oracle support is gone". An `oci_*()` function removed before 8.4 (such as `oci_internal_debug()`, dropped in PHP 8.0) is gone from the PECL extension too, so that finding always stays, as does every other one.
 In an app that requires Pest (`pestphp/pest`), the scan also leaves out the "Closures / anonymous functions only have access to `$this` if used within a class" warning for files under `tests/`: Pest binds every test closure to a test case, so `$this` in `it()` and `test()` is the test case, and the warning fired on every test. In a Laravel app it is left out for `routes/console.php` too, whose closures Laravel binds to their command. The same warning anywhere else stays.
 
 ### The PHPStan scan
@@ -824,6 +831,10 @@ many calls it found. Details in [the guide](docs/guides/strict-sessions.md).
 On PHP hops a pre-pass runs first: PHP 4 era `$a = &new Foo();` becomes a plain assignment, because PHP 7 and newer
 refuse to compile the old spelling and Rector would never get a parse tree. The report lists the rewrites per file
 under `Pre-pass fixes:`.
+
+Neither the pre-pass nor Rector touches WayneUI's standalone build: `wayne-ui.php` in a directory named `public`, at
+any depth, is the file WayneUI's Start here page tells you to download and keep as it is, so no hop rewrites it and a
+dry run shows no diff for it. Laravel's `config/wayne-ui.php` is your own code and gets the hops like the rest.
 
 1. Rector runs as a dry run. If it reports errors, the run stops before anything is written. So does a hop that would
    change more than 200 files, unless an interactive run confirms it after showing the per-rule summary; an explicit
