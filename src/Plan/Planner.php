@@ -594,12 +594,10 @@ final class Planner
             break;
         }
 
-        if ($stoppedByFramework && $frameworkRange !== null) {
-            // A line with a framework hop that was skipped or left out holds
-            // until that hop runs; only a line with no hop at all (CakePHP 3,
-            // Slim 2) is one Booster cannot move yet. $framework and $line
-            // are non-null wherever $frameworkRange is: the range is only
-            // known for a framework app sitting on a known line.
+        if ($stoppedByFramework && $frameworkRange !== null && $framework !== null && $line !== null) {
+            // The range is only known for a framework app on a known line, so
+            // the two extra checks never skip a case; they state that for
+            // PHPStan.
             $held = $frameworkTarget !== null ? $this->frameworkHopFor($framework, $line, $frameworkTarget) : null;
             // A Slim 4 line below the target has a hop in the registry (the
             // slim-3-to-4 one), it just does not start from Slim 4, so "no

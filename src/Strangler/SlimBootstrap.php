@@ -421,8 +421,8 @@ final class SlimBootstrap
                 $to = $wrapped->parens[$k] - 1;
             }
         }
-        // $from and $to are set together above, so one being null means both are.
-        if ($from === null) {
+        // $from and $to are set together above; checking both says so to PHPStan.
+        if ($from === null || $to === null) {
             return null;
         }
         [$code, $refs] = $this->copier->rewrite($wrapped, $file, $from, $to);
