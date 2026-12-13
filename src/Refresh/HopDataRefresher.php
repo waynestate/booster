@@ -140,10 +140,14 @@ final class HopDataRefresher
             'livewire/livewire' => '^3.4',
         ],
         '12' => null,
-        // laravel.com/docs/13.x/upgrade, "Updating Dependencies".
+        // laravel.com/docs/13.x/upgrade, "Updating Dependencies". spatie/laravel-ignition is not in that guide: it is the
+        // stock Laravel 10 skeleton's dev package, its 2.10 and older releases cap illuminate at ^12, and Packagist
+        // metadata (repo.packagist.org/p2/spatie/laravel-ignition.json) shows 2.11.0 is the first to allow ^13.0. Found
+        // when the stock Laravel 10 run stopped at laravel-12-to-13 on "laravel/framework replaces illuminate/support".
         '13' => [
             'laravel/boost' => '^2.0',
             'laravel/tinker' => '^3.0',
+            'spatie/laravel-ignition' => '^2.11',
         ],
     ];
 

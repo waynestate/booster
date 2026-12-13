@@ -144,7 +144,8 @@
         "12": null,
         "13": {
             "laravel/boost": "^2.0",
-            "laravel/tinker": "^3.0"
+            "laravel/tinker": "^3.0",
+            "spatie/laravel-ignition": "^2.11"
         }
     },
     "typescript_companion_pins": {

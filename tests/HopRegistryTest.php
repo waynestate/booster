@@ -95,7 +95,7 @@ final class HopRegistryTest extends PhpUnitTestCase
     {
         $hop = (new HopRegistry())->get('laravel-12-to-13');
 
-        self::assertSame(['laravel/boost' => '^2.0', 'laravel/tinker' => '^3.0'], $hop->composerSetIfPresent);
+        self::assertSame(['laravel/boost' => '^2.0', 'laravel/tinker' => '^3.0', 'spatie/laravel-ignition' => '^2.11'], $hop->composerSetIfPresent);
     }
 
     /**
