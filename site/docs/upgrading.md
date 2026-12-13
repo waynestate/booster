@@ -12,6 +12,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.4 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-4)
+
+Nothing to do. A Laravel 10 app that lists `nunomaduro/collision` (or Sanctum, Passport, Telescope and the other packages Laravel 11's upgrade guide names) now has them raised by the `laravel-10-to-11` hop, and `plan` lists each raise before the run. A package you pinned to one exact version is left alone and still blocks the hop; change the pin by hand. No flag, exit code or existing JSON key changed; the plan's JSON gained a `composer_raises` list.
+
 ## 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
 
 Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository. A Laravel 10 app whose hop needs more than one advisory unblock (`laravel/framework`, then `nesbot/carbon`) now gets one entry per refused package and constraint instead of stopping at the second; the final target still fails while any entry is left in `composer.json`.

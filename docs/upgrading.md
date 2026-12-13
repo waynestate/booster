@@ -13,6 +13,13 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.4
+
+Nothing to do. A Laravel 10 app that lists `nunomaduro/collision` (or Sanctum, Passport, Telescope and the other packages
+Laravel 11's upgrade guide names) now has them raised by the `laravel-10-to-11` hop, and `plan` lists each raise before the
+run. A package you pinned to one exact version is left alone and still blocks the hop; change the pin by hand. No flag,
+exit code or existing JSON key changed; the plan's JSON gained a `composer_raises` list.
+
 ## 1.24.3
 
 Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate

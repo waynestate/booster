@@ -347,13 +347,34 @@ final class ComposerEditor
         if ($section === null) {
             return [];
         }
-        if ($this->atOrAboveFloor((string) $data[$section][$package], $constraint)) {
+        if (!self::wouldRaise((string) $data[$section][$package], $constraint)) {
             return [];
         }
 
         $data[$section][$package] = $constraint;
 
         return [sprintf('Set %s to %s in %s.', $package, $constraint, $section)];
+    }
+
+    /**
+     * Whether a hop's companion pin raises an app's constraint: only when it
+     * is below the pin's floor, never when it is an exact version (a package
+     * the app pinned on purpose is left alone, and the plan names it as the
+     * blocker instead), and never to lower or narrow a range.
+     */
+    public static function wouldRaise(string $current, string $target): bool
+    {
+        if (self::isExactVersion($current)) {
+            return false;
+        }
+
+        return !self::atOrAboveFloor($current, $target);
+    }
+
+    /** A constraint that names one version: 1.2.3, v1.2.3, =1.2.3 or 1.2.3 with a stability suffix, and no range operator. */
+    public static function isExactVersion(string $constraint): bool
+    {
+        return preg_match('/^\s*=?\s*v?\d+(\.\d+)*(-[A-Za-z0-9.]+)?\s*$/', $constraint) === 1;
     }
 
     /**

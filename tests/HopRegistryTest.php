@@ -95,13 +95,29 @@ final class HopRegistryTest extends PhpUnitTestCase
     {
         $hop = (new HopRegistry())->get('laravel-12-to-13');
 
-        self::assertSame(['laravel/tinker' => '^3.0'], $hop->composerSetIfPresent);
+        self::assertSame(['laravel/boost' => '^2.0', 'laravel/tinker' => '^3.0'], $hop->composerSetIfPresent);
+    }
+
+    /**
+     * laravel.com/docs/11.x/upgrade, "Composer Dependencies", plus the stock
+     * Laravel 10 skeleton's nunomaduro/collision ^7.0, which holds termwind at 1.x.
+     */
+    public function test_the_laravel_11_hop_raises_the_packages_its_upgrade_guide_names(): void
+    {
+        $pins = (new HopRegistry())->get('laravel-10-to-11')->composerSetIfPresent;
+
+        self::assertSame('^8.1', $pins['nunomaduro/collision']);
+        self::assertSame('^4.0', $pins['laravel/sanctum']);
+        self::assertSame('^5.0', $pins['laravel/telescope']);
+        self::assertSame('^3.4', $pins['livewire/livewire']);
+        self::assertSame('^12.0', $pins['laravel/passport']);
+        self::assertCount(12, $pins);
     }
 
     public function test_other_laravel_hops_pin_no_companion_packages(): void
     {
         foreach ((new HopRegistry())->all() as $candidate) {
-            if ($candidate->kind !== HopKind::Laravel || $candidate->id === 'laravel-12-to-13') {
+            if ($candidate->kind !== HopKind::Laravel || in_array($candidate->id, ['laravel-10-to-11', 'laravel-12-to-13'], true)) {
                 continue;
             }
             self::assertSame([], $candidate->composerSetIfPresent, $candidate->id);

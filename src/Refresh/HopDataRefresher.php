@@ -118,8 +118,31 @@ final class HopDataRefresher
      * pairs with is a human decision.
      */
     public const FIXED_LARAVEL_COMPANION_PINS = [
+        // The "Composer Dependencies" list of Laravel 11's upgrade guide
+        // (laravel.com/docs/11.x/upgrade, "If installed" packages) plus
+        // nunomaduro/collision, which the stock Laravel 10 skeleton carries at
+        // ^7.0 and which holds nunomaduro/termwind at 1.x while Laravel 11
+        // needs 2.x (found by walk 4, 2026-12-12). Laravel 12's upgrade guide
+        // names no companion package, and the stock Laravel 11 skeleton's
+        // packages (collision ^8.1, tinker ^2.9, pail, sail) install beside 12.
+        '11' => [
+            'nunomaduro/collision' => '^8.1',
+            'laravel/breeze' => '^2.0',
+            'laravel/cashier' => '^15.0',
+            'laravel/dusk' => '^8.0',
+            'laravel/jetstream' => '^5.0',
+            'laravel/octane' => '^2.3',
+            'laravel/passport' => '^12.0',
+            'laravel/sanctum' => '^4.0',
+            'laravel/scout' => '^10.0',
+            'laravel/spark-stripe' => '^5.0',
+            'laravel/telescope' => '^5.0',
+            'livewire/livewire' => '^3.4',
+        ],
         '12' => null,
+        // laravel.com/docs/13.x/upgrade, "Updating Dependencies".
         '13' => [
+            'laravel/boost' => '^2.0',
             'laravel/tinker' => '^3.0',
         ],
     ];

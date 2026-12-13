@@ -4,6 +4,14 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+## [1.24.4] - 2026-12-13
+
+A stock Laravel 10 app goes the whole way to Laravel 13, and every push now runs PHP 8.3.
+
+- Fixed: a stock `laravel/laravel:^10.0` app stopped at `laravel-10-to-11`: its own `nunomaduro/collision ^7.0` holds `nunomaduro/termwind` at 1.x, and Laravel 11 needs 2.x ("found nunomaduro/termwind[v2.0.0, ..., v2.4.1] but these were not loaded, likely because it conflicts with another require"). The Laravel 11 hop now also raises the packages its upgrade guide names, when the app already lists them and they sit below the range: `nunomaduro/collision ^8.1`, `laravel/sanctum ^4.0`, `laravel/breeze ^2.0`, `laravel/cashier ^15.0`, `laravel/dusk ^8.0`, `laravel/jetstream ^5.0`, `laravel/octane ^2.3`, `laravel/passport ^12.0`, `laravel/scout ^10.0`, `laravel/spark-stripe ^5.0`, `laravel/telescope ^5.0` and `livewire/livewire ^3.4` (laravel.com/docs/11.x/upgrade, "Composer Dependencies"). The Laravel 13 hop adds `laravel/boost ^2.0` beside `laravel/tinker ^3.0` (laravel.com/docs/13.x/upgrade). Laravel 12's guide names no package. Booster never adds a package, never lowers a constraint, and leaves a package the app pinned to one exact version alone.
+- Changed: `plan` names these raises before the run makes them ("Raises nunomaduro/collision in composer.json: ^7.0 -> ^8.1." under the step, and a `composer_raises` list in the JSON), and the dependency check no longer says `laravel/sanctum` blocks `laravel-10-to-11` when the hop raises it; a package pinned to one exact version still does.
+- Changed: main's pipeline runs PHP 8.3 on every push (`php-test-floor`). The full PHP matrix ran only on tags, so a break on the lowest PHP (1.24.3's test used a PHP 8.4 function) showed up only on the tag.
+
 ## [1.24.3] - 2026-12-12
 
 The gate can sign in to git.wayne.edu, so a Sourdough app's `composer install` reaches Playbook, and a Laravel 10 app is no longer stopped by a second advisory refusal.

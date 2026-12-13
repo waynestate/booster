@@ -40,8 +40,9 @@ final class TextWriter
      * @param array<int, RemovalsResult>  $removalsByStep removals result per PHP step number
      * @param array<int, BehaviourResult> $behaviourByStep behaviour changes per step number
      * @param array<int, DynamicPropertiesResult> $dynamicByStep dynamic properties on the step that crosses PHP 8.2
+     * @param array<int, list<string>> $raisesByStep the companion packages a hop raises, named before the run edits them
      */
-    public function plan(Plan $plan, array $removalsByStep = [], array $behaviourByStep = [], array $dynamicByStep = []): string
+    public function plan(Plan $plan, array $removalsByStep = [], array $behaviourByStep = [], array $dynamicByStep = [], array $raisesByStep = []): string
     {
         $p = $plan->project;
         $lines = [
@@ -76,6 +77,9 @@ final class TextWriter
             }
             if ($step->hop->extraReview) {
                 $lines[] = '   Give this hop the most review time.';
+            }
+            foreach ($raisesByStep[$step->number] ?? [] as $line) {
+                $lines[] = '   ' . self::clean($line);
             }
             $removals = $removalsByStep[$step->number] ?? null;
             if ($removals instanceof RemovalsResult) {

@@ -127,8 +127,23 @@
     "inertia_laravel_next": "^3.0",
     "inertia_vue3_next": "^3.0",
     "laravel_companion_pins": {
+        "11": {
+            "nunomaduro/collision": "^8.1",
+            "laravel/breeze": "^2.0",
+            "laravel/cashier": "^15.0",
+            "laravel/dusk": "^8.0",
+            "laravel/jetstream": "^5.0",
+            "laravel/octane": "^2.3",
+            "laravel/passport": "^12.0",
+            "laravel/sanctum": "^4.0",
+            "laravel/scout": "^10.0",
+            "laravel/spark-stripe": "^5.0",
+            "laravel/telescope": "^5.0",
+            "livewire/livewire": "^3.4"
+        },
         "12": null,
         "13": {
+            "laravel/boost": "^2.0",
             "laravel/tinker": "^3.0"
         }
     },

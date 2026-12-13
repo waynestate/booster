@@ -11,6 +11,7 @@ use Waynestate\Booster\Hop\HopKind;
 use Waynestate\Booster\Plan\Plan;
 use Waynestate\Booster\Report\JsonWriter;
 use Waynestate\Booster\Report\TextWriter;
+use Waynestate\Booster\Run\ComposerEditor;
 use Waynestate\Booster\Run\ProcessRunner;
 use Waynestate\Booster\Scan\BehaviourEntry;
 use Waynestate\Booster\Scan\BehaviourScan;
@@ -107,6 +108,23 @@ final class PlanCommand extends BaseCommand
             ];
         }
 
+        // The companion packages each hop raises, named before the run edits them
+        // (the dry run and the run print the same "Set ... in require" lines).
+        // Walked in step order so a package an earlier step raised is not raised twice.
+        $raisesByStep = [];
+        $raisesJson = [];
+        $current = $require;
+        foreach ($plan->steps as $step) {
+            foreach ($step->hop->composerSetIfPresent as $package => $constraint) {
+                if (!isset($current[$package]) || !ComposerEditor::wouldRaise($current[$package], $constraint)) {
+                    continue;
+                }
+                $raisesByStep[$step->number][] = sprintf('Raises %s in composer.json: %s -> %s.', $package, $current[$package], $constraint);
+                $raisesJson[] = ['step' => $step->number, 'hop' => $step->hop->id, 'package' => $package, 'from' => $current[$package], 'to' => $constraint];
+                $current[$package] = $constraint;
+            }
+        }
+
         if ($format === 'json') {
             $data = $plan->toArray();
             if ($scan !== null) {
@@ -121,10 +139,11 @@ final class PlanCommand extends BaseCommand
             }
             // Always present, even when empty, so consumers can rely on the key.
             $data['behaviour_changes'] = $behaviourJson;
+            $data['composer_raises'] = $raisesJson;
             $text = (new JsonWriter())->write($data);
         } else {
             $writer = new TextWriter();
-            $text = $writer->plan($plan, $removalsByStep, $behaviourByStep, $dynamicByStep);
+            $text = $writer->plan($plan, $removalsByStep, $behaviourByStep, $dynamicByStep, $raisesByStep);
             if ($scan !== null) {
                 $text .= "\n\n" . $writer->phpCompat($scan);
             }

@@ -63,6 +63,12 @@ build revision (`8.5r3`) that Booster cannot know; for `parity.json`, `parity im
 Parity can run. A dry run lists them too, from the floor its last PHP step would set. The JSON report carries them
 as `floor_follow_ups`, and the Parity hint as `parity_hint`.
 
+A Laravel hop raises more than `laravel/framework`. Laravel 11's upgrade guide lists the packages that must move with it
+(Sanctum 4, Passport 12, Telescope 5, Livewire 3.4 and others), and the stock Laravel 10 skeleton's own
+`nunomaduro/collision ^7.0` holds `termwind` at 1.x, so the hop raises these too, but only when the app already lists them,
+only when they sit below the range, and never when the app pinned one exact version. `booster plan` prints each raise under
+its step before the run makes it.
+
 Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move
 onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase
 and names the advisories. The quiet one happens when the app allows dev stability: Composer does not fail at all,

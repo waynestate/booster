@@ -8,6 +8,7 @@ use Composer\Semver\Semver;
 use Composer\Semver\VersionParser;
 use Waynestate\Booster\Hop\HopRegistry;
 use Waynestate\Booster\Project\Project;
+use Waynestate\Booster\Run\ComposerEditor;
 use Waynestate\Booster\Run\LockRefusals;
 
 /**
@@ -179,6 +180,37 @@ final class PackageCompat
         return $names;
     }
 
+    /**
+     * Every stable release $constraint allows is a candidate, newest first,
+     * keyed by what it asks of PHP and Laravel. With no usable constraint
+     * (dev-main, nothing stable in range) the newest stable release stands in.
+     *
+     * @param array<string, array<string, mixed>> $versions
+     * @param array<string, mixed>                $metadata
+     *
+     * @return non-empty-list<array{version: string, php: string, laravel: string}>
+     */
+    private function candidatesFor(array $versions, ?string $constraint, array $metadata, string $newest): array
+    {
+        $candidates = [];
+        foreach ($versions as $version => $entry) {
+            if ($constraint === null) {
+                break;
+            }
+            if (VersionParser::parseStability((string) $version) !== 'stable' || !$this->satisfies((string) $version, $constraint)) {
+                continue;
+            }
+            $pair = $this->constraintsOf($entry);
+            $candidates[$pair[0] . '|' . $pair[1]] ??= ['version' => (string) $version, 'php' => $pair[0], 'laravel' => $pair[1]];
+        }
+        if ($candidates === []) {
+            $pair = $this->constraintsOf($metadata);
+            $candidates = [['version' => $newest, 'php' => $pair[0], 'laravel' => $pair[1]]];
+        }
+
+        return array_values($candidates);
+    }
+
     private function isSkipped(string $name): bool
     {
         return $name === 'php'
@@ -233,22 +265,28 @@ final class PackageCompat
         // stable release stands in, as before. The warnings name the newest
         // candidate; the JSON's "newest" stays the package's newest release.
         $appConstraint = $this->appConstraint($composer, $name);
-        $candidates = [];
-        foreach ($appConstraint === null ? [] : $versions as $version => $entry) {
-            if (VersionParser::parseStability((string) $version) !== 'stable' || !$this->satisfies((string) $version, (string) $appConstraint)) {
-                continue;
-            }
-            $pair = $this->constraintsOf($entry);
-            $candidates[$pair[0] . '|' . $pair[1]] ??= ['version' => (string) $version, 'php' => $pair[0], 'laravel' => $pair[1]];
-        }
-        if ($candidates === []) {
-            $pair = $this->constraintsOf($metadata);
-            $candidates = [['version' => $newest, 'php' => $pair[0], 'laravel' => $pair[1]]];
-        }
-        $candidates = array_values($candidates);
+        $candidates = $this->candidatesFor($versions, $appConstraint, $metadata, $newest);
         $judged = $candidates[0]['version'];
         $phpConstraint = $candidates[0]['php'] !== '' ? $candidates[0]['php'] : null;
         $laravelConstraint = $candidates[0]['laravel'] !== '' ? $candidates[0]['laravel'] : null;
+
+        // A hop that raises this package itself (Laravel 11 raises Sanctum 3 to
+        // ^4.0) moves it before the step runs, so from that step on the
+        // package is judged by what the raised constraint can install, not by
+        // what the app asks for now. A package pinned to one exact version is
+        // never raised, so it keeps blocking.
+        $raisedFrom = null;
+        $raisedCandidates = [];
+        if ($appConstraint !== null && !ComposerEditor::isExactVersion($appConstraint)) {
+            foreach ($steps as $index => $step) {
+                $pin = $step->hop->composerSetIfPresent[$name] ?? null;
+                if ($pin !== null && ComposerEditor::wouldRaise($appConstraint, $pin)) {
+                    $raisedFrom = $index;
+                    $raisedCandidates = $this->candidatesFor($versions, $pin, $metadata, $newest);
+                    break;
+                }
+            }
+        }
 
         $abandoned = $metadata['abandoned'] ?? null;
         $isAbandoned = $abandoned === true || (is_string($abandoned) && $abandoned !== '');
@@ -262,9 +300,12 @@ final class PackageCompat
         $blocks = null;
         $failed = [];
         $blockingStep = null;
-        foreach ($steps as $step) {
-            $failed = $this->stepFailures($step, $phpConstraint, $laravelConstraint);
-            foreach (array_slice($candidates, 1) as $candidate) {
+        foreach ($steps as $index => $step) {
+            $stepCandidates = $raisedFrom !== null && $index >= $raisedFrom ? $raisedCandidates : $candidates;
+            $stepPhp = self::nullIfEmpty($stepCandidates[0]['php']);
+            $stepLaravel = self::nullIfEmpty($stepCandidates[0]['laravel']);
+            $failed = $this->stepFailures($step, $stepPhp, $stepLaravel);
+            foreach (array_slice($stepCandidates, 1) as $candidate) {
                 if ($failed === []) {
                     break;
                 }
@@ -275,6 +316,9 @@ final class PackageCompat
             if ($failed !== []) {
                 $blocks = $step->hop->id;
                 $blockingStep = $step;
+                $phpConstraint = $stepPhp;
+                $laravelConstraint = $stepLaravel;
+                $judged = $stepCandidates[0]['version'];
                 break;
             }
         }

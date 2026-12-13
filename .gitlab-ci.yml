@@ -28,6 +28,16 @@ include:
       tier: full
       php_versions: ["8.3", "8.4", "8.5", "8.6"]
       image: "php:${PHP_VERSION}-cli-trixie"
+  # The matrix above runs only on tags, so a PHP 8.3 break (a function 8.4 added, for one) stayed hidden until the
+  # 1.24.3 tag pipeline went red. This second include runs the lowest PHP of the matrix on every push, same image form.
+  # release-only keeps it off tag pipelines, where the matrix already covers 8.3.
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@0.15.0
+    inputs:
+      job_name: php-test-floor
+      tier: always
+      tag_pipeline: release-only
+      php_versions: ["8.3"]
+      image: "php:${PHP_VERSION}-cli-trixie"
   # No image input: the 0.9.0 default is Composer 2.11.1, pinned by its multi-arch list digest.
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@0.15.0
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/nodev-smoke@0.15.0

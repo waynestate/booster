@@ -860,6 +860,12 @@ build revision (`8.5r3`) that Booster cannot know; for `parity.json`, `parity im
 Parity can run. A dry run lists them too, from the floor its last PHP step would set. The JSON report carries them
 as `floor_follow_ups`, and the Parity hint as `parity_hint`.
 
+A Laravel hop raises more than `laravel/framework`. Laravel 11's upgrade guide lists the packages that must move with it
+(Sanctum 4, Passport 12, Telescope 5, Livewire 3.4 and others), and the stock Laravel 10 skeleton's own
+`nunomaduro/collision ^7.0` holds `termwind` at 1.x, so the hop raises these too, but only when the app already lists them,
+only when they sit below the range, and never when the app pinned one exact version. `booster plan` prints each raise under
+its step before the run makes it.
+
 Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move
 onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase
 and names the advisories. The quiet one happens when the app allows dev stability: Composer does not fail at all,
@@ -1642,6 +1648,14 @@ Source: https://booster.apps.wayne.edu/docs/changelog.html
 All notable changes to Booster are recorded here. The format follows Keep a Changelog.
 
 ### \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
+
+### \[1.24.4\] - 2026-12-13 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-4-2026-12-13)
+
+A stock Laravel 10 app goes the whole way to Laravel 13, and every push now runs PHP 8.3.
+
+- Fixed: a stock `laravel/laravel:^10.0` app stopped at `laravel-10-to-11`: its own `nunomaduro/collision ^7.0` holds `nunomaduro/termwind` at 1.x, and Laravel 11 needs 2.x ("found nunomaduro/termwind\[v2.0.0, ..., v2.4.1\] but these were not loaded, likely because it conflicts with another require"). The Laravel 11 hop now also raises the packages its upgrade guide names, when the app already lists them and they sit below the range: `nunomaduro/collision ^8.1`, `laravel/sanctum ^4.0`, `laravel/breeze ^2.0`, `laravel/cashier ^15.0`, `laravel/dusk ^8.0`, `laravel/jetstream ^5.0`, `laravel/octane ^2.3`, `laravel/passport ^12.0`, `laravel/scout ^10.0`, `laravel/spark-stripe ^5.0`, `laravel/telescope ^5.0` and `livewire/livewire ^3.4` (laravel.com/docs/11.x/upgrade, "Composer Dependencies"). The Laravel 13 hop adds `laravel/boost ^2.0` beside `laravel/tinker ^3.0` (laravel.com/docs/13.x/upgrade). Laravel 12's guide names no package. Booster never adds a package, never lowers a constraint, and leaves a package the app pinned to one exact version alone.
+- Changed: `plan` names these raises before the run makes them ("Raises nunomaduro/collision in composer.json: ^7.0 -> ^8.1." under the step, and a `composer_raises` list in the JSON), and the dependency check no longer says `laravel/sanctum` blocks `laravel-10-to-11` when the hop raises it; a package pinned to one exact version still does.
+- Changed: main's pipeline runs PHP 8.3 on every push (`php-test-floor`). The full PHP matrix ran only on tags, so a break on the lowest PHP (1.24.3's test used a PHP 8.4 function) showed up only on the tag.
 
 ### \[1.24.3\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-3-2026-12-12)
 
@@ -2864,6 +2878,8 @@ Neither the pre-pass nor Rector touches WayneUI's standalone build: `wayne-ui.ph
 5. On Laravel and PHPUnit hops the gate refreshes the lock before the tests: `composer update -W` for the package the hop moved, so `composer.lock` lands on the new major version next to `composer.json`. A PHP hop reads the lock first: a locked package whose own `require.php` leaves out the hop's PHP makes a plain `composer install` refuse the whole lock, so the gate runs `composer update -W` for just those packages, inside `composer.json`'s constraints, and the report names each one (`the lock held symfony/service-contracts v1.1.2, which needs php ^7.1.3, not PHP 8.0`). The lock follows the app up one PHP at a time, and each hop's diff moves only what had to move. Otherwise, a PHP hop on an app with a `composer.lock` runs `composer update --lock`: no package moves, but the lock's content hash catches up with the raised `php` constraint, so no hop leaves "The lock file is not up to date" behind, and on an app that pins `config.platform.php` (every Sourdough app does) the lock's `platform-overrides` catch up with the new pin, which a plain `composer install` would otherwise check the raised `php` constraint against and refuse. Every other hop, and the baseline, run a plain `composer install`. The two phases report separately: a Composer failure names the Composer phase and Composer's own output, because the tests never ran.
 
 When the run raised the app's PHP floor, its report ends with a list of the other places that still name an older PHP, each with its file and line: PHP versions in the CI matrix (Preflight's `php_versions`, a GitHub workflow's `php:` matrix, a `PHP_VERSIONS` list) and PHP images (`php:8.3-cli` in a CI job, `citadel/php-apache:8.4r5` in the app's Squire kit, the `image` in Parity's `parity.json`, a `FROM` line in the app's own `Dockerfile`, an `image:` in its `docker-compose.yml` or `compose.yaml`), and Laravel Sail's runtime (`vendor/laravel/sail/runtimes/8.3` and `sail-8.3/app` in a Sail app's `docker-compose.yml`). Booster never edits CI or deploy files, so it lists them instead: a matrix entry below the floor fails on the first push, because Composer refuses to install below it, and an image below it can no longer run the app. A Citadel tag also carries a build revision (`8.5r3`) that Booster cannot know; for `parity.json`, `parity image list` shows the Citadel images Parity can run. A dry run lists them too, from the floor its last PHP step would set. The JSON report carries them as `floor_follow_ups`, and the Parity hint as `parity_hint`.
+
+A Laravel hop raises more than `laravel/framework`. Laravel 11's upgrade guide lists the packages that must move with it (Sanctum 4, Passport 12, Telescope 5, Livewire 3.4 and others), and the stock Laravel 10 skeleton's own `nunomaduro/collision ^7.0` holds `termwind` at 1.x, so the hop raises these too, but only when the app already lists them, only when they sit below the range, and never when the app pinned one exact version. `booster plan` prints each raise under its step before the run makes it.
 
 Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase and names the advisories. The quiet one happens when the app allows dev stability: Composer does not fail at all, it locks the branch instead, `9.x-dev` where the hop asks for `^9.0`. Booster reads the refreshed lock back and treats a branch version behind a tagged range like the block. Either way it writes a temporary entry to `config.policy.advisories.ignore` in `composer.json`: scoped to the package and the constraint Composer refused, kept visible to `composer audit`, and carrying a reason PROCTOR can find and report until the app removes it. The gate then runs again. Composer names one refused package at a time (a Laravel 10 app is refused `laravel/framework`, then `nesbot/carbon` under it), so the loop adds one entry per package and constraint Composer names, several at once when one output names several, and stops on a pass, on a refusal it already handled, on a different failure, or after 5 entries. Nothing wider than one package and one constraint is ever ignored. When the gate still fails on a refusal, the first line of the gate's report names the refused package and the exact `composer.json` entry that would allow it, and Composer's long list follows cut to its first 5 lines. The run stops with the unblocks and the failure both in the report, and the entries stay in `composer.json`.
 
@@ -4571,6 +4587,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+### 1.24.4 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-4)
+
+Nothing to do. A Laravel 10 app that lists `nunomaduro/collision` (or Sanctum, Passport, Telescope and the other packages Laravel 11's upgrade guide names) now has them raised by the `laravel-10-to-11` hop, and `plan` lists each raise before the run. A package you pinned to one exact version is left alone and still blocks the hop; change the pin by hand. No flag, exit code or existing JSON key changed; the plan's JSON gained a `composer_raises` list.
+
 ### 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
 
 Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository. A Laravel 10 app whose hop needs more than one advisory unblock (`laravel/framework`, then `nesbot/carbon`) now gets one entry per refused package and constraint instead of stopping at the second; the final target still fails while any entry is left in `composer.json`.
@@ -4797,7 +4817,7 @@ Source: https://booster.apps.wayne.edu/proof.html
 
 ## Real output, from Booster's own example apps
 
-Captured on 2026-12-13 with Booster 1.24.3. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-13 with Booster 1.24.4. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ### laravel-blade
 

@@ -173,4 +173,22 @@ final class BehaviourReportTest extends TestCase
         sort($ids);
         self::assertSame(['php80-error-reporting-eall', 'php80-string-number-compare'], $ids);
     }
+
+    public function test_the_plan_names_the_companion_raises_a_hop_will_make_before_the_run(): void
+    {
+        $dir = $this->copyExample('laravel-blade');
+        $composer = json_decode((string) file_get_contents($dir . '/composer.json'), true);
+        $composer['require-dev']['nunomaduro/collision'] = '^7.0';
+        $composer['require']['laravel/sanctum'] = '3.3.3';
+        file_put_contents($dir . '/composer.json', (string) json_encode($composer));
+
+        [, $text] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true]);
+        [, $json] = $this->booster(['command' => 'plan', '--path' => $dir, '--today' => self::TODAY, '--no-scan' => true, '--no-package-check' => true, '--format' => 'json']);
+
+        self::assertStringContainsString('   Raises nunomaduro/collision in composer.json: ^7.0 -> ^8.1.', $text);
+        // An exact pin is left alone, so it is not announced as a raise.
+        self::assertStringNotContainsString('Raises laravel/sanctum', $text);
+        $raises = json_decode($json, true)['composer_raises'];
+        self::assertSame([['step' => 2, 'hop' => 'laravel-10-to-11', 'package' => 'nunomaduro/collision', 'from' => '^7.0', 'to' => '^8.1']], array_values(array_filter($raises, static fn(array $r): bool => $r['package'] === 'nunomaduro/collision')));
+    }
 }

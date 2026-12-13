@@ -433,4 +433,44 @@ final class PackageCompatTest extends TestCase
             $plan->warnings,
         );
     }
+
+    /** @return array<string, mixed> a two-release sanctum p2 document: 3.x for Laravel 9 and 10, 4.x from 11 on */
+    private function sanctum(): array
+    {
+        $release = static fn(string $version, string $illuminate, string $php): array => [
+            'name' => 'laravel/sanctum',
+            'version' => $version,
+            'type' => 'library',
+            'require' => ['php' => $php, 'illuminate/support' => $illuminate],
+        ];
+
+        return ['minified' => 'composer/2.0', 'packages' => ['laravel/sanctum' => [
+            $release('v4.0.0', '^11.0|^12.0|^13.0', '^8.2'),
+            $release('v3.3.3', '^9.21|^10.0', '^8.0.2'),
+        ]]];
+    }
+
+    public function test_a_package_the_hop_raises_itself_is_not_named_as_a_blocker(): void
+    {
+        $fetcher = $this->fetcher(['laravel/sanctum' => $this->sanctum()]);
+        $plan = $this->planWith(['require' => ['laravel/sanctum' => '^3.3']], $fetcher);
+
+        // Sanctum 3 stops at Laravel 10, but the Laravel 11 hop raises it to ^4.0
+        // (laravel.com/docs/11.x/upgrade), which the later hops can carry.
+        self::assertContains('laravel-10-to-11', $this->stepIds($plan));
+        self::assertNull($plan->packageChecks[0]->blocks);
+        foreach ($plan->warnings as $warning) {
+            self::assertStringNotContainsString('laravel/sanctum', $warning);
+        }
+    }
+
+    public function test_a_package_pinned_to_one_exact_version_still_blocks_the_hop_that_would_raise_it(): void
+    {
+        $fetcher = $this->fetcher(['laravel/sanctum' => $this->sanctum()]);
+        $plan = $this->planWith(['require' => ['laravel/sanctum' => '3.3.3']], $fetcher);
+
+        self::assertSame('laravel-10-to-11', $plan->packageChecks[0]->blocks);
+        $named = array_values(array_filter($plan->warnings, static fn(string $w): bool => str_contains($w, 'laravel/sanctum') && str_contains($w, 'blocks laravel-10-to-11')));
+        self::assertCount(1, $named);
+    }
 }

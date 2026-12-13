@@ -595,4 +595,59 @@ final class ComposerEditorTest extends TestCase
         self::assertSame(['require' => ['php' => '^8.3']], json_decode((string) file_get_contents($bare . '/composer.json'), true));
         self::assertSame([], $editor->dropTemporaryUnblocks($this->tempDir()));
     }
+
+    public function test_the_laravel_11_hop_raises_collision_and_sanctum_a_stock_laravel_10_app_carries(): void
+    {
+        $dir = $this->copyExample('laravel-blade');
+        $data = $this->read($dir);
+        $data['require']['laravel/sanctum'] = '^3.3';
+        $data['require-dev']['nunomaduro/collision'] = '^7.0';
+        file_put_contents($dir . '/composer.json', (string) json_encode($data));
+
+        $changes = (new ComposerEditor())->apply((new HopRegistry())->get('laravel-10-to-11'), $dir);
+
+        self::assertContains('Set nunomaduro/collision to ^8.1 in require-dev.', $changes);
+        self::assertContains('Set laravel/sanctum to ^4.0 in require.', $changes);
+        self::assertSame('^8.1', $this->read($dir)['require-dev']['nunomaduro/collision']);
+    }
+
+    public function test_a_companion_the_app_pinned_to_one_exact_version_is_left_alone(): void
+    {
+        $dir = $this->copyExample('laravel-blade');
+        $data = $this->read($dir);
+        $data['require']['laravel/sanctum'] = '3.3.3';
+        $data['require-dev']['nunomaduro/collision'] = '=7.12.0';
+        file_put_contents($dir . '/composer.json', (string) json_encode($data));
+
+        $changes = (new ComposerEditor())->apply((new HopRegistry())->get('laravel-10-to-11'), $dir);
+
+        self::assertNotContains('Set laravel/sanctum to ^4.0 in require.', $changes);
+        self::assertSame('3.3.3', $this->read($dir)['require']['laravel/sanctum']);
+        self::assertSame('=7.12.0', $this->read($dir)['require-dev']['nunomaduro/collision']);
+    }
+
+    public function test_a_companion_already_at_or_above_the_pin_is_never_lowered_or_added(): void
+    {
+        $dir = $this->copyExample('laravel-blade');
+        $data = $this->read($dir);
+        $data['require']['laravel/sanctum'] = '^4.2';
+        unset($data['require']['laravel/telescope'], $data['require-dev']['laravel/telescope']);
+        file_put_contents($dir . '/composer.json', (string) json_encode($data));
+
+        $changes = (new ComposerEditor())->apply((new HopRegistry())->get('laravel-10-to-11'), $dir);
+
+        self::assertSame('^4.2', $this->read($dir)['require']['laravel/sanctum']);
+        self::assertArrayNotHasKey('laravel/telescope', $this->read($dir)['require'] + ($this->read($dir)['require-dev'] ?? []));
+        self::assertNotContains('Set laravel/sanctum to ^4.0 in require.', $changes);
+    }
+
+    public function test_exact_versions_are_told_from_ranges(): void
+    {
+        foreach (['3.3.3', 'v3.3.3', '=3.3.3', '1.0', '2.0.0-beta1'] as $exact) {
+            self::assertTrue(ComposerEditor::isExactVersion($exact), $exact);
+        }
+        foreach (['^3.3', '~3.3', '>=3.3', '3.*', '^3.3 || ^4.0', '3.3.3 - 3.4', '*', 'dev-main'] as $range) {
+            self::assertFalse(ComposerEditor::isExactVersion($range), $range);
+        }
+    }
 }
