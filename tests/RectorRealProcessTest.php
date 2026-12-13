@@ -56,6 +56,70 @@ final class RectorRealProcessTest extends TestCase
         self::assertSame($source, file_get_contents($app . '/src/helpers.php'), 'A dry run must not write the file.');
     }
 
+    public function test_real_rector_survives_a_type_alias_tag_in_a_vendored_class(): void
+    {
+        // Rector feeds the whole app path (vendor included) to PHPStan's static
+        // reflection, so a @phpstan-type tag in any vendored class docblock is
+        // parsed during the hop. With Rector 2.8.5 next to PHPStan 2.4.0 the
+        // pair split again: Rector's nested phpdoc-parser 2.4.1 predates
+        // TypeAliasTagValueNode::$templateTypes, which PHPStan 2.4.0's
+        // resolveTypeAliasTags() now reads, and the hop died on the first tagged
+        // class it met: array_values(): Argument #1 ($array) must be of type
+        // array, null given (line 425). Monolog 2.x's Logger carries such tags,
+        // so every app with monolog in vendor hit it on the raw PHP 7.4 hop.
+        $app = $this->tempDir();
+        file_put_contents($app . '/composer.json', '{"name": "fixture/alias", "require": {"php": "^7.4"}}' . "\n");
+        mkdir($app . '/src');
+        $source = <<<'PHP'
+            <?php
+
+            namespace Fixture\Alias;
+
+            use Monolog\Logger;
+
+            class Greeting
+            {
+                private Logger $logger;
+
+                public function __construct(Logger $logger)
+                {
+                    $this->logger = $logger;
+                }
+
+                public function greet(string $name): string
+                {
+                    return $name;
+                }
+            }
+
+            PHP;
+        file_put_contents($app . '/src/Greeting.php', $source);
+        // A minimal stand-in for Monolog 2.x's Logger, whose real class docblock
+        // carries @phpstan-type tags. One tag is all the resolver needs to die.
+        mkdir($app . '/vendor/monolog/monolog/src/Monolog', 0775, true);
+        file_put_contents($app . '/vendor/monolog/monolog/src/Monolog/Logger.php', <<<'PHP'
+            <?php
+
+            namespace Monolog;
+
+            /**
+             * @phpstan-type Level 100|200
+             */
+            class Logger
+            {
+                public function info(string $message): void
+                {
+                }
+            }
+
+            PHP);
+
+        $result = (new RectorRunner(new SymfonyProcessRunner()))
+            ->run((new HopRegistry())->get('php-74-to-80'), $app, true, '8.0');
+
+        self::assertSame([], $result->errors, 'Real Rector reported errors: ' . implode("\n", $result->errors));
+    }
+
     public function test_real_rector_keeps_phpstans_container_cache_in_this_runs_scratch_directory(): void
     {
         // 1.8.2 left it in sys_get_temp_dir(), where the second phar run found a
