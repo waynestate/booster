@@ -3305,7 +3305,15 @@ PHP,
         self::assertCount(1, $this->ignored($dir)['nesbot/carbon']);
         self::assertSame([StepResult::GATE_FAILED], $this->statuses($report));
         $messages = $report->results[0]->messages;
-        $starts = static fn(string $prefix): int|false => array_find_key($messages, static fn(string $m): bool => str_starts_with($m, $prefix));
+        $starts = static function (string $prefix) use ($messages): int|false {
+            foreach ($messages as $i => $m) {
+                if (str_starts_with($m, $prefix)) {
+                    return $i;
+                }
+            }
+
+            return false;
+        };
         $cause = $starts('Composer refused nesbot/carbon ^2.67 for known security advisories');
         self::assertIsInt($cause);
         self::assertStringContainsString('"nesbot/carbon": [{"constraint": "^2.67"', $messages[$cause]);
