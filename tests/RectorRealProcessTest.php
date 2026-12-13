@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Waynestate\Booster\Tests;
 
+use Composer\Semver\Semver;
 use Waynestate\Booster\Hop\HopRegistry;
 use Waynestate\Booster\Packaging\RunScratch;
 use Waynestate\Booster\Run\RectorRunner;
@@ -174,5 +175,38 @@ final class RectorRealProcessTest extends TestCase
             self::assertStringNotContainsString('match (', $file['diff'], 'A loose switch must never become a strict match.');
         }
         self::assertArrayNotHasKey('ChangeSwitchToMatchRector', $result->rules);
+    }
+
+    public function test_composer_json_keeps_phpstan_below_two_four_while_rector_stays_on_two_eight(): void
+    {
+        // The real-process tests above only pass while Rector and PHPStan stay
+        // paired: Rector 2.8.x nests phpdoc-parser 2.4.1, whose
+        // TypeAliasTagValueNode predates the $templateTypes property that
+        // PHPStan 2.4.0's resolveTypeAliasTags() reads, so one @phpstan-type
+        // tag in a vendored class docblock kills the hop ("array_values():
+        // Argument #1 ($array) must be of type array, null given"). The old
+        // ^2.1 constraint let the pair drift apart once already, and this
+        // guard says who moves whom: lift the pin only together with a Rector
+        // release built against the newer PHPStan, not by accident.
+        $root = dirname(__DIR__);
+        self::assertFileExists($root . '/composer.json');
+        $require = json_decode((string) file_get_contents($root . '/composer.json'), true)['require'];
+
+        self::assertTrue(
+            Semver::satisfies('2.3.7', $require['phpstan/phpstan']),
+            'composer.json must still allow a PHPStan 2.3.x beside Rector 2.8.x: ' . $require['phpstan/phpstan'],
+        );
+        self::assertFalse(
+            Semver::satisfies('2.4.0', $require['phpstan/phpstan']),
+            'PHPStan must stay below 2.4 while rector/rector is on ~2.8: ' . $require['phpstan/phpstan'],
+        );
+        self::assertTrue(
+            Semver::satisfies('2.8.5', $require['rector/rector']),
+            'rector/rector must stay on 2.8.x to match the pinned PHPStan: ' . $require['rector/rector'],
+        );
+        self::assertFalse(
+            Semver::satisfies('2.9.0', $require['rector/rector']),
+            'Moving Rector off 2.8 means moving PHPStan with it: ' . $require['rector/rector'],
+        );
     }
 }
