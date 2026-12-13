@@ -12,6 +12,10 @@ This page says what changes when you move Booster itself to a new release, newes
 
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](https://booster.apps.wayne.edu/docs/install.html); its `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.5 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-5)
+
+Nothing to do. An app on PHP 7.4 whose vendor holds a class with a `@phpstan-type` tag (Monolog's Logger is one) now gets through the `php-74-to-80` hop. No flag, exit code or existing JSON key changed.
+
 ## 1.24.4 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-4)
 
 Nothing to do. A Laravel 10 app that lists `nunomaduro/collision` (or Sanctum, Passport, Telescope and the other packages Laravel 11's upgrade guide names) now has them raised by the `laravel-10-to-11` hop, and `plan` lists each raise before the run. A package you pinned to one exact version is left alone and still blocks the hop; change the pin by hand. No flag, exit code or existing JSON key changed; the plan's JSON gained a `composer_raises` list.

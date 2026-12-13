@@ -11,6 +11,13 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ## [Unreleased]
 
+## [1.24.5] - 2026-12-13
+
+The PHP 7.4 to 8.0 hop runs again on apps whose vendor code carries PHPStan type aliases, and PHPStan stays on the line Rector was verified with.
+
+- Fixed: the `php-74-to-80` hop died on any app whose `vendor/` holds a class with a `@phpstan-type`, `@psalm-type` or `@phan-type` tag in its docblock (`array_values(): Argument #1 ($array) must be of type array, null given (line 425)`), because Rector feeds the whole app path, vendor included, to PHPStan's static reflection, and once `phpstan/phpstan` floated from `^2.1` to 2.4.0 beside `rector/rector` 2.8.5 the pair split: Rector's nested phpdoc-parser 2.4.1 predates the `TypeAliasTagValueNode::$templateTypes` property that PHPStan 2.4.0's `resolveTypeAliasTags()` reads. `phpstan/phpstan` is now pinned to `~2.3.5` (the lock lands on 2.3.7, with `phpstan/phpstan-deprecation-rules` following to 2.0.6, since 2.0.7 asks for PHPStan 2.3.8 or newer), restoring the pairing 1.8.2 verified, and a new real-Rector test plus a composer.json guard fail `composer ci` if the pair splits again.
+- Changed: two spots where a value was known non-null by construction (`Planner`'s framework hold, `SlimBootstrap`'s wrapped-closure range) now check it, so PHPStan 2.3.7 passes; behaviour is unchanged.
+
 ## [1.24.4] - 2026-12-13
 
 A stock Laravel 10 app goes the whole way to Laravel 13, and every push now runs PHP 8.3.

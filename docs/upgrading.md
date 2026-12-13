@@ -13,6 +13,11 @@ when that needs a step of yours.
 To take a new Booster, download the PHAR again (the same `curl` line as on [Install](install.md); its
 `releases/latest` link always names the newest release), or run `git pull` and `composer install` in your clone. `booster --version` prints the version you have.
 
+## 1.24.5
+
+Nothing to do. An app on PHP 7.4 whose vendor holds a class with a `@phpstan-type` tag (Monolog's Logger is one) now gets
+through the `php-74-to-80` hop. No flag, exit code or existing JSON key changed.
+
 ## 1.24.4
 
 Nothing to do. A Laravel 10 app that lists `nunomaduro/collision` (or Sanctum, Passport, Telescope and the other packages
