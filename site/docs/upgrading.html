@@ -52,7 +52,9 @@ when that needs a step of yours.</p>
 <p>Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate
 container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs.
 If a run still stops, the first line of the report says which case it was and the fix: <code>git ls-remote &lt;the repository's https address&gt; HEAD</code> once on your own computer (git then remembers the sign-in), or set <code>COMPOSER_AUTH</code> yourself. No hop,
-exit code, flag or JSON key changed, and no token goes anywhere near the repository.</p>
+exit code, flag or JSON key changed, and no token goes anywhere near the repository. A Laravel 10 app whose hop needs
+more than one advisory unblock (<code>laravel/framework</code>, then <code>nesbot/carbon</code>) now gets one entry per refused package and
+constraint instead of stopping at the second; the final target still fails while any entry is left in <code>composer.json</code>.</p>
 <h2 id="1-24-2"><span class="docs-heading-tail"><span>1.24.2</span><a class="docs-heading-link" aria-label="Link to this section" href="#1-24-2">#</a></span></h2>
 <p>Nothing to do for a Docker user, except that the first real <code>run</code> rebuilds the gate image once: every image name in the
 recipe now carries its registry (<code>docker.io/library/php</code>, and so on), which changes the Dockerfile and so its stamp. No

@@ -14,7 +14,7 @@ To take a new Booster, download the PHAR again (the same `curl` line as on [Inst
 
 ## 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
 
-Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository.
+Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository. A Laravel 10 app whose hop needs more than one advisory unblock (`laravel/framework`, then `nesbot/carbon`) now gets one entry per refused package and constraint instead of stopping at the second; the final target still fails while any entry is left in `composer.json`.
 
 ## 1.24.2 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-2)
 

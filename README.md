@@ -891,8 +891,13 @@ it locks the branch instead, `9.x-dev` where the hop asks for `^9.0`. Booster re
 treats a branch version behind a tagged range like the block. Either way it writes a temporary entry to
 `config.policy.advisories.ignore` in `composer.json`: scoped to the package and the constraint Composer refused,
 kept visible to `composer audit`, and carrying a reason PROCTOR can find and report until the app removes it. The
-gate then retries once. If the retry still fails, the run stops with the unblock and the failure both in the
-report, and the entry stays in `composer.json`.
+gate then runs again. Composer names one refused package at a time (a Laravel 10 app is refused `laravel/framework`,
+then `nesbot/carbon` under it), so the loop adds one entry per package and constraint Composer names, several at once
+when one output names several, and stops on a pass, on a refusal it already handled, on a different failure, or after 5
+entries. Nothing wider than one package and one constraint is ever ignored. When the gate still fails on a refusal, the
+first line of the gate's report names the refused package and the exact `composer.json` entry that would allow it, and
+Composer's long list follows cut to its first 5 lines. The run stops with the unblocks and the failure both in the
+report, and the entries stay in `composer.json`.
 
 The unblock is temporary by name, and Booster enforces that. When a gated step passes, Booster re-reads
 `config.policy.advisories.ignore` and reports every entry whose reason carries its own prefix (`Booster temporary

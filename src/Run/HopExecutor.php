@@ -55,6 +55,12 @@ final class HopExecutor
     public const SYNTAX_CHECK_COMMAND = "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -r -n1 php -l > /dev/null";
 
     /** What a front-end hop reports once npm install has brought the lock up to its pins. */
+    /** Temporary advisory unblocks one gate call may add (one package and one constraint each). */
+    private const MAX_UNBLOCKS = 5;
+
+    /** Lines of Composer's advisory list kept after the cause; the rest is a rerun away. */
+    private const ADVISORY_LINES_KEPT = 5;
+
     private const NPM_LOCK_SYNCED = 'npm install ran in the Node container: package-lock.json and node_modules now match the pins.';
 
     public function __construct(
@@ -1645,8 +1651,9 @@ final class HopExecutor
     /**
      * Runs the step's test gate. When Composer 2.10's policy blocking refuses the
      * tagged releases the lock update needs, it writes the temporary advisory
-     * unblock into composer.json and runs the same gate once more: one retry,
-     * never a loop. The same unblock answers the quiet variant of the same
+     * unblock into composer.json and runs the same gate again, once per newly
+     * named package and constraint (at most MAX_UNBLOCKS; a refusal already
+     * handled ends it), never wider than that package and constraint. The same unblock answers the quiet variant of the same
      * refusal: with dev stability allowed, Composer does not fail the install
      * phase at all, it locks the branch instead, so the refreshed lock is read
      * back and a branch version behind a tagged range is treated like the
@@ -1705,22 +1712,43 @@ final class HopExecutor
         $result = $this->gate->run($path, $php, $test, $options->proctorCommand, $options->gateImage, $update, $options->testEnv);
         $outcome = TargetImageRunner::gateOutcome($result);
         if (!$outcome->successful() && $outcome->phase === GateOutcome::PHASE_INSTALL && $update !== []) {
-            $blocked = self::advisoryBlock($outcome->output);
-            if ($blocked !== null) {
-                $unblock = [sprintf(
-                    'Composer refused tagged %s %s for known security advisories; Booster added a temporary, scoped unblock (config.policy.advisories.ignore). Remove it before release; Booster fails the final target while it is there.',
-                    $blocked['package'],
-                    $blocked['constraint'],
-                )];
-                try {
-                    $unblock = [...$unblock, ...$this->composer->advisoryUnblock($path, $blocked['package'], $blocked['constraint'], $blocked['ids'])];
-                } catch (ToolError $e) {
-                    $unblock[] = 'Could not write the advisory unblock: ' . $e->getMessage();
+            // One package and one constraint per unblock, at most MAX_UNBLOCKS in a gate
+            // call: Composer names the next refused package only once the first is allowed
+            // (Laravel 10 needs laravel/framework, then nesbot/carbon). A refusal already
+            // handled stops the loop, so an unblock that did not help is not repeated.
+            $handled = [];
+            while (count($handled) < self::MAX_UNBLOCKS) {
+                $fresh = array_filter(
+                    self::advisoryBlocks($outcome->output),
+                    static fn(array $block): bool => !isset($handled[$block['package'] . ' ' . $block['constraint']]),
+                );
+                if ($fresh === []) {
+                    break;
                 }
-                // The ignore is in composer.json now, so the same command may
-                // load the blocked releases.
+                foreach ($fresh as $blocked) {
+                    if (count($handled) >= self::MAX_UNBLOCKS) {
+                        break;
+                    }
+                    $handled[$blocked['package'] . ' ' . $blocked['constraint']] = true;
+                    $unblock[] = sprintf(
+                        'Composer refused tagged %s %s for known security advisories; Booster added a temporary, scoped unblock (config.policy.advisories.ignore). Remove it before release; Booster fails the final target while it is there.',
+                        $blocked['package'],
+                        $blocked['constraint'],
+                    );
+                    try {
+                        $unblock = [...$unblock, ...$this->composer->advisoryUnblock($path, $blocked['package'], $blocked['constraint'], $blocked['ids'])];
+                    } catch (ToolError $e) {
+                        $unblock[] = 'Could not write the advisory unblock: ' . $e->getMessage();
+                        break 2;
+                    }
+                }
+                // The ignores are in composer.json now, so the same command may
+                // load the blocked releases (or name the next package it refuses).
                 $result = $this->gate->run($path, $php, $test, $options->proctorCommand, $options->gateImage, $update, $options->testEnv);
                 $outcome = TargetImageRunner::gateOutcome($result);
+                if ($outcome->successful() || $outcome->phase !== GateOutcome::PHASE_INSTALL) {
+                    break;
+                }
             }
         }
         if ($update !== [] && $outcome->phase === GateOutcome::PHASE_TESTS) {
@@ -1775,11 +1803,30 @@ final class HopExecutor
             $update === [TargetImageRunner::LOCK_REFRESH] => sprintf('%s failed (exit %d)', self::lockCommand($update), $outcome->exitCode),
             default => sprintf('composer update -W %s failed (exit %d)', implode(' ', $update), $outcome->exitCode),
         };
+        $refused = $outcome->phase === GateOutcome::PHASE_INSTALL ? self::advisoryBlocks($outcome->output) : [];
+        $output = $outcome->output;
+        $cause = [];
+        if ($refused !== []) {
+            // The cause leads: Composer's advisory list can run to dozens of lines
+            // and buried the one package that matters.
+            $cause = array_map(static fn(array $block): string => sprintf(
+                'Composer refused %1$s %2$s for known security advisories, and Booster could not get past it. To allow it for this upgrade, add to composer.json: "config": {"policy": {"advisories": {"ignore": {"%1$s": [{"constraint": "%2$s", "reason": "temporary, for the upgrade", "on-audit": false}]}}}}, then remove the entry once the app is off those releases.',
+                $block['package'],
+                $block['constraint'],
+            ), $refused);
+            if (count($output) > self::ADVISORY_LINES_KEPT) {
+                $rest = count($output) - self::ADVISORY_LINES_KEPT;
+                $output = [
+                    ...array_slice($output, 0, self::ADVISORY_LINES_KEPT),
+                    sprintf('(%d more lines of Composer\'s output; run the same composer command by hand to see them all.)', $rest),
+                ];
+            }
+        }
+        // A sign-in failure or a refused package is the cause, so its plain-words line leads the whole report.
+        $lead = [...($outcome->signIn === null ? [] : [$outcome->signIn]), ...$cause];
         $messages = [
-            // A sign-in failure is the cause, so its plain-words line comes first.
-            ...($outcome->signIn === null ? [] : [$outcome->signIn]),
             sprintf('Gate failed: %s on PHP %s. The working copy keeps the changes so you can read them.', $what, $php),
-            ...$outcome->output,
+            ...$output,
         ];
         if ($update !== []) {
             // Both files are named so the undo line below reads as covering both.
@@ -1792,31 +1839,39 @@ final class HopExecutor
             $messages[] = 'No baseline to compare against: the baseline\'s composer install failed, so this gate failure cannot be attributed.';
         }
 
-        return new GateReport(false, [...$unblock, ...$messages]);
+        return new GateReport(false, [...$lead, ...$unblock, ...$messages]);
     }
 
     /**
-     * Reads Composer 2.10's advisory block out of a failed install phase: the
-     * package whose tagged releases were not loaded, the constraint the root
-     * requires, and the advisory IDs Composer named. Null when the failure is
-     * something else (a stale lock, a platform mismatch, ...).
+     * Reads Composer 2.10's advisory blocks out of a failed install phase: each
+     * package whose tagged releases were not loaded, the constraint the
+     * requirer asks for, and the advisory IDs Composer named. The requirer is
+     * the root ("Root composer.json requires B ^x"), a locked package ("A v1
+     * requires B ^x") or a range of one ("A[v10.17.0, ..., v10.50.5] require B
+     * ^x -> found B[...]"). Several refused packages in one output are all
+     * returned, in order, one entry per package and constraint. Empty when the
+     * failure is something else (a stale lock, a platform mismatch, ...).
      *
      * @param list<string> $output
      *
-     * @return array{package: string, constraint: string, ids: list<string>}|null
+     * @return list<array{package: string, constraint: string, ids: list<string>}>
      */
-    private static function advisoryBlock(array $output): ?array
+    private static function advisoryBlocks(array $output): array
     {
         $text = implode("\n", $output);
-        // The root's own requirement, or one a locked package carries (Twig under slim/twig-view).
-        if (preg_match('#(?:Root composer\.json|[A-Za-z0-9_./~-]+ \S+) requires ([A-Za-z0-9_./~-]+) (\S+?),? (?:-> )?found .*?affected by security advisories \(([^)]*)\)#', $text, $m) !== 1) {
-            return null;
+        if (preg_match_all('#^[^\n]*?\brequires? ([A-Za-z0-9_./~-]+) (\S+?),? (?:-> )?found [^\n]*?affected by security advisories(?: \(([^)]*)\))?#m', $text, $matches, PREG_SET_ORDER) === 0) {
+            return [];
         }
-        if (preg_match_all('/"([^"]+)"/', $m[3], $ids) === 0 || $ids[1] === []) {
-            return null;
+        $blocks = [];
+        foreach ($matches as $m) {
+            $ids = [];
+            if (isset($m[3]) && preg_match_all('/"([^"]+)"/', $m[3], $found) > 0) {
+                $ids = $found[1];
+            }
+            $blocks[$m[1] . ' ' . $m[2]] ??= ['package' => $m[1], 'constraint' => $m[2], 'ids' => $ids];
         }
 
-        return ['package' => $m[1], 'constraint' => $m[2], 'ids' => $ids[1]];
+        return array_values($blocks);
     }
 
     /**

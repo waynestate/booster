@@ -867,8 +867,13 @@ it locks the branch instead, `9.x-dev` where the hop asks for `^9.0`. Booster re
 treats a branch version behind a tagged range like the block. Either way it writes a temporary entry to
 `config.policy.advisories.ignore` in `composer.json`: scoped to the package and the constraint Composer refused,
 kept visible to `composer audit`, and carrying a reason PROCTOR can find and report until the app removes it. The
-gate then retries once. If the retry still fails, the run stops with the unblock and the failure both in the
-report, and the entry stays in `composer.json`.
+gate then runs again. Composer names one refused package at a time (a Laravel 10 app is refused `laravel/framework`,
+then `nesbot/carbon` under it), so the loop adds one entry per package and constraint Composer names, several at once
+when one output names several, and stops on a pass, on a refusal it already handled, on a different failure, or after 5
+entries. Nothing wider than one package and one constraint is ever ignored. When the gate still fails on a refusal, the
+first line of the gate's report names the refused package and the exact `composer.json` entry that would allow it, and
+Composer's long list follows cut to its first 5 lines. The run stops with the unblocks and the failure both in the
+report, and the entries stay in `composer.json`.
 
 The unblock is temporary by name, and Booster enforces that. When a gated step passes, Booster re-reads
 `config.policy.advisories.ignore` and reports every entry whose reason carries its own prefix (`Booster temporary
@@ -1640,11 +1645,13 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ### \[1.24.3\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-3-2026-12-12)
 
-The gate can sign in to git.wayne.edu, so a Sourdough app's `composer install` reaches Playbook.
+The gate can sign in to git.wayne.edu, so a Sourdough app's `composer install` reaches Playbook, and a Laravel 10 app is no longer stopped by a second advisory refusal.
 
 - Fixed: every Sourdough app requires `waynestate/playbook` from a private https repository on git.wayne.edu, and the gate container failed on it at the first hop with `could not read Username for 'https://git.wayne.edu': terminal prompts disabled`, because the container is not signed in the way your computer is. When composer.lock (else composer.json's repositories) has an https source or dist on exactly `git.wayne.edu`, Booster now asks your own git once for the sign-in it already holds (`git credential fill`, never a prompt, ten seconds at most, nothing approved or rejected) and gives it to the gate container as `COMPOSER_AUTH`. An app with no such package asks nothing and passes nothing; a look-alike host or an `http` address does not count. If you already set `COMPOSER_AUTH`, Booster starts from it and adds the git.wayne.edu entry only when it has none (a value that is not JSON goes through unchanged, with one line that never shows it).
 - Security: the value never appears on a command line, in a report, in `booster-hop.json` or in a file: the container gets the variable's name (`-e COMPOSER_AUTH`) and the value travels in the environment of the `docker` or `podman` process. The container script unsets it after the last Composer install or update and before the tests, the extra command and the app's own scripts run; Composer's own install scripts see it, as they do on your computer. As a last guard the password is replaced with `[redacted]` in any gate output, raw, JSON-escaped or URL-encoded.
 - Changed: when Composer fails on a git.wayne.edu sign-in, the report's first line says so in plain words, says whether Booster found no sign-in or the one it found was refused, and gives the fix: run `git ls-remote <the repository's https address> HEAD` once on your own computer, then run again; or set `COMPOSER_AUTH`. When Composer fails on an `ssh` address (`git@git.wayne.edu:...`), it says the gate container has no ssh key and the https address works.
+- Fixed: a Laravel 10 app stopped at hop 2 (`phpunit-10-to-11`): Composer refused `laravel/framework ^10.10` for security advisories, Booster added its temporary, scoped unblock and ran the gate once more, and Composer then refused `nesbot/carbon ^2.67`, which was not handled. The gate now loops: after each install failure it reads every refusal Composer names ("A\[...\] require B ^x -> found B\[...\] but these were not loaded, because they are affected by security advisories" as well as the root and locked-package forms), adds one scoped unblock per package and constraint it has not handled, and runs again. It stops on a pass, on a refusal already handled, on a different failure, or after 5 unblocks. Nothing wider than one package and one constraint is ever ignored. The final target still fails while any unblock is left, and tries to clear all of them first.
+- Changed: when the gate still fails on an advisory refusal, the gate's part of the report opens with the refused package and the exact `composer.json` entry that would allow it, and Composer's long output follows cut to its first 5 lines with the count of the rest.
 - Docs: the configuration reference's container section says what is passed, when and to which containers (only the gate containers where Composer runs: the baseline, the hop gates and the replay install; Rector, PROCTOR and `composer audit` run on your computer with your own Composer).
 
 ### \[1.24.2\] - 2026-12-12 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-2-2026-12-12)
@@ -2858,7 +2865,7 @@ Neither the pre-pass nor Rector touches WayneUI's standalone build: `wayne-ui.ph
 
 When the run raised the app's PHP floor, its report ends with a list of the other places that still name an older PHP, each with its file and line: PHP versions in the CI matrix (Preflight's `php_versions`, a GitHub workflow's `php:` matrix, a `PHP_VERSIONS` list) and PHP images (`php:8.3-cli` in a CI job, `citadel/php-apache:8.4r5` in the app's Squire kit, the `image` in Parity's `parity.json`, a `FROM` line in the app's own `Dockerfile`, an `image:` in its `docker-compose.yml` or `compose.yaml`), and Laravel Sail's runtime (`vendor/laravel/sail/runtimes/8.3` and `sail-8.3/app` in a Sail app's `docker-compose.yml`). Booster never edits CI or deploy files, so it lists them instead: a matrix entry below the floor fails on the first push, because Composer refuses to install below it, and an image below it can no longer run the app. A Citadel tag also carries a build revision (`8.5r3`) that Booster cannot know; for `parity.json`, `parity image list` shows the Citadel images Parity can run. A dry run lists them too, from the floor its last PHP step would set. The JSON report carries them as `floor_follow_ups`, and the Parity hint as `parity_hint`.
 
-Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase and names the advisories. The quiet one happens when the app allows dev stability: Composer does not fail at all, it locks the branch instead, `9.x-dev` where the hop asks for `^9.0`. Booster reads the refreshed lock back and treats a branch version behind a tagged range like the block. Either way it writes a temporary entry to `config.policy.advisories.ignore` in `composer.json`: scoped to the package and the constraint Composer refused, kept visible to `composer audit`, and carrying a reason PROCTOR can find and report until the app removes it. The gate then retries once. If the retry still fails, the run stops with the unblock and the failure both in the report, and the entry stays in `composer.json`.
+Composer 2.10 refuses to load tagged releases Packagist has flagged with a security advisory, and hops that move onto Laravel 9 or 10 most often meet that block. The refusal has two faces. The loud one fails the install phase and names the advisories. The quiet one happens when the app allows dev stability: Composer does not fail at all, it locks the branch instead, `9.x-dev` where the hop asks for `^9.0`. Booster reads the refreshed lock back and treats a branch version behind a tagged range like the block. Either way it writes a temporary entry to `config.policy.advisories.ignore` in `composer.json`: scoped to the package and the constraint Composer refused, kept visible to `composer audit`, and carrying a reason PROCTOR can find and report until the app removes it. The gate then runs again. Composer names one refused package at a time (a Laravel 10 app is refused `laravel/framework`, then `nesbot/carbon` under it), so the loop adds one entry per package and constraint Composer names, several at once when one output names several, and stops on a pass, on a refusal it already handled, on a different failure, or after 5 entries. Nothing wider than one package and one constraint is ever ignored. When the gate still fails on a refusal, the first line of the gate's report names the refused package and the exact `composer.json` entry that would allow it, and Composer's long list follows cut to its first 5 lines. The run stops with the unblocks and the failure both in the report, and the entries stay in `composer.json`.
 
 The unblock is temporary by name, and Booster enforces that. When a gated step passes, Booster re-reads `config.policy.advisories.ignore` and reports every entry whose reason carries its own prefix (`Booster temporary unblock`; older runs wrote `BOOSTER temporary unblock`, which it still recognizes). A step that is not the plan's last one applies with a warning. On the plan's last step, an unblock an earlier step needed is tried once more: Booster drops it and runs the step's gate (and the replay) again with `composer update -W` for those packages, which on the new PHP can often move past the blocked releases (Twig, unblocked on PHP 7.4, moves to a fixed 3.x on 8.5). If that passes and nothing had to be unblocked again, the entry is gone and the step applies; otherwise `composer.json` and `composer.lock` go back and the step fails until the entry is out, so the final target never ships with the unblock still in place. An unblock the last step itself needed is not retried. The refusal can be the root's own requirement or one a locked package carries (`slim/twig-view 2.4.0 requires twig/twig ...`).
 
@@ -4566,7 +4573,7 @@ To take a new Booster, download the PHAR again (the same `curl` line as on [Inst
 
 ### 1.24.3 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-3)
 
-Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository.
+Nothing to do if you are signed in to git.wayne.edu on your own computer: Booster now hands that sign-in to the gate container for Composer, so an app that requires a private package there (every Sourdough app requires Playbook) installs. If a run still stops, the first line of the report says which case it was and the fix: `git ls-remote <the repository's https address> HEAD` once on your own computer (git then remembers the sign-in), or set `COMPOSER_AUTH` yourself. No hop, exit code, flag or JSON key changed, and no token goes anywhere near the repository. A Laravel 10 app whose hop needs more than one advisory unblock (`laravel/framework`, then `nesbot/carbon`) now gets one entry per refused package and constraint instead of stopping at the second; the final target still fails while any entry is left in `composer.json`.
 
 ### 1.24.2 [#](https://booster.apps.wayne.edu/docs/upgrading.html#1-24-2)
 
@@ -4790,7 +4797,7 @@ Source: https://booster.apps.wayne.edu/proof.html
 
 ## Real output, from Booster's own example apps
 
-Captured on 2026-12-12 with Booster 1.24.3. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
+Captured on 2026-12-13 with Booster 1.24.3. Each app below is one of the example apps in the `examples/` folder. A dry run changes nothing. This page is regenerated each release.
 
 ### laravel-blade
 
@@ -4804,7 +4811,7 @@ BOOSTER plan for examples/laravel-blade
   PHP: 8.2 -> 8.5
   Laravel: 10 -> 13
   PHPUnit: 10 -> 13
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
 
@@ -4866,8 +4873,8 @@ https://github.com/sebastianbergmann/phpunit/issues/6052
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/laravel-blade --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade --today=2026-12-13)
 ```
 
 #### Dry run
@@ -5016,7 +5023,7 @@ RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-12
+Next, if the edits look right: php bin/booster run --path=examples/laravel-blade --today=2026-12-13
 (It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
@@ -5031,7 +5038,7 @@ BOOSTER plan for examples/laravel-blade-vue
   app type: laravel-blade-vue
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
   Optional for now: PHP 8.3 is supported until 2027-12-31 and Laravel 12 is supported until 2027-02-24, so the PHP and Laravel hops can wait until 2027-02-24.
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
@@ -5069,8 +5076,8 @@ PHPStan scan: could not run
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-blade-vue --today=2026-12-13)
 ```
 
 #### Dry run
@@ -5130,7 +5137,7 @@ BOOSTER plan for examples/laravel-inertia-vue
   app type: laravel-inertia-vue
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
   Optional for now: PHP 8.3 is supported until 2027-12-31 and Laravel 12 is supported until 2027-02-24, so the PHP and Laravel hops can wait until 2027-02-24.
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
@@ -5171,8 +5178,8 @@ PHPStan scan: could not run
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-13)
 ```
 
 #### Dry run
@@ -5243,7 +5250,7 @@ RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-12
+Next, if the edits look right: php bin/booster run --path=examples/laravel-inertia-vue --today=2026-12-13
 (It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
@@ -5258,7 +5265,7 @@ BOOSTER plan for examples/laravel-wayne-cas
   app type: laravel-blade
   PHP: 8.3 -> 8.5
   Laravel: 12 -> 13
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
   Optional for now: PHP 8.3 is supported until 2027-12-31 and Laravel 12 is supported until 2027-02-24, so the PHP and Laravel hops can wait until 2027-02-24.
 
 Warning: vendor/ is not installed, so Rector and PHPStan cannot see the classes your packages provide: this preview misses edits that need them (an inherited property, a framework base class) and its PHPStan count is mostly noise. Run composer install in the app first, then preview again. A real run installs vendor/ in its baseline before the first hop, so it is not affected.
@@ -5302,8 +5309,8 @@ PHPStan on PHP 8.5: 16 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/laravel-wayne-cas --today=2026-12-13)
 ```
 
 #### Dry run
@@ -5357,7 +5364,7 @@ Nothing was changed.
 BOOSTER plan for examples/raw-php
   app type: raw-php
   PHP: 7.4 -> 8.6
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
 
 1. php-74-to-80
    Move PHP 7.4 code to PHP 8.0.
@@ -5406,8 +5413,8 @@ PHPStan on PHP 8.6: 3 findings (code quality hints, not upgrade blockers).
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/raw-php --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/raw-php --today=2026-12-13)
 ```
 
 #### Dry run
@@ -5500,7 +5507,7 @@ RESULT: PASS (previewed, no tests ran)
 
 Dry run: these changes were previewed, none were applied.
 Nothing was changed. RESULT: PASS means the preview worked; no tests ran.
-Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-12-12
+Next, if the edits look right: php bin/booster run --path=examples/raw-php --today=2026-12-13
 (It needs Docker or Podman and a clean git folder. Commit or stash first.)
 ```
 
@@ -5514,7 +5521,7 @@ Next, if the edits look right: php bin/booster run --path=examples/raw-php --tod
 BOOSTER plan for examples/vue-spa
   app type: raw-php-vue
   PHP: 8.0 -> 8.6
-  policy: waynestate/creed 0.1.15 (today 2026-12-12)
+  policy: waynestate/creed 0.1.15 (today 2026-12-13)
 
 1. php-80-to-81
    Move PHP 8.0 code to PHP 8.1.
@@ -5558,8 +5565,8 @@ PHPStan on PHP 8.6: no findings.
 Nothing was changed. The numbered list above is the order Booster would do things; "PHPCompatibility check" and "PHPStan" are advice
 for you to read, not errors.
 Booster does every numbered step above when you run it.
-Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-12 --dry-run
-(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-12)
+Preview the edits: php bin/booster run --path=examples/vue-spa --today=2026-12-13 --dry-run
+(The real run needs Docker or Podman, and your app committed in git: php bin/booster run --path=examples/vue-spa --today=2026-12-13)
 ```
 
 #### Dry run

@@ -3199,4 +3199,200 @@ PHP,
         self::assertStringContainsString("Removed Booster's temporary advisory unblock for laravel/framework", $all);
         self::assertStringContainsString('Gate passed: tests are green on PHP 8.3.', $all);
     }
+
+    private const FRAMEWORK_REFUSAL = '- Root composer.json requires laravel/framework ^13.0, found laravel/framework[v13.0.0, v13.1.0] but these were not loaded, because they are affected by security advisories ("PKSA-2026-0001").';
+
+    // Composer's own wording from the Laravel 10 walk: a range of a locked package asks for the refused one.
+    private const CARBON_REFUSAL = '- laravel/framework[v10.17.0, ..., v10.50.5] require nesbot/carbon ^2.67 -> found nesbot/carbon[2.67.0, ..., 2.73.0] but these were not loaded, because they are affected by security advisories ("PKSA-2026-0009", "PKSA-2026-0010").';
+
+    /**
+     * A fake whose gate refuses, round by round, the packages in $refusals that
+     * composer.json does not yet ignore: $perRound of them in one output, the
+     * way Composer names them. Once every one is ignored the gate passes.
+     *
+     * @param array<string, array{string, string}> $refusals package => [constraint, Composer's line]
+     */
+    private function advisoryFake(string $dir, array $refusals, int $perRound = 1, ?int &$gateRuns = null, ?string $never = null): FakeProcessRunner
+    {
+        $gateRuns = 0;
+
+        return new FakeProcessRunner(static function (array $command) use ($dir, $refusals, $perRound, &$gateRuns, $never): ProcessResult {
+            if ($command[0] === 'git') {
+                return new ProcessResult(0, '', '');
+            }
+            if ($command[0] === 'docker' && ($command[1] ?? '') === 'run') {
+                $script = $command[count($command) - 1];
+                if (!str_contains($script, 'composer update -W')) {
+                    return new ProcessResult(0, '', '');
+                }
+                $gateRuns++;
+                $composer = json_decode((string) file_get_contents($dir . '/composer.json'), true);
+                $ignored = array_keys($composer['config']['policy']['advisories']['ignore'] ?? []);
+                $open = array_filter($refusals, static fn(string $package): bool => !in_array($package, $ignored, true), ARRAY_FILTER_USE_KEY);
+                if ($never !== null) {
+                    $open = [$never => $refusals[$never]];
+                }
+                if ($open === []) {
+                    return new ProcessResult(0, '', '');
+                }
+                $lines = array_map(static fn(array $r): string => $r[1], array_slice($open, 0, $perRound));
+
+                return new ProcessResult(4, "Composer could not find a solution for your request.\n" . implode("\n", $lines) . "\nBOOSTER_GATE_PHASE=install\nBOOSTER_GATE_EXIT=4", '');
+            }
+            if ($command[0] === 'docker') {
+                return new ProcessResult(0, '', '');
+            }
+
+            return new ProcessResult(2, (string) json_encode(['file_diffs' => [['file' => $dir . '/app/Models/Post.php', 'diff' => 'd']], 'errors' => []]), '');
+        });
+    }
+
+    /** @return array<string, list<array<string, mixed>>> */
+    private function ignored(string $dir): array
+    {
+        $composer = json_decode((string) file_get_contents($dir . '/composer.json'), true);
+
+        return $composer['config']['policy']['advisories']['ignore'] ?? [];
+    }
+
+    public function test_two_advisory_refusals_in_a_row_are_each_unblocked_then_the_gate_passes(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $refusals = ['laravel/framework' => ['^13.0', self::FRAMEWORK_REFUSAL], 'nesbot/carbon' => ['^2.67', self::CARBON_REFUSAL]];
+        $fake = $this->advisoryFake($dir, $refusals, 1, $gateRuns);
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertSame(3, $gateRuns, 'refused, refused, passed');
+        $ignored = $this->ignored($dir);
+        self::assertSame(['laravel/framework', 'nesbot/carbon'], array_keys($ignored));
+        self::assertSame('^2.67', $ignored['nesbot/carbon'][0]['constraint'], 'scoped to the one constraint Composer named');
+        self::assertCount(1, $ignored['nesbot/carbon']);
+        self::assertStringContainsString('PKSA-2026-0009', $ignored['nesbot/carbon'][0]['reason']);
+        $all = implode("\n", $report->results[0]->messages);
+        self::assertStringContainsString('Composer refused tagged laravel/framework ^13.0 for known security advisories; Booster added a temporary, scoped unblock', $all);
+        self::assertStringContainsString('Composer refused tagged nesbot/carbon ^2.67 for known security advisories; Booster added a temporary, scoped unblock', $all);
+        self::assertStringContainsString('Gate passed: tests are green on PHP 8.3.', $all);
+        // The final target still fails while the unblocks stand.
+        self::assertSame([StepResult::GATE_FAILED], $this->statuses($report));
+        self::assertStringContainsString("composer.json still has Booster's temporary advisory unblock for laravel/framework, nesbot/carbon", $all);
+    }
+
+    public function test_two_refused_packages_named_in_one_output_are_both_unblocked_in_that_round(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $refusals = ['laravel/framework' => ['^13.0', self::FRAMEWORK_REFUSAL], 'nesbot/carbon' => ['^2.67', self::CARBON_REFUSAL]];
+        $fake = $this->advisoryFake($dir, $refusals, 2, $gateRuns);
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $executor->execute($plan, new RunOptions());
+
+        self::assertSame(2, $gateRuns, 'one refusal round, then the pass');
+        self::assertSame(['laravel/framework', 'nesbot/carbon'], array_keys($this->ignored($dir)));
+    }
+
+    public function test_the_same_refusal_twice_stops_at_once_and_the_report_leads_with_the_cause(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $refusals = ['nesbot/carbon' => ['^2.67', self::CARBON_REFUSAL]];
+        $fake = $this->advisoryFake($dir, $refusals, 1, $gateRuns, 'nesbot/carbon');
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertSame(2, $gateRuns, 'the refusal, one retry, no third run for the same refusal');
+        self::assertCount(1, $this->ignored($dir)['nesbot/carbon']);
+        self::assertSame([StepResult::GATE_FAILED], $this->statuses($report));
+        $messages = $report->results[0]->messages;
+        $starts = static fn(string $prefix): int|false => array_find_key($messages, static fn(string $m): bool => str_starts_with($m, $prefix));
+        $cause = $starts('Composer refused nesbot/carbon ^2.67 for known security advisories');
+        self::assertIsInt($cause);
+        self::assertStringContainsString('"nesbot/carbon": [{"constraint": "^2.67"', $messages[$cause]);
+        // The gate's part of the report opens with the cause: before the unblock note, the failure line and Composer's output.
+        self::assertLessThan((int) $starts('Composer refused tagged nesbot/carbon'), $cause);
+        self::assertLessThan((int) $starts('Gate failed:'), $cause);
+        self::assertSame($messages[$cause - 1], 'Set laravel/framework to ^13.0 in require.', 'only the hop\'s own edit notes precede it');
+    }
+
+    public function test_the_advisory_list_after_the_cause_is_cut_to_five_lines_with_the_count(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $long = self::CARBON_REFUSAL . "\n" . implode("\n", array_map(static fn(int $i): string => '  - more advisory detail ' . $i, range(1, 12)));
+        $refusals = ['nesbot/carbon' => ['^2.67', $long]];
+        $fake = $this->advisoryFake($dir, $refusals, 1, $gateRuns, 'nesbot/carbon');
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        $all = implode("\n", $report->results[0]->messages);
+        self::assertStringContainsString('more advisory detail 3', $all);
+        self::assertStringNotContainsString('more advisory detail 4', $all);
+        self::assertMatchesRegularExpression('/\(\d+ more lines of Composer\'s output; run the same composer command by hand to see them all\.\)/', $all);
+    }
+
+    public function test_the_unblock_loop_stops_after_five_unblocks(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $refusals = [];
+        foreach (range(1, 8) as $i) {
+            $refusals['vendor/pkg' . $i] = ['^' . $i, sprintf('- laravel/framework[v10.0.0] require vendor/pkg%1$d ^%1$d -> found vendor/pkg%1$d[%1$d.0.0] but these were not loaded, because they are affected by security advisories ("PKSA-%1$d").', $i)];
+        }
+        $fake = $this->advisoryFake($dir, $refusals, 1, $gateRuns);
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertCount(5, $this->ignored($dir));
+        self::assertSame(6, $gateRuns, 'the first gate run plus one rerun per unblock');
+        self::assertSame([StepResult::GATE_FAILED], $this->statuses($report));
+        self::assertStringContainsString('Composer refused vendor/pkg6 ^6', implode("\n", $report->results[0]->messages));
+    }
+
+    public function test_a_failure_that_is_not_an_advisory_refusal_is_not_retried(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $refusals = ['nesbot/carbon' => ['^2.67', '- laravel/framework[v10.17.0] require nesbot/carbon ^2.67 -> found nesbot/carbon[2.67.0] but these conflict with your root composer.json requirements.']];
+        $fake = $this->advisoryFake($dir, $refusals, 1, $gateRuns);
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), new ComposerEditor(), new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertSame(1, $gateRuns);
+        self::assertSame([], $this->ignored($dir));
+        self::assertStringNotContainsString('Composer refused', implode("\n", $report->results[0]->messages));
+    }
+
+    public function test_the_final_target_clears_two_unblocks_an_earlier_step_left(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $editor = new ComposerEditor();
+        $editor->advisoryUnblock($dir, 'laravel/framework', '^13.0', ['PKSA-2026-0001']);
+        $editor->advisoryUnblock($dir, 'nesbot/carbon', '^2.67', ['PKSA-2026-0009']);
+        $fake = $this->advisoryFake($dir, [], 1, $gateRuns);
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), $editor, new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertSame([StepResult::APPLIED], $this->statuses($report));
+        self::assertSame([], $editor->temporaryUnblocks($dir));
+        $all = implode("\n", $report->results[0]->messages);
+        self::assertStringContainsString("Removed Booster's temporary advisory unblock for laravel/framework, nesbot/carbon", $all);
+    }
+
+    public function test_the_final_target_fails_when_one_of_two_unblocks_cannot_be_cleared(): void
+    {
+        [$dir, $plan] = $this->laravelPlan($this->copyExample('laravel-blade'));
+        $editor = new ComposerEditor();
+        $editor->advisoryUnblock($dir, 'laravel/framework', '^13.0', ['PKSA-2026-0001']);
+        $editor->advisoryUnblock($dir, 'nesbot/carbon', '^2.67', ['PKSA-2026-0009']);
+        // Without its ignore, carbon is refused again however many times the gate asks.
+        $fake = $this->advisoryFake($dir, ['nesbot/carbon' => ['^2.67', self::CARBON_REFUSAL]], 1, $gateRuns, 'nesbot/carbon');
+        $executor = new HopExecutor(new RectorRunner($fake, '/fake/rector'), $editor, new TargetImageRunner($fake), $fake);
+
+        $report = $executor->execute($plan, new RunOptions());
+
+        self::assertSame([StepResult::GATE_FAILED], $this->statuses($report));
+        self::assertSame(['laravel/framework', 'nesbot/carbon'], $editor->temporaryUnblocks($dir));
+    }
 }
