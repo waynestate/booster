@@ -1,5 +1,5 @@
 /*!
- * WayneUI 2.0.8: Wayne State University design system
+ * WayneUI 2.1.0: Wayne State University design system
  *
  * Self-contained: this file plus ./fonts, ./marks and ./icons.svg need no
  * network access and no build step. Link it and write HTML.
@@ -472,6 +472,46 @@
 
 
 /* ======================================================================
+   form-reset.css: @layer wsu.base.base
+   ====================================================================== */
+
+@layer wsu.base.base {
+  /**
+   * Form controls take the page's font and text color.
+   *
+   * On its own, in Tailwind's `base` layer, because it needs the opposite
+   * outcome to everything in base.css. The rest of the system sits above a
+   * framework's layers so that it wins, which is what keeps WayneUI's focus ring
+   * over daisyUI's own (see daisy.css). daisyUI and shadcn-vue components built
+   * on a native `button`, `input`, `select` or `textarea` set their own
+   * `color` and `font-weight` inside a layer, and a `color: inherit` that
+   * outranks that layer leaves a filled daisyUI button with the page's text on
+   * the brand green: 2.01:1 in light for btn-primary, 1.00:1 for btn-neutral.
+   *
+   * The layer is not named in this file. index.css imports it with
+   * `layer(base)`, the name Tailwind declares for its own preflight, and puts
+   * `base` first in its order, so a daisyUI or shadcn-vue control's own color
+   * wins, a `.wsu-btn` wins, and a bare `<button>` still inherits the page's
+   * text color instead of the browser default. build.mjs nests it as
+   * `wsu.base.base` in dist/wayne-ui.css, the bottom of the same order.
+   *
+   * It must never move into `wsu.base`. It was an `@layer base` block inside
+   * base.css until base.css was itself imported with `layer(wsu.base)`, which
+   * turned it into `wsu.base.base`: above Tailwind's utilities, and above every
+   * daisyUI control. build.mjs fails if index.css imports it anywhere else.
+   */
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+}
+
+
+/* ======================================================================
    base.css: @layer wsu.base
    ====================================================================== */
 
@@ -565,39 +605,8 @@
     display: none;
   }
 
-  /**
-   * Wrapped in Tailwind's own `base` layer, by name, rather than left unlayered
-   * like the rest of this file.
-   *
-   * Every other rule here is deliberately unlayered so it beats anything a
-   * framework adapter ships in a layer, which is what makes WayneUI's focus ring
-   * win over daisyUI's own further down this cascade (see daisy.css). This one
-   * rule needs the opposite outcome: daisyUI and shadcn-vue components built on
-   * a native `button`, `input`, `select` or `textarea` set their own `color` and
-   * `font-weight` inside a layer, and an unlayered `color: inherit` here always
-   * outranks a layered declaration regardless of specificity or source order, so
-   * it was winning against every filled daisy control and leaving its text at
-   * or below 2:1 contrast. `@layer base` names the same layer Tailwind itself
-   * declares (`@layer theme, base, components, utilities`) for its own preflight,
-   * so this reset takes that layer's place in the order Tailwind already
-   * established rather than inventing a new one: still above the user-agent
-   * stylesheet, still below `components` and `utilities`, so a daisy or shadcn
-   * control's own layered color wins, and a bare `<button>` with no framework
-   * present still inherits the page's text color instead of the browser
-   * default. Where no bundler ever sees this file (`dist/wayne-ui.css`), the
-   * build wraps the whole file one layer deeper (`wsu.base`); nesting a named
-   * layer inside another is valid CSS and this rule keeps the same relative
-   * position there too.
-   */
-  @layer base {
-    input,
-    button,
-    textarea,
-    select {
-      font: inherit;
-      color: inherit;
-    }
-  }
+  /* The form control reset (font and color inherit) is in form-reset.css, because
+     it belongs to Tailwind's `base` layer and the rest of this file does not. */
 
   /* Long words and URLs must not force horizontal scrolling at 320px (1.4.10). */
   p,
@@ -1572,6 +1581,21 @@
     font-weight: var(--wsu-font-weight-bold);
     text-align: start;
     color: var(--wsu-text);
+  }
+
+  /**
+   * A caption that is visually hidden stays a one pixel box.
+   *
+   * `.wsu-table caption` outranks `.wsu-sr-only` on specificity, so the padding
+   * above used to win against the utility's `padding: 0`. The caption was then a
+   * 33 by 25 pixel box clipped to nothing, which still hid the text, but as an
+   * ordinary clipped container rather than as the visually hidden idiom: anything
+   * measuring content loss (1.4.4, 1.4.12) saw a container cutting off its own
+   * text and reported it, correctly, as lost. Measured on the showcase home page
+   * at 200% and 400% zoom.
+   */
+  .wsu-table caption.wsu-sr-only {
+    padding: 0;
   }
 
   .wsu-table th,
@@ -4056,10 +4080,28 @@
     flex-shrink: 0;
   }
 
+  /**
+   * The bar's own navigation wraps rather than running off the bar.
+   *
+   * Same reasoning as `.wsu-app-bar__inner`: a single-line flex row cannot shrink
+   * below the sum of its items, so a nav that no longer fits overflows, and the
+   * sticky bar takes the whole document's horizontal scrolling with it. The
+   * medium breakpoint is where it bites. At 768px the showcase's six items fill
+   * the bar's second line with a few pixels to spare, and the WCAG 1.4.12 text
+   * spacing override (wider letters and words) pushed the last item and the
+   * trailing controls 31 to 48px past the viewport on every page.
+   *
+   * Wrapping keeps every item visible and in reading order, as a second row of
+   * the same pills. When the items fit, which is every bar at its normal spacing,
+   * nothing changes. (The showcase's six items fit at 768px since the glyphs
+   * stand down below 64rem; see the rule after `.wsu-app-bar__item-icon`.)
+   */
   .wsu-app-bar__nav {
     display: none;
+    flex-wrap: wrap;
     gap: var(--wsu-space-1);
     align-items: center;
+    min-inline-size: 0;
   }
 
   @media (min-width: 48rem) {
@@ -4113,6 +4155,35 @@
   .wsu-app-bar__item:hover .wsu-app-bar__item-icon,
   .wsu-app-bar__item[aria-current='page'] .wsu-app-bar__item-icon {
     opacity: 1;
+  }
+
+  /**
+   * Between the medium and large breakpoints, items keep their words and drop
+   * their glyphs.
+   *
+   * The nav appears at 48rem, which is exactly where the bar has the least room
+   * it will ever have for it. A glyph and its gap cost about 24px per item, so on
+   * a bar with six labelled items the glyphs alone were what pushed the row past
+   * a 768px window. The bar then wrapped wherever it happened to run out: the
+   * brand alone on a tall green first line with the nav beneath it, or, a little
+   * wider, everything on one line except the theme toggle, stranded on a second
+   * line of its own. Neither was a layout anyone chose.
+   *
+   * Dropping the glyphs is the cut that loses nothing. They are decorative (the
+   * label is the item's name, and every path renders the glyph aria-hidden), so
+   * the accessible names, the tab order and the reading order are untouched, and
+   * the current item is still the seated pill at black weight. From 64rem there is
+   * room again and the glyphs come back.
+   *
+   * Targets `.wsu-icon` rather than `.wsu-app-bar__item-icon` so that markup
+   * without the item class, a hand-written page for one, still behaves. An item
+   * that is nothing but a glyph (its name in `.wsu-sr-only` text or
+   * `aria-label`) keeps it, since hiding that would leave an empty pill.
+   */
+  @media (min-width: 48rem) and (max-width: 63.999rem) {
+    .wsu-app-bar__item:not([aria-label], :has(.wsu-sr-only)) > .wsu-icon {
+      display: none;
+    }
   }
 
   /**
