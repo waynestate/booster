@@ -8,8 +8,8 @@
 <meta name="description" content="The silent changes between versions that Rector does not rewrite, one block per hop.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="behaviour-changes.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -63,11 +63,11 @@ must equal after, and how to measure it. When a matched entry has one, the block
 under the same step, one <code>[ ]</code> row per entry, so you can write down the before value now and compare it after the
 hop. The field is optional; entries without it print exactly as before.</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;parity&quot;: {
-    &quot;what&quot;: &quot;How long a flashed toast stays open&quot;,
-    &quot;before&quot;: &quot;The timer value the app sets today (SWEET_ALERT_TIMER in .env or 'timer' in config/sweetalert.php)&quot;,
-    &quot;after&quot;: &quot;SWEET_ALERT_TOAST_AUTO_CLOSE (or 'toast.auto_close') must equal that value&quot;,
-    &quot;how&quot;: &quot;Fire a toast and time it with a stopwatch&quot;
+  <span class="hl-property">&quot;parity&quot;</span>: {
+    <span class="hl-property">&quot;what&quot;</span>: <span class="hl-string">&quot;How long a flashed toast stays open&quot;</span>,
+    <span class="hl-property">&quot;before&quot;</span>: <span class="hl-string">&quot;The timer value the app sets today (SWEET_ALERT_TIMER in .env or 'timer' in config/sweetalert.php)&quot;</span>,
+    <span class="hl-property">&quot;after&quot;</span>: <span class="hl-string">&quot;SWEET_ALERT_TOAST_AUTO_CLOSE (or 'toast.auto_close') must equal that value&quot;</span>,
+    <span class="hl-property">&quot;how&quot;</span>: <span class="hl-string">&quot;Fire a toast and time it with a stopwatch&quot;</span>
   }
 }
 </code></pre>
@@ -76,13 +76,13 @@ hop. The field is optional; entries without it print exactly as before.</p>
 (<code>detect</code>: a <code>function</code>, <code>method</code>, <code>class</code>, a class instantiated with <code>new</code> (or its <code>::connect()</code> factory), <code>property</code>, string <code>token</code>, blade snippet, config <code>file</code> and <code>key</code>,
 composer <code>package</code>, or <code>always</code>), and a <code>source</code> link that confirms the change:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;id&quot;: &quot;laravel-11-config-key&quot;,
-  &quot;hop&quot;: &quot;laravel-10-to-11&quot;,
-  &quot;detect&quot;: { &quot;kind&quot;: &quot;config&quot;, &quot;file&quot;: &quot;config/app.php&quot;, &quot;key&quot;: &quot;cipher&quot; },
-  &quot;label&quot;: &quot;Config key needed&quot;,
-  &quot;keep_old&quot;: null,
-  &quot;check&quot;: &quot;Add the key.&quot;,
-  &quot;source&quot;: &quot;https://laravel.com/docs/11.x/upgrading&quot;
+  <span class="hl-property">&quot;id&quot;</span>: <span class="hl-string">&quot;laravel-11-config-key&quot;</span>,
+  <span class="hl-property">&quot;hop&quot;</span>: <span class="hl-string">&quot;laravel-10-to-11&quot;</span>,
+  <span class="hl-property">&quot;detect&quot;</span>: { <span class="hl-property">&quot;kind&quot;</span>: <span class="hl-string">&quot;config&quot;</span>, <span class="hl-property">&quot;file&quot;</span>: <span class="hl-string">&quot;config/app.php&quot;</span>, <span class="hl-property">&quot;key&quot;</span>: <span class="hl-string">&quot;cipher&quot;</span> },
+  <span class="hl-property">&quot;label&quot;</span>: <span class="hl-string">&quot;Config key needed&quot;</span>,
+  <span class="hl-property">&quot;keep_old&quot;</span>: <span class="hl-constant">null</span>,
+  <span class="hl-property">&quot;check&quot;</span>: <span class="hl-string">&quot;Add the key.&quot;</span>,
+  <span class="hl-property">&quot;source&quot;</span>: <span class="hl-string">&quot;https://laravel.com/docs/11.x/upgrading&quot;</span>
 }
 </code></pre>
 <p>Only confirmed changes ship, each with its source link, and at most three <code>always</code> rows per release, so the block

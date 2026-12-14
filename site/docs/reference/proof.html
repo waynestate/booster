@@ -8,8 +8,8 @@
 <meta name="description" content="Proof runs against real Wayne State applications are on the private site proof.apps.wayne.edu/booster behind a Wayne State employee sign-in; the Real output page is public.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="proof.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -118,8 +118,8 @@
 <p>Without a fresh run, the repository itself shows two things. The Real output page is captured from the real tool on each example app, and the captures are committed under <code>site/proof-data/</code> as <code>*.plan.txt</code> and <code>*.run.txt</code> for the six example apps: <code>laravel-blade</code>, <code>laravel-blade-vue</code>, <code>laravel-inertia-vue</code>, <code>laravel-wayne-cas</code>, <code>raw-php</code> and <code>vue-spa</code>. The two written-up runs against real Wayne State applications are already described below in <a href="#proof-against-real-wayne-state-applications">Proof against real Wayne State applications</a>. This page carries no date, commit or count, because none of them is measured here; the Last run table says the same.</p>
 <h2 id="the-real-output-page">The Real output <span class="docs-heading-tail"><span>page</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-real-output-page">#</a></span></h2>
 <p>The <a rel="noopener" href="https://booster.apps.wayne.edu/proof.html">Real output page</a> is public. It shows <code>booster plan</code> and <code>booster run --dry-run</code> on each example app, captured from the real tool. To refresh it:</p>
-<pre tabindex="0"><code>composer proof:capture
-composer proof
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> proof:capture
+<span class="hl-function">composer</span> proof
 </code></pre>
 <p><code>composer proof:capture</code> re-runs Booster on every example app and re-captures <code>site/proof-data/</code>; it needs Docker. <code>composer proof</code> rebuilds <code>site/proof.html</code> from the capture. <code>composer ci</code> runs <code>php bin/build-proof.php --check</code> and fails on a stale page or a version mismatch with <code>site/proof-data/meta.json</code>.</p>
 <h2 id="proof-against-real-wayne-state-applications">Proof against real Wayne State <span class="docs-heading-tail"><span>applications</span><a class="docs-heading-link" aria-label="Link to this section" href="#proof-against-real-wayne-state-applications">#</a></span></h2>
@@ -144,11 +144,11 @@ composer proof
 </ul>
 <h2 id="run-it-on-your-own-repositories">Run it on your own <span class="docs-heading-tail"><span>repositories</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-your-own-repositories">#</a></span></h2>
 <p>On a clone of this repository, <code>composer ci</code> runs every check in the Last run table, and <code>composer proof:capture</code> plus <code>composer proof</code> re-capture and rebuild the Real output page (both need Docker). To see what Booster would do to one of your applications, point it at the app's folder:</p>
-<div class="docs-tabs" data-tabs="linux / macos|windows"><div class="docs-tabs__panel" data-tab-label="Linux / macOS"><p class="docs-tabs__label">Linux / macOS</p><pre tabindex="0"><code class="language-sh">composer ci
-composer proof:capture
-composer proof
-php bin/booster plan --path=/path/to/app
-php bin/booster run --path=/path/to/app --dry-run
+<div class="docs-tabs" data-tabs="linux / macos|windows"><div class="docs-tabs__panel" data-tab-label="Linux / macOS"><p class="docs-tabs__label">Linux / macOS</p><pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> ci
+<span class="hl-function">composer</span> proof:capture
+<span class="hl-function">composer</span> proof
+<span class="hl-function">php</span> bin/booster plan <span class="hl-attribute">--path=/path/to/app</span>
+<span class="hl-function">php</span> bin/booster run <span class="hl-attribute">--path=/path/to/app --dry-run</span>
 </code></pre></div>
 <div class="docs-tabs__panel" data-tab-label="Windows"><p class="docs-tabs__label">Windows</p><pre tabindex="0"><code class="language-powershell">composer ci
 composer proof:capture

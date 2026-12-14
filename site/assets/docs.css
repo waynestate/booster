@@ -37,6 +37,16 @@
   /* The strip a code block opens with (docs.js): Copy sits in it, so code starts below the button. */
   --dk-copy-band: 2.75rem;
   --dk-copy-size: 30px;
+  /* Syntax colors, as light-dark() pairs: the first reads on a light code ground, the second on a dark one, and
+     the code block's own color-scheme picks (see "Syntax colors" below). WayneUI's brand pair inverts between
+     the two, green keywords and gold strings on paper, gold keywords and green strings on a slab. */
+  --dk-hl-comment: light-dark(var(--wsu-neutral-600, #52525b), var(--wsu-green-100, #9ebbb6));
+  --dk-hl-keyword: light-dark(var(--wsu-green-400, #0c5449), var(--wsu-gold-300, #ffd65c));
+  --dk-hl-string: light-dark(var(--wsu-gold-950, #634d00), var(--wsu-functional-success-light, #8fe0ae));
+  --dk-hl-constant: light-dark(var(--wsu-functional-nonproduction-dark, #8b2145), var(--wsu-functional-nonproduction-light, #f5a3b8));
+  --dk-hl-function: light-dark(var(--wsu-functional-info-dark, #0e5a7d), var(--wsu-functional-info-light, #8cc8e8));
+  --dk-hl-inserted: light-dark(var(--wsu-functional-success-dark, #0f5132), var(--wsu-functional-success-light, #8fe0ae));
+  --dk-hl-deleted: light-dark(var(--wsu-functional-danger-dark, #9b1c2e), var(--wsu-functional-danger-light, #ffb4ab));
 }
 
 /* Dark fallbacks for the color aliases, in the same order WayneUI resolves them. */
@@ -419,6 +429,50 @@
 .docs-article pre code {
   background: none;
   padding: 0;
+}
+
+/* Syntax colors. The builder wraps each token of a tagged block in an hl-* span (DocsHighlight in
+ * bin/docs-site.php); untagged blocks and unknown languages carry no spans and keep the block's own ink.
+ * Each color is a light-dark() pair resolved by the block's color-scheme, which follows the page theme, so a
+ * theme that sets code on a dark slab under a light page says so once, with color-scheme: dark on its pre, and
+ * the slab set follows. Every pair clears 4.5:1 on the stack's code grounds. Meaning never rides on color
+ * alone: comments are italic, and a diff line keeps its + or - in the text. Variables stay in the block's ink
+ * (a theme may color .hl-variable), so the palette stays five hues and a muted comment tone (grey on paper,
+ * sage on a slab, where WayneUI's neutral grey falls short of 4.5:1 on the stack's lighter slabs). */
+.docs-article pre .hl-comment {
+  color: var(--dk-hl-comment);
+  font-style: italic;
+}
+
+.docs-article pre :is(.hl-keyword, .hl-tag, .hl-property) {
+  color: var(--dk-hl-keyword);
+}
+
+.docs-article pre .hl-string {
+  color: var(--dk-hl-string);
+}
+
+.docs-article pre :is(.hl-constant, .hl-attribute) {
+  color: var(--dk-hl-constant);
+}
+
+.docs-article pre :is(.hl-function, .hl-type, .hl-meta) {
+  color: var(--dk-hl-function);
+}
+
+.docs-article pre .hl-inserted {
+  color: var(--dk-hl-inserted);
+}
+
+.docs-article pre .hl-deleted {
+  color: var(--dk-hl-deleted);
+}
+
+/* Paper is light: a printed block takes the light set whatever slab it wears on screen. */
+@media print {
+  .docs-article pre {
+    color-scheme: light !important;
+  }
 }
 
 .docs-callout {

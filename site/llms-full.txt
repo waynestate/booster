@@ -1649,6 +1649,8 @@ All notable changes to Booster are recorded here. The format follows Keep a Chan
 
 ### \[Unreleased\] [#](https://booster.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 43 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.
+
 ### \[1.24.5\] - 2026-12-13 [#](https://booster.apps.wayne.edu/docs/changelog.html#1-24-5-2026-12-13)
 
 The PHP 7.4 to 8.0 hop runs again on apps whose vendor code carries PHPStan type aliases, and PHPStan stays on the line Rector was verified with.
@@ -2379,13 +2381,13 @@ Checks: `composer ci` (the same command runs on GitLab and GitHub).
 
 Development happens on git.wayne.edu (the canonical repository); this GitHub repository is a read-only push mirror of it. Changes land on git.wayne.edu first.
 
-```
+```sh
 composer ci
 ```
 
 runs `composer validate --strict`, PHPUnit, Pint, PHPStan (Pinstripe's raw preset, inlined; `waynestate/pinstripe` ships with Booster and supplies the preset the advisory scan uses), `composer audit`, the hop data check, the agent-ready check, the Real output page check (`bin/build-proof.php --check`) and the docs site check (`composer docs:check`). Nothing needs PHP on the host:
 
-```
+```sh
 docker run --rm -v "${PWD}:/app" -w /app composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 sh -c "composer install --no-interaction && composer ci"
 ```
 
@@ -2491,7 +2493,7 @@ The hop is opt-in, and it is always the last step of a plan. It needs:
 - **A usable replay.** `booster-replay.json` with no todo items left, and a baseline that is not one redirect everywhere or all errors. Draft it with `booster replay init`; [the replay gate](https://booster.apps.wayne.edu/docs/guides/replay-gate.html) has the details. The replay is the only thing that can say a moved page still answers the same, so there is no strangler without it.
 - **No LTI.** SESAME has no LTI driver yet, so an LTI tool's Laravel half could not sign anyone in.
 
-```
+```sh
 booster plan --path=../my-app --to-laravel
 ```
 
@@ -2499,7 +2501,7 @@ A bare `--to-laravel` (no major) is the opt-in; `--to-laravel=13` still only set
 
 ### Run 1: Step 0 and the mount [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#run-1-step-0-and-the-mount)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay
 ```
 
@@ -2514,7 +2516,7 @@ Commit run 1, then deploy it together with the one Citadel change it needs: the 
 
 ### Later runs: one unit at a time [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#later-runs-one-unit-at-a-time)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --moves 1
 booster run --path=../my-app --only slim-to-laravel --replay --route "GET /users/{id}"
 ```
@@ -2537,7 +2539,7 @@ After Step 0 on an app with a form sign-in, `src/Sesame/UserResolver.php` looks 
 
 When a unit uses something Booster cannot translate exactly, it refuses that unit, names the file and line, and moves on to the next one. Port it by hand in the Laravel half (`routes/web.php` and a controller), then flip it:
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --hand --route "FORM /articles/add"
 ```
 
@@ -2545,7 +2547,7 @@ Booster checks that `php artisan route:list` has every method of the unit at its
 
 ### Finish [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#finish)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --finish
 ```
 
@@ -2586,7 +2588,7 @@ Booster 1.20 takes a CakePHP 4 app to CakePHP 5.4 and a Slim 3 app to Slim 4.15,
 
 CakePHP and Slim are being phased out at WSU (D-124): these hops keep existing apps supported; new apps start on raw PHP or Laravel (Sourdough or WELD).
 
-```
+```sh
 composer create-project waynestate/booster booster ^1.0
 cd booster
 php bin/booster detect --path=../my-app
@@ -2598,7 +2600,7 @@ php bin/booster run    --path=../my-app --replay --to-php 8.5
 
 **Point Booster at the folder with `composer.json`.** Plenty of Slim apps keep it under `src/`, next to the code, not at the repository root. Booster reads the framework from that file and refuses a hop without it, so give it that folder:
 
-```
+```sh
 php bin/booster plan --path=../my-app/src --to-php 8.5
 ```
 
@@ -2930,7 +2932,7 @@ For an Inertia/Vue app, each Laravel hop also raises the Inertia constraints the
 
 `bin/refresh-hop-data.php` rewrites the file from the public feeds (Packagist for PHPUnit and Laravel, endoflife.date for Laravel's supported PHP ranges, npm for the Vite packages) plus CREED's policy for what counts as supported:
 
-```
+```sh
 php bin/refresh-hop-data.php             # fetch the feeds, rewrite the file, print what changed
 php bin/refresh-hop-data.php --check     # offline CI check: validate the shape, then compare the frozen feeds
 php bin/refresh-hop-data.php --online    # compare against the live feeds without writing the file
@@ -2947,7 +2949,7 @@ Source: https://booster.apps.wayne.edu/docs/guides/quick-start.html
 
 This page runs Booster on an app for the first time. Next: [What a hop does](https://booster.apps.wayne.edu/docs/guides/hops.html) for what each step does.
 
-```
+```sh
 booster detect --path=../my-app        # which of the five permutations, and which versions
 booster plan   --path=../my-app        # the ordered hops to a supported version
 booster scan   --path=../my-app --php=<target>   # what will break on that newer PHP; advisory, changes nothing
@@ -3003,7 +3005,7 @@ Want less than the whole climb (we will not judge, it is a long way up)?
 
 The one-command form for a forced image upgrade:
 
-```
+```sh
 booster run --path=../my-app --goal=php-74-to-84
 ```
 
@@ -3611,13 +3613,13 @@ It works for all five permutations of the stack: raw PHP, raw PHP with a Vue SPA
 
 Two one-liners get Booster onto your machine:
 
-```
+```sh
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 ```
 
 or, from Packagist:
 
-```
+```sh
 composer create-project waynestate/booster booster ^1.0
 ```
 
@@ -3683,7 +3685,7 @@ Run Booster from inside the app you want to upgrade: `--path` defaults to `.`, s
 
 ### Single file (PHAR) [#](https://booster.apps.wayne.edu/docs/install.html#single-file-phar)
 
-```
+```sh
 mkdir -p ~/bin
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl -L -o ~/bin/booster.phar.sha256 https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -3702,7 +3704,7 @@ The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`
 
 On Windows PowerShell, the same single file (`curl.exe` ships with Windows 10 and 11):
 
-```
+```powershell
 New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
 curl.exe -L -o "$HOME\bin\booster.phar" https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl.exe -L -o "$HOME\bin\booster.phar.sha256" https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -3717,13 +3719,13 @@ booster run
 
 ### Linux, macOS and WSL (Ubuntu): clone it [#](https://booster.apps.wayne.edu/docs/install.html#linux-macos-and-wsl-ubuntu-clone-it)
 
-```
+```sh
 sudo apt install php-cli php-xml php-mbstring php-zip php-curl unzip git composer
 ```
 
 Ubuntu splits the XML extension out of `php-cli`, and Composer's dev dependencies need it: when Composer says "ext-dom is missing", run the line above. On macOS: `brew install php composer git`. Ubuntu 22.04 ships PHP 8.1, too old for Booster: add the [ondrej/php PPA](https://launchpad.net/+ppas?field.name=php&field.status=active) or use the Docker route below. Then:
 
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster && composer install
 bin/booster --version
@@ -3731,7 +3733,7 @@ bin/booster --version
 
 Run Booster from its own folder with `--path` pointing at the app; never clone Booster inside an app:
 
-```
+```sh
 bin/booster plan --path=/path/to/your-app
 ```
 
@@ -3748,7 +3750,7 @@ php bin\booster plan --path=..\my-app
 
 ### Docker only, no PHP (Windows or any OS) [#](https://booster.apps.wayne.edu/docs/install.html#docker-only-no-php-windows-or-any-os)
 
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster
 docker run --rm -v "${PWD}:/booster" -w /booster composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 composer install --no-interaction
@@ -3771,13 +3773,13 @@ You can also build it from any commit, with the script for your OS (both need Do
 
 Windows (PowerShell):
 
-```
+```powershell
 .\scripts\build-phar.ps1
 ```
 
 Linux / macOS:
 
-```
+```sh
 scripts/build-phar.sh
 ```
 
@@ -3791,7 +3793,7 @@ After any command, Booster prints one line to standard error when a newer stable
 
 The check asks Packagist at most once a day and caches its answer in your user cache folder, so an offline machine is not slowed down. It never changes a command's output or exit code. It is skipped on CI, with `--quiet`, and with `WAYNE_NO_UPDATE_CHECK=1`:
 
-```
+```sh
 export WAYNE_NO_UPDATE_CHECK=1
 ```
 
@@ -3836,7 +3838,7 @@ Two things hold for every recipe:
 
 You want to know what the app is on and what moving it would take, before anything changes.
 
-```
+```sh
 booster detect --path=../my-app
 booster plan   --path=../my-app
 booster plan   --path=../my-app --format=json
@@ -3850,7 +3852,7 @@ Not for: finding what will break on a given PHP. That is `booster scan --php=<ta
 
 You want the newest PHP and Laravel CREED's policy supports, and you are happy to take it a hop at a time.
 
-```
+```sh
 booster run --path=../my-app
 ```
 
@@ -3862,7 +3864,7 @@ Not for: an app with no tests and no one to click through it afterward. The gate
 
 You want PHP 8.4, say, and you would rather not change anything else.
 
-```
+```sh
 booster run --path=../my-app --to-php=8.4
 booster run --path=../my-app --goal=php-74-to-84
 ```
@@ -3874,7 +3876,7 @@ What happens depends on the app:
 - **No framework:** you get the PHP hops from the current minor to the target, plus a PHPUnit step wherever PHP allows one. Nothing else moves.
 - **Laravel app:** passing only `--to-php` does not freeze Laravel. The Laravel target still defaults to the newest the policy supports, so Booster plans the Laravel hops too, or stops with an error such as "Laravel 13 does not run on PHP 8.2" when that newest Laravel cannot run on the PHP you asked for. Without `--to-php`, Booster picks the newest PHP both the policy and the target Laravel support. To move PHP and leave Laravel alone, name the Laravel you are on:
 
-```
+```sh
 booster run --path=../my-app --to-php=8.3 --to-laravel=10
 ```
 
@@ -3884,7 +3886,7 @@ Not for: getting a Laravel app current. Laravel and PHP limit each other, so the
 
 ### 4. Reach a specific Laravel major [#](https://booster.apps.wayne.edu/docs/recipes.html#4-reach-a-specific-laravel-major)
 
-```
+```sh
 booster plan --path=../my-app --to-laravel=12
 booster run  --path=../my-app --to-laravel=12
 ```
@@ -3897,7 +3899,7 @@ Not for: stopping at a Laravel major that is past security support as a destinat
 
 You want each hop as its own commit, so a reviewer reads one diff at a time.
 
-```
+```sh
 booster plan --path=../my-app                  # note the id of hop 1
 booster run  --path=../my-app --only=<hop id>  # run that one hop
 git -C ../my-app diff                          # review it
@@ -3910,7 +3912,7 @@ Not for: hops that depend on each other more than you expect. Hops are ordered f
 
 ### 6. Preview without changing anything [#](https://booster.apps.wayne.edu/docs/recipes.html#6-preview-without-changing-anything)
 
-```
+```sh
 booster run --path=../my-app --dry-run
 ```
 
@@ -3922,14 +3924,14 @@ Not for: proving the app still works. A preview never runs your tests.
 
 Node front-end hops (the Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, the Vue steps and Inertia 3) are in the plan only when you pass no target at all. Two ways to leave them out:
 
-```
+```sh
 booster run --path=../my-app --to-php=8.5          # any target drops them, with a warning
 booster run --path=../my-app --skip=mix-to-vite    # or drop them by id
 ```
 
 `plan` lists the left-out ids in its warning. To keep them while passing a target, add `--with-node`:
 
-```
+```sh
 booster run --path=../my-app --to-php=8.5 --with-node
 ```
 
@@ -3937,7 +3939,7 @@ The ids are `node-pin-24`, `mix-to-vite`, `vite-major`, `tailwind-3-to-4`, `type
 
 To pin the Node your server runs rather than the newest one, name the major with `--node`. It implies `--with-node`:
 
-```
+```sh
 booster run --path=../my-app --to-php=8.5 --node=22
 ```
 
@@ -3947,7 +3949,7 @@ Not for: skipping the Node hops and then keeping a Mix build around forever. Tha
 
 ### 8. Skip a hop you will do by hand [#](https://booster.apps.wayne.edu/docs/recipes.html#8-skip-a-hop-you-will-do-by-hand)
 
-```
+```sh
 booster run --path=../my-app --skip=<hop id>
 ```
 
@@ -3959,7 +3961,7 @@ Not for: skipping to dodge a red gate. Fix the cause, or use recipe 14.
 
 A hop that would change more than 200 files stops to ask you first. In a terminal you see the per-rule summary and a prompt; with `--no-interaction`, in CI, or with `--format=json`, the run stops at that hop instead of asking nobody.
 
-```
+```sh
 booster run --path=../my-app --max-changes=500   # apply a hop up to 500 files, no prompt
 booster run --path=../my-app --max-changes=0     # no limit
 booster run --path=../my-app --memory-limit=4G   # more memory for Rector (default 2G, -1 for none)
@@ -3973,7 +3975,7 @@ Not for: lifting the limit everywhere to make the prompt go away. The prompt is 
 
 The gate is your app's tests, run in the target PHP's Docker image after every hop. Options for every kind of app:
 
-```
+```sh
 booster run --path=../my-app --allow-failing-baseline
 booster run --path=../my-app --test-command="vendor/bin/phpunit tests/Unit"
 booster run --path=../my-app --test-env=DB_CONNECTION=sqlite --test-env=APP_ENV=testing
@@ -3995,7 +3997,7 @@ Not for: `--skip-gate` on a real upgrade. The gate is how you learn which hop br
 
 ### 11. Offline, or a dirty working copy [#](https://booster.apps.wayne.edu/docs/recipes.html#11-offline-or-a-dirty-working-copy)
 
-```
+```sh
 booster plan --path=../my-app --no-package-check
 booster run  --path=../my-app --allow-dirty
 ```
@@ -4008,7 +4010,7 @@ Not for: running on an app that is not in git at all. Booster wants the change t
 
 Both moves are opt-in:
 
-```
+```sh
 booster plan --path=../my-app --sesame
 booster plan --path=../my-app --wayneui
 booster run  --path=../my-app --sesame --wayneui
@@ -4024,7 +4026,7 @@ An app that still signs people in through the old Wayne Auth service in its own 
 
 ### 13. Plan for a future date, or a different policy [#](https://booster.apps.wayne.edu/docs/recipes.html#13-plan-for-a-future-date-or-a-different-policy)
 
-```
+```sh
 booster plan --path=../my-app --today=2027-06-01
 booster plan --path=../my-app --policy=/path/to/policy.json
 ```
@@ -4304,7 +4306,7 @@ Every Sourdough app requires Playbook from a private https repository on git.way
 
 The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times. Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gate reads from. It is off by default: unset, nothing is mounted and the gate behaves exactly as before.
 
-```
+```sh
 export BOOSTER_COMPOSER_CACHE=stack-composer-cache        # a Docker volume, the one the WSU stack already uses
 export BOOSTER_COMPOSER_CACHE=~/.cache/booster-composer   # or a folder on your machine
 ```
@@ -4317,7 +4319,7 @@ In PowerShell: `$env:BOOSTER_COMPOSER_CACHE = "stack-composer-cache"`.
 
 The Node containers (the build gate's `npm ci` and `npm run build`, and the front-end hops' own npm steps) take `BOOSTER_NPM_CACHE` the same way, mounted at `/root/.npm`, npm's cache folder for the container's root user:
 
-```
+```sh
 export BOOSTER_NPM_CACHE=stack-npm-cache              # a Docker volume, the one the WSU stack already uses
 export BOOSTER_NPM_CACHE=~/.cache/booster-npm         # or a folder on your machine
 ```
@@ -4459,7 +4461,7 @@ Without a fresh run, the repository itself shows two things. The Real output pag
 
 The [Real output page](https://booster.apps.wayne.edu/proof.html) is public. It shows `booster plan` and `booster run --dry-run` on each example app, captured from the real tool. To refresh it:
 
-```
+```sh
 composer proof:capture
 composer proof
 ```
@@ -4810,7 +4812,7 @@ Released 2026-11-09. The stack sweep: the `cas-to-sesame` hop writes `waynestate
 
 An app that ran the `cas-to-sesame` hop on Booster 1.13.0 or earlier stays on the SESAME line that Booster wrote: `waynestate/sesame:^0.6` from Booster 1.12.0 and 1.13.0, `^0.5` from 1.11.0, `^0.4` from 1.9.0 and 1.10.0, and `^0.3` from 1.6.0 to 1.8.0. SESAME is below 1.0, so a caret stops at the next minor: `composer update` never takes 0.7.0 on its own. A newer Booster does not plan the hop again either, because the app no longer requires `cit-web-infra/wayne-cas`. The move to `^0.7` is yours, and it is one line:
 
-```
+```sh
 composer require waynestate/sesame:^0.7
 ```
 

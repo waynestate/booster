@@ -8,8 +8,8 @@
 <meta name="description" content="How Booster is built, tested and released, and where its proof lives.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="checks.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -48,14 +48,14 @@
 <p>Checks: <code>composer ci</code> (the same command runs on GitLab and GitHub).</p>
 <p>Development happens on git.wayne.edu (the canonical repository); this GitHub repository is a read-only push mirror of it. Changes land on git.wayne.edu first.</p>
 <!-- docs-test: skip needs network -->
-<pre tabindex="0"><code>composer ci
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> ci
 </code></pre>
 <p>runs <code>composer validate --strict</code>, PHPUnit, Pint, PHPStan (Pinstripe's raw preset, inlined; <code>waynestate/pinstripe</code>
 ships with Booster and supplies the preset the advisory scan uses), <code>composer audit</code>, the hop data check, the
 agent-ready check, the Real output page check (<code>bin/build-proof.php --check</code>) and the docs site check
 (<code>composer docs:check</code>). Nothing needs PHP on the host:</p>
 <!-- docs-test: skip needs Docker -->
-<pre tabindex="0"><code>docker run --rm -v &quot;${PWD}:/app&quot; -w /app composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 sh -c &quot;composer install --no-interaction &amp;&amp; composer ci&quot;
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">docker</span> run <span class="hl-attribute">--rm -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">${PWD}</span><span class="hl-string">:/app&quot;</span> <span class="hl-attribute">-w</span> /app composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 sh <span class="hl-attribute">-c</span> <span class="hl-string">&quot;composer install --no-interaction &amp;&amp; composer ci&quot;</span>
 </code></pre>
 <p><code>contract/expectations.json</code> says what Booster must detect, plan and change for each example app in <code>examples/</code>;
 <code>tests/ContractTest.php</code> enforces it with the real Rector, so a Rector release that changes a hop shows up in CI.</p>

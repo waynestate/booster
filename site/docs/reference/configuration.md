@@ -39,7 +39,7 @@ Every Sourdough app requires Playbook from a private https repository on git.way
 
 The gate containers start with an empty Composer cache, so a run with five gates downloads every package five times. Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gate reads from. It is off by default: unset, nothing is mounted and the gate behaves exactly as before.
 
-```
+```sh
 export BOOSTER_COMPOSER_CACHE=stack-composer-cache        # a Docker volume, the one the WSU stack already uses
 export BOOSTER_COMPOSER_CACHE=~/.cache/booster-composer   # or a folder on your machine
 ```
@@ -52,7 +52,7 @@ In PowerShell: `$env:BOOSTER_COMPOSER_CACHE = "stack-composer-cache"`.
 
 The Node containers (the build gate's `npm ci` and `npm run build`, and the front-end hops' own npm steps) take `BOOSTER_NPM_CACHE` the same way, mounted at `/root/.npm`, npm's cache folder for the container's root user:
 
-```
+```sh
 export BOOSTER_NPM_CACHE=stack-npm-cache              # a Docker volume, the one the WSU stack already uses
 export BOOSTER_NPM_CACHE=~/.cache/booster-npm         # or a folder on your machine
 ```

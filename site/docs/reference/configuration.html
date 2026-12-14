@@ -8,8 +8,8 @@
 <meta name="description" content="The environment variables Booster reads, and where it gets the policy.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="configuration.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -127,8 +127,8 @@ on your own computer, then run again, or set <code>COMPOSER_AUTH</code>. Never p
 Set <code>BOOSTER_COMPOSER_CACHE</code> and the baseline fills a cache that every later gate reads from. It is off by default:
 unset, nothing is mounted and the gate behaves exactly as before.</p>
 <!-- docs-test: skip sets your shell's environment -->
-<pre tabindex="0"><code>export BOOSTER_COMPOSER_CACHE=stack-composer-cache        # a Docker volume, the one the WSU stack already uses
-export BOOSTER_COMPOSER_CACHE=~/.cache/booster-composer   # or a folder on your machine
+<pre tabindex="0"><code class="language-sh"><span class="hl-keyword">export</span> <span class="hl-variable">BOOSTER_COMPOSER_CACHE</span>=<span class="hl-variable">stack-composer-cache</span>        <span class="hl-comment"># a Docker volume, the one the WSU stack already uses</span>
+<span class="hl-keyword">export</span> <span class="hl-variable">BOOSTER_COMPOSER_CACHE</span>=~/.<span class="hl-variable">cache</span>/<span class="hl-variable">booster-composer</span>   <span class="hl-comment"># or a folder on your machine</span>
 </code></pre>
 <p>In PowerShell: <code>$env:BOOSTER_COMPOSER_CACHE = &quot;stack-composer-cache&quot;</code>.</p>
 <ul>
@@ -144,8 +144,8 @@ used as it is.</li>
 <p>The Node containers (the build gate's <code>npm ci</code> and <code>npm run build</code>, and the front-end hops' own npm steps) take
 <code>BOOSTER_NPM_CACHE</code> the same way, mounted at <code>/root/.npm</code>, npm's cache folder for the container's root user:</p>
 <!-- docs-test: skip sets your shell's environment -->
-<pre tabindex="0"><code>export BOOSTER_NPM_CACHE=stack-npm-cache              # a Docker volume, the one the WSU stack already uses
-export BOOSTER_NPM_CACHE=~/.cache/booster-npm         # or a folder on your machine
+<pre tabindex="0"><code class="language-sh"><span class="hl-keyword">export</span> <span class="hl-variable">BOOSTER_NPM_CACHE</span>=<span class="hl-variable">stack-npm-cache</span>              <span class="hl-comment"># a Docker volume, the one the WSU stack already uses</span>
+<span class="hl-keyword">export</span> <span class="hl-variable">BOOSTER_NPM_CACHE</span>=~/.<span class="hl-variable">cache</span>/<span class="hl-variable">booster-npm</span>         <span class="hl-comment"># or a folder on your machine</span>
 </code></pre>
 <p>The Node containers run as root, so on Linux a host folder fills with files root owns; a Docker volume keeps them out
 of your way.</p>

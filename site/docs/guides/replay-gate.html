@@ -8,8 +8,8 @@
 <meta name="description" content="Record how the app answers before an upgrade, replay the same requests after every hop, and fail the hop when an answer changes.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="replay-gate.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -61,10 +61,10 @@ line asks for just <code>--replay</code> when <code>booster-replay.json</code> i
 never a failure: the exit code is the same with or without it.</p>
 <h2 id="in-three-commands">In three <span class="docs-heading-tail"><span>commands</span><a class="docs-heading-link" aria-label="Link to this section" href="#in-three-commands">#</a></span></h2>
 <!-- docs-test: skip needs Docker, run on your own app -->
-<pre tabindex="0"><code class="language-sh">booster replay init --path=&lt;app&gt;           # draft booster-replay.json from the app's routes
-# edit booster-replay.json: fill in every &quot;todo&quot;, then delete it
-booster replay record --path=&lt;app&gt;         # optional: record once and save the answers
-booster run --path=&lt;app&gt; --replay          # record, then replay after every hop
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> replay init <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt;           <span class="hl-comment"># draft booster-replay.json from the app's routes</span>
+<span class="hl-comment"># edit booster-replay.json: fill in every &quot;todo&quot;, then delete it</span>
+<span class="hl-function">booster</span> replay record <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt;         <span class="hl-comment"># optional: record once and save the answers</span>
+<span class="hl-function">booster</span> run <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--replay</span>          <span class="hl-comment"># record, then replay after every hop</span>
 </code></pre>
 <p><code>booster run --replay</code> needs nothing else: it records the baseline on the app's current PHP before the first hop
 (right after the test baseline), so <code>replay record</code> is only for when you want to look at the answers first, keep
@@ -109,24 +109,24 @@ because a hop is supposed to change them.</p>
 <h2 id="the-request-file">The request <span class="docs-heading-tail"><span>file</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-request-file">#</a></span></h2>
 <p><code>booster-replay.json</code> sits in the app's root. Keys that start with <code>$</code> are comments. A small one:</p>
 <pre tabindex="0"><code class="language-json">{
-    &quot;version&quot;: 1,
-    &quot;serve&quot;: {
-        &quot;docroot&quot;: &quot;public&quot;,
-        &quot;front_controller&quot;: &quot;index.php&quot;,
-        &quot;setup&quot;: &quot;php replay/seed.php&quot;,
-        &quot;env&quot;: { &quot;DB_DATABASE&quot;: &quot;/tmp/app.sqlite&quot; },
-        &quot;ini&quot;: { &quot;date.timezone&quot;: &quot;UTC&quot; }
+    <span class="hl-property">&quot;version&quot;</span>: <span class="hl-constant">1</span>,
+    <span class="hl-property">&quot;serve&quot;</span>: {
+        <span class="hl-property">&quot;docroot&quot;</span>: <span class="hl-string">&quot;public&quot;</span>,
+        <span class="hl-property">&quot;front_controller&quot;</span>: <span class="hl-string">&quot;index.php&quot;</span>,
+        <span class="hl-property">&quot;setup&quot;</span>: <span class="hl-string">&quot;php replay/seed.php&quot;</span>,
+        <span class="hl-property">&quot;env&quot;</span>: { <span class="hl-property">&quot;DB_DATABASE&quot;</span>: <span class="hl-string">&quot;/tmp/app.sqlite&quot;</span> },
+        <span class="hl-property">&quot;ini&quot;</span>: { <span class="hl-property">&quot;date.timezone&quot;</span>: <span class="hl-string">&quot;UTC&quot;</span> }
     },
-    &quot;normalize&quot;: [&quot;csrf&quot;, &quot;timestamps&quot;],
-    &quot;sequences&quot;: [
+    <span class="hl-property">&quot;normalize&quot;</span>: [<span class="hl-string">&quot;csrf&quot;</span>, <span class="hl-string">&quot;timestamps&quot;</span>],
+    <span class="hl-property">&quot;sequences&quot;</span>: [
         {
-            &quot;name&quot;: &quot;save then read back&quot;,
-            &quot;requests&quot;: [
-                { &quot;name&quot;: &quot;form&quot;, &quot;path&quot;: &quot;/&quot;, &quot;capture&quot;: { &quot;token&quot;: &quot;name=\&quot;_token\&quot; value=\&quot;([^\&quot;]+)\&quot;&quot; } },
-                { &quot;name&quot;: &quot;save&quot;, &quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/notes&quot;,
-                  &quot;form&quot;: { &quot;_token&quot;: &quot;{{token}}&quot;, &quot;title&quot;: &quot;Replay note&quot; },
-                  &quot;capture&quot;: { &quot;id&quot;: &quot;Location: /notes/(\\d+)&quot; }, &quot;expect&quot;: 302 },
-                { &quot;name&quot;: &quot;read back&quot;, &quot;path&quot;: &quot;/notes/{{id}}&quot;, &quot;expect&quot;: 200 }
+            <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;save then read back&quot;</span>,
+            <span class="hl-property">&quot;requests&quot;</span>: [
+                { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;form&quot;</span>, <span class="hl-property">&quot;path&quot;</span>: <span class="hl-string">&quot;/&quot;</span>, <span class="hl-property">&quot;capture&quot;</span>: { <span class="hl-property">&quot;token&quot;</span>: <span class="hl-string">&quot;name=</span><span class="hl-constant">\&quot;</span><span class="hl-string">_token</span><span class="hl-constant">\&quot;</span><span class="hl-string"> value=</span><span class="hl-constant">\&quot;</span><span class="hl-string">([^</span><span class="hl-constant">\&quot;</span><span class="hl-string">]+)</span><span class="hl-constant">\&quot;</span><span class="hl-string">&quot;</span> } },
+                { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;save&quot;</span>, <span class="hl-property">&quot;method&quot;</span>: <span class="hl-string">&quot;POST&quot;</span>, <span class="hl-property">&quot;path&quot;</span>: <span class="hl-string">&quot;/notes&quot;</span>,
+                  <span class="hl-property">&quot;form&quot;</span>: { <span class="hl-property">&quot;_token&quot;</span>: <span class="hl-string">&quot;{{token}}&quot;</span>, <span class="hl-property">&quot;title&quot;</span>: <span class="hl-string">&quot;Replay note&quot;</span> },
+                  <span class="hl-property">&quot;capture&quot;</span>: { <span class="hl-property">&quot;id&quot;</span>: <span class="hl-string">&quot;Location: /notes/(</span><span class="hl-constant">\\</span><span class="hl-string">d+)&quot;</span> }, <span class="hl-property">&quot;expect&quot;</span>: <span class="hl-constant">302</span> },
+                { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;read back&quot;</span>, <span class="hl-property">&quot;path&quot;</span>: <span class="hl-string">&quot;/notes/{{id}}&quot;</span>, <span class="hl-property">&quot;expect&quot;</span>: <span class="hl-constant">200</span> }
             ]
         }
     ]
@@ -307,7 +307,7 @@ a plain <code>check</code> refuses to compare against such a hop:</p>
 <p>That is right when the requests changed, and wrong when only the serving did: the answers are still comparable. For
 that case <code>check</code> takes <code>--serve-changed</code>:</p>
 <!-- docs-test: skip needs Docker, run on your own app -->
-<pre tabindex="0"><code class="language-sh">booster replay check --path=&lt;app&gt; --php=8.4 --serve-changed
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> replay check <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--php=8.4 --serve-changed</span>
 </code></pre>
 <p>With the flag, Booster compares the answers as long as the requests are the ones recorded (the requests half of the
 fingerprint); a changed request still refuses the recording, with or without the flag. The change is named where the

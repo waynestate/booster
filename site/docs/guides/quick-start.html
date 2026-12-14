@@ -8,8 +8,8 @@
 <meta name="description" content="The first commands to run, and what a plan looks like.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="quick-start.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -44,12 +44,12 @@
       <article class="docs-article"><h1 id="quick-start">Quick <span class="docs-heading-tail"><span>start</span><a class="docs-heading-link" aria-label="Link to this section" href="#quick-start">#</a></span></h1>
 <p>This page runs Booster on an app for the first time. Next: <a href="hops.html">What a hop does</a> for what each step does.</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster detect --path=../my-app        # which of the five permutations, and which versions
-booster plan   --path=../my-app        # the ordered hops to a supported version
-booster scan   --path=../my-app --php=&lt;target&gt;   # what will break on that newer PHP; advisory, changes nothing
-booster run    --path=../my-app --dry-run   # the diffs Rector would make; changes nothing
-booster run    --path=../my-app        # apply the plan, one hop at a time, with a test gate
-booster init   --path=../my-app        # optional: writes playbooks for AI coding tools into the app; commit them before a real run
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> detect <span class="hl-attribute">--path=../my-app</span>        <span class="hl-comment"># which of the five permutations, and which versions</span>
+<span class="hl-function">booster</span> plan   <span class="hl-attribute">--path=../my-app</span>        <span class="hl-comment"># the ordered hops to a supported version</span>
+<span class="hl-function">booster</span> scan   <span class="hl-attribute">--path=../my-app --php=</span>&lt;<span class="hl-attribute">target</span>&gt;   <span class="hl-comment"># what will break on that newer PHP; advisory, changes nothing</span>
+<span class="hl-function">booster</span> run    <span class="hl-attribute">--path=../my-app --dry-run</span>   <span class="hl-comment"># the diffs Rector would make; changes nothing</span>
+<span class="hl-function">booster</span> run    <span class="hl-attribute">--path=../my-app</span>        <span class="hl-comment"># apply the plan, one hop at a time, with a test gate</span>
+<span class="hl-function">booster</span> init   <span class="hl-attribute">--path=../my-app</span>        <span class="hl-comment"># optional: writes playbooks for AI coding tools into the app; commit them before a real run</span>
 </code></pre>
 <p>Replace <code>&lt;target&gt;</code> with the PHP version you are heading for, for example the one <code>plan</code> shows on its last step.</p>
 <p>Install the app's packages first (<code>composer install</code> in the app). Without <code>vendor/</code>, Rector and PHPStan cannot see
@@ -108,7 +108,7 @@ warning. A real run is not affected, because its baseline installs <code>vendor/
 </ul>
 <p>The one-command form for a forced image upgrade:</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster run --path=../my-app --goal=php-74-to-84
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --goal=php-74-to-84</span>
 </code></pre>
 <p>When the app carries a <code>composer.lock</code>, <code>detect</code> also reads the PHP range the locked packages allow: the highest
 <code>require.php</code> floor and the lowest ceiling across <code>packages</code> and <code>packages-dev</code>, raised by a <code>platform-overrides.php</code>
@@ -119,7 +119,7 @@ the lock's ceiling, a second warning says that hop's gate updates the locked pac
 Without a lock, <code>composer.json</code> stays the sole source.</p>
 <p>A plan for the bundled Laravel 10 example app on PHP 8.2 looks like this (the order keeps the app on a PHP and
 Laravel pair Laravel supports at every step):</p>
-<pre tabindex="0"><code class="language-bash">booster plan --path=examples/laravel-blade --today=2026-10-29
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">booster</span> plan <span class="hl-attribute">--path=examples/laravel-blade --today=2026-10-29</span>
 </code></pre>
 <pre tabindex="0"><code class="language-output">BOOSTER plan for examples/laravel-blade
   app type: laravel-blade

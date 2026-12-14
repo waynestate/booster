@@ -8,8 +8,8 @@
 <meta name="description" content="Why Laravel hops need the app&#039;s vendor folder, and where the hop data comes from.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="laravel-and-vendor.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -60,10 +60,10 @@ ruleset for it, and a plan toward a major without one stops there with a warning
 <p><code>bin/refresh-hop-data.php</code> rewrites the file from the public feeds (Packagist for PHPUnit and Laravel, endoflife.date
 for Laravel's supported PHP ranges, npm for the Vite packages) plus CREED's policy for what counts as supported:</p>
 <!-- docs-test: skip needs network -->
-<pre tabindex="0"><code>php bin/refresh-hop-data.php             # fetch the feeds, rewrite the file, print what changed
-php bin/refresh-hop-data.php --check     # offline CI check: validate the shape, then compare the frozen feeds
-php bin/refresh-hop-data.php --online    # compare against the live feeds without writing the file
-php bin/refresh-hop-data.php --offline tests/fixtures/hop-feeds --today 2026-10-29 --dry-run
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">php</span> bin/refresh-hop-data.php             <span class="hl-comment"># fetch the feeds, rewrite the file, print what changed</span>
+<span class="hl-function">php</span> bin/refresh-hop-data.php <span class="hl-attribute">--check</span>     <span class="hl-comment"># offline CI check: validate the shape, then compare the frozen feeds</span>
+<span class="hl-function">php</span> bin/refresh-hop-data.php <span class="hl-attribute">--online</span>    <span class="hl-comment"># compare against the live feeds without writing the file</span>
+<span class="hl-function">php</span> bin/refresh-hop-data.php <span class="hl-attribute">--offline</span> tests/fixtures/hop-feeds <span class="hl-attribute">--today</span> 2026-10-29 <span class="hl-attribute">--dry-run</span>
 </code></pre>
 <p>The refresh is deterministic for a given set of feeds and date, and it never touches the recipes: writing a playbook
 for a new hop stays human work. <code>composer ci</code> ends with the offline <code>--check</code>: it validates the file's shape against

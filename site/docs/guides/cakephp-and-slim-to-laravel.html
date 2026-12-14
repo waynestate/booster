@@ -8,8 +8,8 @@
 <meta name="description" content="Booster 1.21 moves a CakePHP 5 or Slim 4 app onto Laravel 13 one unit at a time (the strangler), with sign-in on SESAME first and the replay as the gate for every run.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="cakephp-and-slim-to-laravel.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -61,12 +61,12 @@ The replay is the only thing that can say a moved page still answers the same, s
 <li><strong>No LTI.</strong> SESAME has no LTI driver yet, so an LTI tool's Laravel half could not sign anyone in.</li>
 </ul>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster plan --path=../my-app --to-laravel
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> plan <span class="hl-attribute">--path=../my-app --to-laravel</span>
 </code></pre>
 <p>A bare <code>--to-laravel</code> (no major) is the opt-in; <code>--to-laravel=13</code> still only sets a Laravel app's target. <code>--only slim-to-laravel</code> (or <code>cakephp-to-laravel</code>) plans the hop alone.</p>
 <h2 id="run-1-step-0-and-the-mount">Run 1: Step 0 and the <span class="docs-heading-tail"><span>mount</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-1-step-0-and-the-mount">#</a></span></h2>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster run --path=../my-app --only slim-to-laravel --replay
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --only</span> slim-to-laravel <span class="hl-attribute">--replay</span>
 </code></pre>
 <p>Run 1 does two things and stops:</p>
 <ol>
@@ -90,8 +90,8 @@ once the cause is fixed.</p>
 <code>public</code> (the report lists it under MANUAL).</p>
 <h2 id="later-runs-one-unit-at-a-time">Later runs: one unit at a <span class="docs-heading-tail"><span>time</span><a class="docs-heading-link" aria-label="Link to this section" href="#later-runs-one-unit-at-a-time">#</a></span></h2>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster run --path=../my-app --only slim-to-laravel --replay --moves 1
-booster run --path=../my-app --only slim-to-laravel --replay --route &quot;GET /users/{id}&quot;
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --only</span> slim-to-laravel <span class="hl-attribute">--replay --moves</span> <span class="hl-constant">1</span>
+<span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --only</span> slim-to-laravel <span class="hl-attribute">--replay --route</span> <span class="hl-string">&quot;GET /users/{id}&quot;</span>
 </code></pre>
 <p>A <strong>unit</strong> is one route, or one form (its GET and its POST move together). The ledger lists every unit with its state:
 <code>legacy</code>, <code>laravel</code> (Booster moved it), <code>hand</code> (a person ported it) or <code>failed</code> (it failed a gate). Units move in a set
@@ -128,13 +128,13 @@ id as the legacy one.</p>
 <p>When a unit uses something Booster cannot translate exactly, it refuses that unit, names the file and line, and moves
 on to the next one. Port it by hand in the Laravel half (<code>routes/web.php</code> and a controller), then flip it:</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster run --path=../my-app --only slim-to-laravel --replay --hand --route &quot;FORM /articles/add&quot;
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --only</span> slim-to-laravel <span class="hl-attribute">--replay --hand --route</span> <span class="hl-string">&quot;FORM /articles/add&quot;</span>
 </code></pre>
 <p>Booster checks that <code>php artisan route:list</code> has every method of the unit at its URI, adds it to the route table, marks
 it <code>hand</code> and gates it like any other move.</p>
 <h2 id="finish"><span class="docs-heading-tail"><span>Finish</span><a class="docs-heading-link" aria-label="Link to this section" href="#finish">#</a></span></h2>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>booster run --path=../my-app --only slim-to-laravel --replay --finish
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> run <span class="hl-attribute">--path=../my-app --only</span> slim-to-laravel <span class="hl-attribute">--replay --finish</span>
 </code></pre>
 <p>Once no unit is left in legacy, <code>--finish</code> deletes <code>legacy/</code>, the route table and the install hook, puts back
 Laravel's stock <code>public/index.php</code>, moves <code>/login</code> to Laravel, and gates the result against the replay

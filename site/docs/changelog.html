@@ -8,8 +8,8 @@
 <meta name="description" content="All notable changes to this project.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="changelog.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -45,6 +45,9 @@
 <h1 id="changelog"><span class="docs-heading-tail"><span>Changelog</span><a class="docs-heading-link" aria-label="Link to this section" href="#changelog">#</a></span></h1>
 <p>All notable changes to Booster are recorded here. The format follows Keep a Changelog.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>[Unreleased]</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
+<ul>
+<li>Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 43 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.</li>
+</ul>
 <h2 id="1-24-5-2026-12-13">[1.24.5] - <span class="docs-heading-tail"><span>2026-12-13</span><a class="docs-heading-link" aria-label="Link to this section" href="#1-24-5-2026-12-13">#</a></span></h2>
 <p>The PHP 7.4 to 8.0 hop runs again on apps whose vendor code carries PHPStan type aliases, and PHPStan stays on the line Rector was verified with.</p>
 <ul>

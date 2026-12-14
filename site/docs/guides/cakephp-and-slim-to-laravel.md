@@ -22,7 +22,7 @@ The hop is opt-in, and it is always the last step of a plan. It needs:
 - **A usable replay.** `booster-replay.json` with no todo items left, and a baseline that is not one redirect everywhere or all errors. Draft it with `booster replay init`; [the replay gate](https://booster.apps.wayne.edu/docs/guides/replay-gate.html) has the details. The replay is the only thing that can say a moved page still answers the same, so there is no strangler without it.
 - **No LTI.** SESAME has no LTI driver yet, so an LTI tool's Laravel half could not sign anyone in.
 
-```
+```sh
 booster plan --path=../my-app --to-laravel
 ```
 
@@ -30,7 +30,7 @@ A bare `--to-laravel` (no major) is the opt-in; `--to-laravel=13` still only set
 
 ## Run 1: Step 0 and the mount [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#run-1-step-0-and-the-mount)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay
 ```
 
@@ -45,7 +45,7 @@ Commit run 1, then deploy it together with the one Citadel change it needs: the 
 
 ## Later runs: one unit at a time [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#later-runs-one-unit-at-a-time)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --moves 1
 booster run --path=../my-app --only slim-to-laravel --replay --route "GET /users/{id}"
 ```
@@ -68,7 +68,7 @@ After Step 0 on an app with a form sign-in, `src/Sesame/UserResolver.php` looks 
 
 When a unit uses something Booster cannot translate exactly, it refuses that unit, names the file and line, and moves on to the next one. Port it by hand in the Laravel half (`routes/web.php` and a controller), then flip it:
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --hand --route "FORM /articles/add"
 ```
 
@@ -76,7 +76,7 @@ Booster checks that `php artisan route:list` has every method of the unit at its
 
 ## Finish [#](https://booster.apps.wayne.edu/docs/guides/cakephp-and-slim-to-laravel.html#finish)
 
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --finish
 ```
 

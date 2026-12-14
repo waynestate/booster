@@ -8,8 +8,8 @@
 <meta name="description" content="One small test that proves the app boots and its front door still sends guests to CAS, and a script that does the same for a raw PHP app.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="smoke-test.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -52,32 +52,32 @@ upgrade. When Booster sees only the two stock example tests, it says so next to 
 </code></pre>
 <p>Write one small test that proves the app boots and its front door still works. It needs a few environment values in
 <code>phpunit.xml</code>, because the test environment starts empty:</p>
-<pre tabindex="0"><code class="language-xml">&lt;php&gt;
-    &lt;env name=&quot;APP_ENV&quot; value=&quot;testing&quot;/&gt;
-    &lt;env name=&quot;APP_KEY&quot; value=&quot;base64:c21va2UtdGVzdC1rZXkwMDAwMDAwMDAwMDAwMDAwMDA=&quot;/&gt;
-    &lt;env name=&quot;APP_URL&quot; value=&quot;http://localhost&quot;/&gt;
-&lt;/php&gt;
+<pre tabindex="0"><code class="language-xml">&lt;<span class="hl-tag">php</span>&gt;
+    &lt;<span class="hl-tag">env</span> <span class="hl-attribute">name</span>=<span class="hl-string">&quot;APP_ENV&quot;</span> <span class="hl-attribute">value</span>=<span class="hl-string">&quot;testing&quot;</span>/&gt;
+    &lt;<span class="hl-tag">env</span> <span class="hl-attribute">name</span>=<span class="hl-string">&quot;APP_KEY&quot;</span> <span class="hl-attribute">value</span>=<span class="hl-string">&quot;base64:c21va2UtdGVzdC1rZXkwMDAwMDAwMDAwMDAwMDAwMDA=&quot;</span>/&gt;
+    &lt;<span class="hl-tag">env</span> <span class="hl-attribute">name</span>=<span class="hl-string">&quot;APP_URL&quot;</span> <span class="hl-attribute">value</span>=<span class="hl-string">&quot;http://localhost&quot;</span>/&gt;
+&lt;/<span class="hl-tag">php</span>&gt;
 </code></pre>
 <p><code>APP_KEY</code> can be any throwaway 32-byte key (<code>php artisan key:generate --show</code>); it never leaves the test
 environment. If the app touches the database while booting, point the tests at an in-memory SQLite database:</p>
-<pre tabindex="0"><code class="language-xml">    &lt;env name=&quot;DB_CONNECTION&quot; value=&quot;sqlite&quot;/&gt;
-    &lt;env name=&quot;DB_DATABASE&quot; value=&quot;:memory:&quot;/&gt;
+<pre tabindex="0"><code class="language-xml">    &lt;<span class="hl-tag">env</span> <span class="hl-attribute">name</span>=<span class="hl-string">&quot;DB_CONNECTION&quot;</span> <span class="hl-attribute">value</span>=<span class="hl-string">&quot;sqlite&quot;</span>/&gt;
+    &lt;<span class="hl-tag">env</span> <span class="hl-attribute">name</span>=<span class="hl-string">&quot;DB_DATABASE&quot;</span> <span class="hl-attribute">value</span>=<span class="hl-string">&quot;:memory:&quot;</span>/&gt;
 </code></pre>
 <p>And the test itself, in <code>tests/Feature/SmokeTest.php</code>:</p>
-<pre tabindex="0"><code class="language-php">&lt;?php
+<pre tabindex="0"><code class="language-php">&lt;?<span class="hl-constant">php</span>
 
-namespace Tests\Feature;
+<span class="hl-keyword">namespace</span> <span class="hl-type">Tests\Feature</span>;
 
-use Tests\TestCase;
+<span class="hl-keyword">use</span> Tests\<span class="hl-type">TestCase</span>;
 
-final class SmokeTest extends TestCase
+<span class="hl-keyword">final class</span> <span class="hl-type">SmokeTest</span> <span class="hl-keyword">extends</span> <span class="hl-type">TestCase</span>
 {
-    public function test_a_guest_is_sent_to_the_cas_login(): void
+    <span class="hl-keyword">public function</span> <span class="hl-function">test_a_guest_is_sent_to_the_cas_login</span>(): <span class="hl-keyword">void</span>
     {
-        $response = $this-&gt;get('/');
+        <span class="hl-variable">$response</span> = <span class="hl-variable">$this</span>-&gt;<span class="hl-function">get</span>(<span class="hl-string">'/'</span>);
 
-        $response-&gt;assertRedirect();
-        $this-&gt;assertStringContainsString('/login', (string) $response-&gt;headers-&gt;get('Location'));
+        <span class="hl-variable">$response</span>-&gt;<span class="hl-function">assertRedirect</span>();
+        <span class="hl-variable">$this</span>-&gt;<span class="hl-function">assertStringContainsString</span>(<span class="hl-string">'/login'</span>, (<span class="hl-keyword">string</span>) <span class="hl-variable">$response</span>-&gt;<span class="hl-variable">headers</span>-&gt;<span class="hl-function">get</span>(<span class="hl-string">'Location'</span>));
     }
 }
 </code></pre>
@@ -92,29 +92,29 @@ names the keys only, never the values:</p>
 <p>A raw PHP app (no framework, often no tests at all) gets the built-in syntax check, which proves the files parse on
 the new PHP and nothing more. Give it the same kind of smoke test, as a plain script with no PHPUnit to install:
 load what every page loads and touch each library the app leans on, then exit 0. Save it as <code>tests/smoke.php</code>:</p>
-<pre tabindex="0"><code class="language-php">&lt;?php
-// Smoke test for a raw PHP app: the bootstrap and the libraries load on this PHP.
-// Exit 0 is a pass. Booster runs it on the old PHP first, then after every hop.
+<pre tabindex="0"><code class="language-php">&lt;?<span class="hl-constant">php</span>
+<span class="hl-comment">// Smoke test for a raw PHP app: the bootstrap and the libraries load on this PHP.</span>
+<span class="hl-comment">// Exit 0 is a pass. Booster runs it on the old PHP first, then after every hop.</span>
 
-error_reporting(E_ALL);
-set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
-    if ($severity === E_DEPRECATED || $severity === E_USER_DEPRECATED) {
-        return true; // Deprecations are next year's hop. Delete these lines to fail on them now.
+<span class="hl-function">error_reporting</span>(<span class="hl-constant">E_ALL</span>);
+<span class="hl-function">set_error_handler</span>(<span class="hl-keyword">static function</span> (<span class="hl-keyword">int</span> <span class="hl-variable">$severity</span>, <span class="hl-keyword">string</span> <span class="hl-variable">$message</span>, <span class="hl-keyword">string</span> <span class="hl-variable">$file</span>, <span class="hl-keyword">int</span> <span class="hl-variable">$line</span>): <span class="hl-keyword">bool</span> {
+    <span class="hl-keyword">if</span> (<span class="hl-variable">$severity</span> === <span class="hl-constant">E_DEPRECATED</span> || <span class="hl-variable">$severity</span> === <span class="hl-constant">E_USER_DEPRECATED</span>) {
+        <span class="hl-keyword">return</span> <span class="hl-constant">true</span>; <span class="hl-comment">// Deprecations are next year's hop. Delete these lines to fail on them now.</span>
     }
-    throw new ErrorException($message, 0, $severity, $file, $line);
+    <span class="hl-keyword">throw new</span> <span class="hl-type">ErrorException</span>(<span class="hl-variable">$message</span>, <span class="hl-constant">0</span>, <span class="hl-variable">$severity</span>, <span class="hl-variable">$file</span>, <span class="hl-variable">$line</span>);
 });
 
-try {
-    require __DIR__ . '/../config/bootstrap.php'; // the file every page includes first
+<span class="hl-keyword">try</span> {
+    <span class="hl-keyword">require</span> <span class="hl-constant">__DIR__</span> . <span class="hl-string">'/../config/bootstrap.php'</span>; <span class="hl-comment">// the file every page includes first</span>
 
-    // One line per library the app leans on, for example a template that renders:
-    // $view = new Smarty(); $view-&gt;setCompileDir(sys_get_temp_dir()); $view-&gt;fetch('string:ok');
+    <span class="hl-comment">// One line per library the app leans on, for example a template that renders:</span>
+    <span class="hl-comment">// $view = new Smarty(); $view-&gt;setCompileDir(sys_get_temp_dir()); $view-&gt;fetch('string:ok');</span>
 
-    echo &quot;Smoke test passed on PHP &quot; . PHP_VERSION . &quot;\n&quot;;
-    exit(0);
-} catch (Throwable $e) {
-    fwrite(STDERR, get_class($e) . ': ' . $e-&gt;getMessage() . ' at ' . $e-&gt;getFile() . ':' . $e-&gt;getLine() . &quot;\n&quot;);
-    exit(1);
+    <span class="hl-keyword">echo</span> <span class="hl-string">&quot;Smoke test passed on PHP &quot;</span> . <span class="hl-constant">PHP_VERSION</span> . <span class="hl-string">&quot;</span><span class="hl-constant">\n</span><span class="hl-string">&quot;</span>;
+    <span class="hl-keyword">exit</span>(<span class="hl-constant">0</span>);
+} <span class="hl-keyword">catch</span> (<span class="hl-type">Throwable</span> <span class="hl-variable">$e</span>) {
+    <span class="hl-function">fwrite</span>(<span class="hl-constant">STDERR</span>, <span class="hl-function">get_class</span>(<span class="hl-variable">$e</span>) . <span class="hl-string">': '</span> . <span class="hl-variable">$e</span>-&gt;<span class="hl-function">getMessage</span>() . <span class="hl-string">' at '</span> . <span class="hl-variable">$e</span>-&gt;<span class="hl-function">getFile</span>() . <span class="hl-string">':'</span> . <span class="hl-variable">$e</span>-&gt;<span class="hl-function">getLine</span>() . <span class="hl-string">&quot;</span><span class="hl-constant">\n</span><span class="hl-string">&quot;</span>);
+    <span class="hl-keyword">exit</span>(<span class="hl-constant">1</span>);
 }
 </code></pre>
 <p>Point the gate at it with <code>--test-command</code>; the dry run's Next line keeps the flag, so the real run

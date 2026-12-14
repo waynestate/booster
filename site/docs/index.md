@@ -49,13 +49,13 @@ It works for all five permutations of the stack: raw PHP, raw PHP with a Vue SPA
 
 Two one-liners get Booster onto your machine:
 
-```
+```sh
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 ```
 
 or, from Packagist:
 
-```
+```sh
 composer create-project waynestate/booster booster ^1.0
 ```
 

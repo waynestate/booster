@@ -8,8 +8,8 @@
 <meta name="description" content="Every route to get Booster running, from a single file to Docker only.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="install.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -48,16 +48,16 @@ Booster needs PHP 8.3 or newer on the machine; the app it upgrades does not, bec
 <code>vendor/</code>.</p>
 <h2 id="single-file-phar">Single file <span class="docs-heading-tail"><span>(PHAR)</span><a class="docs-heading-link" aria-label="Link to this section" href="#single-file-phar">#</a></span></h2>
 <!-- docs-test: skip needs network -->
-<pre tabindex="0"><code>mkdir -p ~/bin
-curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
-curl -L -o ~/bin/booster.phar.sha256 https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
-(cd ~/bin &amp;&amp; sha256sum -c booster.phar.sha256)   # macOS: shasum -a 256 -c
-alias booster='php ~/bin/booster.phar'    # put this line in ~/.bashrc or ~/.zshrc to keep it
-cd /path/to/your-app
-booster detect
-booster plan
-booster run --dry-run
-booster run
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">mkdir</span> <span class="hl-attribute">-p</span> ~/bin
+<span class="hl-function">curl</span> <span class="hl-attribute">-L -o</span> ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
+<span class="hl-function">curl</span> <span class="hl-attribute">-L -o</span> ~/bin/booster.phar.sha256 https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
+(<span class="hl-function">cd</span> ~/bin &amp;&amp; <span class="hl-function">sha256sum</span> <span class="hl-attribute">-c</span> booster.phar.sha256)   <span class="hl-comment"># macOS: shasum -a 256 -c</span>
+<span class="hl-keyword">alias</span> <span class="hl-variable">booster</span>=<span class="hl-string">'php ~/bin/booster.phar'</span>    <span class="hl-comment"># put this line in ~/.bashrc or ~/.zshrc to keep it</span>
+<span class="hl-function">cd</span> /path/to/your-app
+<span class="hl-function">booster</span> detect
+<span class="hl-function">booster</span> plan
+<span class="hl-function">booster</span> run <span class="hl-attribute">--dry-run</span>
+<span class="hl-function">booster</span> run
 </code></pre>
 <p><code>detect</code> reads the app and prints its type and versions. <code>plan</code> lists the steps. <code>run --dry-run</code> previews the edits
 and changes nothing. <code>run</code> edits files and makes no commit. A real <code>run</code> also needs git, a clean git folder (commit
@@ -66,11 +66,11 @@ whichever answers, Docker first, and <code>BOOSTER_ENGINE=docker</code> or <code
 <p>The <code>latest</code> URL always serves the newest tag; in CI, prefer a pinned tag URL (<code>https://github.com/waynestate/booster/releases/download/&lt;tag&gt;/booster.phar</code>, with its <code>booster.phar.sha256</code> beside it), so a new release cannot change what your pipeline downloads.</p>
 <p>On Windows PowerShell, the same single file (<code>curl.exe</code> ships with Windows 10 and 11):</p>
 <!-- docs-test: skip needs network -->
-<pre tabindex="0"><code>New-Item -ItemType Directory -Force &quot;$HOME\bin&quot; | Out-Null
-curl.exe -L -o &quot;$HOME\bin\booster.phar&quot; https://github.com/waynestate/booster/releases/latest/download/booster.phar
-curl.exe -L -o &quot;$HOME\bin\booster.phar.sha256&quot; https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
-(Get-FileHash &quot;$HOME\bin\booster.phar&quot; -Algorithm SHA256).Hash.ToLower()   # compare with the line in booster.phar.sha256
-function booster { php &quot;$HOME\bin\booster.phar&quot; @args }   # put this line in $PROFILE to keep it
+<pre tabindex="0"><code class="language-powershell"><span class="hl-function">New-Item</span> -ItemType Directory -Force <span class="hl-string">&quot;</span><span class="hl-variable">$</span><span class="hl-constant">HOME</span><span class="hl-string">\bin&quot;</span> | <span class="hl-function">Out-Null</span>
+<span class="hl-function">curl.exe</span> -L -o <span class="hl-string">&quot;</span><span class="hl-variable">$</span><span class="hl-constant">HOME</span><span class="hl-string">\bin\booster.phar&quot;</span> https://<span class="hl-function">github.com</span>/waynestate/booster/releases/latest/download/booster.phar
+<span class="hl-function">curl.exe</span> -L -o <span class="hl-string">&quot;</span><span class="hl-variable">$</span><span class="hl-constant">HOME</span><span class="hl-string">\bin\booster.phar.sha256&quot;</span> https://<span class="hl-function">github.com</span>/waynestate/booster/releases/latest/download/booster.phar.sha256
+(<span class="hl-function">Get-FileHash</span> <span class="hl-string">&quot;</span><span class="hl-variable">$</span><span class="hl-constant">HOME</span><span class="hl-string">\bin\booster.phar&quot;</span> -Algorithm SHA256).Hash.ToLower()   <span class="hl-comment"># compare with the line in booster.phar.sha256</span>
+<span class="hl-keyword">function</span> <span class="hl-function">booster</span> { php <span class="hl-string">&quot;</span><span class="hl-variable">$</span><span class="hl-constant">HOME</span><span class="hl-string">\bin\booster.phar&quot;</span> <span class="hl-variable">@args</span> }   <span class="hl-comment"># put this line in $PROFILE to keep it</span>
 cd C:\path\to\your-app
 booster detect
 booster plan
@@ -79,20 +79,20 @@ booster run
 </code></pre>
 <h2 id="linux-macos-and-wsl-ubuntu-clone-it">Linux, macOS and WSL (Ubuntu): clone <span class="docs-heading-tail"><span>it</span><a class="docs-heading-link" aria-label="Link to this section" href="#linux-macos-and-wsl-ubuntu-clone-it">#</a></span></h2>
 <!-- docs-test: skip installs software -->
-<pre tabindex="0"><code>sudo apt install php-cli php-xml php-mbstring php-zip php-curl unzip git composer
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">sudo</span> apt install php-cli php-xml php-mbstring php-zip php-curl unzip git composer
 </code></pre>
 <p>Ubuntu splits the XML extension out of <code>php-cli</code>, and Composer's dev dependencies need it: when Composer says
 &quot;ext-dom is missing&quot;, run the line above. On macOS: <code>brew install php composer git</code>. Ubuntu 22.04 ships PHP 8.1, too
 old for Booster: add the <a rel="noopener" href="https://launchpad.net/+ppas?field.name=php&amp;field.status=active">ondrej/php PPA</a> or use
 the Docker route below. Then:</p>
 <!-- docs-test: skip needs network -->
-<pre tabindex="0"><code>git clone https://github.com/waynestate/booster.git
-cd booster &amp;&amp; composer install
-bin/booster --version
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> clone https://github.com/waynestate/booster.git
+<span class="hl-function">cd</span> booster &amp;&amp; <span class="hl-function">composer</span> install
+<span class="hl-function">bin/booster</span> <span class="hl-attribute">--version</span>
 </code></pre>
 <p>Run Booster from its own folder with <code>--path</code> pointing at the app; never clone Booster inside an app:</p>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code>bin/booster plan --path=/path/to/your-app
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">bin/booster</span> plan <span class="hl-attribute">--path=/path/to/your-app</span>
 </code></pre>
 <p><code>--path</code> takes a path, and a leading <code>~</code> means your home folder (from <code>HOME</code>, or <code>USERPROFILE</code> on Windows). In WSL,
 keep Booster and the app in your Linux home folder, not under <code>/mnt/c</code> (a Windows drive is slow from Linux); a
@@ -106,10 +106,10 @@ php bin\booster plan --path=..\my-app
 </code></pre>
 <h2 id="docker-only-no-php-windows-or-any-os">Docker only, no PHP (Windows or any <span class="docs-heading-tail"><span>OS)</span><a class="docs-heading-link" aria-label="Link to this section" href="#docker-only-no-php-windows-or-any-os">#</a></span></h2>
 <!-- docs-test: skip needs Docker -->
-<pre tabindex="0"><code>git clone https://github.com/waynestate/booster.git
-cd booster
-docker run --rm -v &quot;${PWD}:/booster&quot; -w /booster composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 composer install --no-interaction
-docker run --rm -v &quot;${PWD}:/booster&quot; -v &quot;/path/to/app:/app&quot; -w /booster php:8.4-cli php bin/booster plan --path=/app
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> clone https://github.com/waynestate/booster.git
+<span class="hl-function">cd</span> booster
+<span class="hl-function">docker</span> run <span class="hl-attribute">--rm -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">${PWD}</span><span class="hl-string">:/booster&quot;</span> <span class="hl-attribute">-w</span> /booster composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 composer install <span class="hl-attribute">--no-interaction</span>
+<span class="hl-function">docker</span> run <span class="hl-attribute">--rm -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">${PWD}</span><span class="hl-string">:/booster&quot;</span> <span class="hl-attribute">-v</span> <span class="hl-string">&quot;/path/to/app:/app&quot;</span> <span class="hl-attribute">-w</span> /booster php:8.4-cli php bin/booster plan <span class="hl-attribute">--path=/app</span>
 </code></pre>
 <p>Run these from inside the booster folder.</p>
 <p>This route can run <code>detect</code>, <code>plan</code>, <code>scan</code> and <code>run --dry-run</code>. A real <code>run</code> starts Docker or Podman and uses git from inside
@@ -128,11 +128,11 @@ and the GitHub release at github.com/waynestate/booster carries it as an attachm
 host):</p>
 <p>Windows (PowerShell):</p>
 <!-- docs-test: skip needs Docker -->
-<pre tabindex="0"><code>.\scripts\build-phar.ps1
+<pre tabindex="0"><code class="language-powershell">.<span class="hl-function">\scripts\build-phar.ps1</span>
 </code></pre>
 <p>Linux / macOS:</p>
 <!-- docs-test: skip needs Docker -->
-<pre tabindex="0"><code>scripts/build-phar.sh
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">scripts/build-phar.sh</span>
 </code></pre>
 <p>Each script writes <code>build/booster.phar</code> and verifies it by printing Booster's version.</p>
 <p>Every command works from the phar. <code>detect</code>, <code>plan</code>, <code>hops</code> and <code>init</code> read only what is bundled inside it. <code>run</code>
@@ -149,7 +149,7 @@ line also links the upgrading page.</p>
 not slowed down. It never changes a command's output or exit code. It is skipped on CI, with <code>--quiet</code>, and with
 <code>WAYNE_NO_UPDATE_CHECK=1</code>:</p>
 <!-- docs-test: skip sets your shell's environment -->
-<pre tabindex="0"><code>export WAYNE_NO_UPDATE_CHECK=1
+<pre tabindex="0"><code class="language-sh"><span class="hl-keyword">export</span> <span class="hl-variable">WAYNE_NO_UPDATE_CHECK</span>=<span class="hl-constant">1</span>
 </code></pre>
 </article>
     </main>

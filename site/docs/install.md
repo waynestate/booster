@@ -14,7 +14,7 @@ Run Booster from inside the app you want to upgrade: `--path` defaults to `.`, s
 
 ## Single file (PHAR) [#](https://booster.apps.wayne.edu/docs/install.html#single-file-phar)
 
-```
+```sh
 mkdir -p ~/bin
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl -L -o ~/bin/booster.phar.sha256 https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -33,7 +33,7 @@ The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`
 
 On Windows PowerShell, the same single file (`curl.exe` ships with Windows 10 and 11):
 
-```
+```powershell
 New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
 curl.exe -L -o "$HOME\bin\booster.phar" https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl.exe -L -o "$HOME\bin\booster.phar.sha256" https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -48,13 +48,13 @@ booster run
 
 ## Linux, macOS and WSL (Ubuntu): clone it [#](https://booster.apps.wayne.edu/docs/install.html#linux-macos-and-wsl-ubuntu-clone-it)
 
-```
+```sh
 sudo apt install php-cli php-xml php-mbstring php-zip php-curl unzip git composer
 ```
 
 Ubuntu splits the XML extension out of `php-cli`, and Composer's dev dependencies need it: when Composer says "ext-dom is missing", run the line above. On macOS: `brew install php composer git`. Ubuntu 22.04 ships PHP 8.1, too old for Booster: add the [ondrej/php PPA](https://launchpad.net/+ppas?field.name=php&field.status=active) or use the Docker route below. Then:
 
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster && composer install
 bin/booster --version
@@ -62,7 +62,7 @@ bin/booster --version
 
 Run Booster from its own folder with `--path` pointing at the app; never clone Booster inside an app:
 
-```
+```sh
 bin/booster plan --path=/path/to/your-app
 ```
 
@@ -79,7 +79,7 @@ php bin\booster plan --path=..\my-app
 
 ## Docker only, no PHP (Windows or any OS) [#](https://booster.apps.wayne.edu/docs/install.html#docker-only-no-php-windows-or-any-os)
 
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster
 docker run --rm -v "${PWD}:/booster" -w /booster composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 composer install --no-interaction
@@ -102,13 +102,13 @@ You can also build it from any commit, with the script for your OS (both need Do
 
 Windows (PowerShell):
 
-```
+```powershell
 .\scripts\build-phar.ps1
 ```
 
 Linux / macOS:
 
-```
+```sh
 scripts/build-phar.sh
 ```
 
@@ -122,6 +122,6 @@ After any command, Booster prints one line to standard error when a newer stable
 
 The check asks Packagist at most once a day and caches its answer in your user cache folder, so an offline machine is not slowed down. It never changes a command's output or exit code. It is skipped on CI, with `--quiet`, and with `WAYNE_NO_UPDATE_CHECK=1`:
 
-```
+```sh
 export WAYNE_NO_UPDATE_CHECK=1
 ```

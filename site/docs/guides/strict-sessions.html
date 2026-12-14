@@ -8,8 +8,8 @@
 <meta name="description" content="The session-strict-mode hop turns on session.use_strict_mode and session.use_only_cookies in a raw PHP app that calls session_start() itself, with one guarded line before each call.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="strict-sessions.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -53,8 +53,8 @@ throws an unknown ID away and issues a fresh one. <code>session.use_only_cookies
 the older raw PHP apps that call plain <code>session_start()</code> and use none of the stack's packages.</p>
 <h2 id="in-two-commands">In two <span class="docs-heading-tail"><span>commands</span><a class="docs-heading-link" aria-label="Link to this section" href="#in-two-commands">#</a></span></h2>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code class="language-sh">booster plan --path=&lt;app&gt; --strict-session            # the calls it would cover, or the stop signs that block it
-booster run --path=&lt;app&gt; --strict-session --dry-run   # read the diff, then run again without --dry-run
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> plan <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--strict-session</span>            <span class="hl-comment"># the calls it would cover, or the stop signs that block it</span>
+<span class="hl-function">booster</span> run <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--strict-session --dry-run</span>   <span class="hl-comment"># read the diff, then run again without --dry-run</span>
 </code></pre>
 <p>Without <code>--strict-session</code> the plan still finds the calls and says so:</p>
 <pre tabindex="0"><code>The app starts PHP sessions without strict session IDs (3 session_start() calls in 2 files). Add --strict-session to plan the hop that turns them on.
@@ -64,9 +64,9 @@ app runs today, so its gate proves this one change, and the hardening lands even
 <h2 id="the-line-it-adds">The line it <span class="docs-heading-tail"><span>adds</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-line-it-adds">#</a></span></h2>
 <p>Before the statement that holds each <code>session_start()</code> call, Booster adds one comment and one guarded line, at the
 same indent:</p>
-<pre tabindex="0"><code class="language-php">// Booster: strict session IDs, set before the session starts (refuses IDs this server never issued).
-if (session_status() === PHP_SESSION_NONE &amp;&amp; !headers_sent()) { ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1'); }
-session_start();
+<pre tabindex="0"><code class="language-php"><span class="hl-comment">// Booster: strict session IDs, set before the session starts (refuses IDs this server never issued).</span>
+<span class="hl-keyword">if</span> (<span class="hl-function">session_status</span>() === <span class="hl-constant">PHP_SESSION_NONE</span> &amp;&amp; !<span class="hl-function">headers_sent</span>()) { <span class="hl-function">ini_set</span>(<span class="hl-string">'session.use_strict_mode'</span>, <span class="hl-string">'1'</span>); <span class="hl-function">ini_set</span>(<span class="hl-string">'session.use_only_cookies'</span>, <span class="hl-string">'1'</span>); }
+<span class="hl-function">session_start</span>();
 </code></pre>
 <p>The guard matters. PHP warns when a session setting changes while a session is active or after output has gone out,
 and in both cases <code>session_start()</code> would not start a new session anyway, so the line simply steps aside. The hop

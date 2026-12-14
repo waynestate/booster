@@ -8,8 +8,8 @@
 <meta name="description" content="What changes when you move Booster to a new release, and what an app an older Booster already moved needs.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="upgrading.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -444,7 +444,7 @@ image again, and that first gate takes a little longer. Images for older PHP kee
 0.7.0 on its own. A newer Booster does not plan the hop again either, because the app no longer requires
 <code>cit-web-infra/wayne-cas</code>. The move to <code>^0.7</code> is yours, and it is one line:</p>
 <!-- docs-test: skip run in your own app -->
-<pre tabindex="0"><code>composer require waynestate/sesame:^0.7
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> require waynestate/sesame:^0.7
 </code></pre>
 <p>Then run the app's tests and sign in once on pre-production, as you would after any SESAME release.</p>
 <p>What SESAME 0.7.0 changes: one new check. Its raw PHP session (<code>NativeSession</code>, which the Wayne Auth bridge also uses)

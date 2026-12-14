@@ -8,8 +8,8 @@
 <meta name="description" content="The vendored-to-composer hop moves an app&#039;s hand-copied Doctrine 2, Smarty 3 and Slim 1 out of vendor/ and onto their maintained Composer releases, with the replay gate as proof.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="framework-hops.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -53,8 +53,8 @@ and the lines that loaded the copies load Composer's autoloader. Every other hop
 gets the parts from a dealer instead of the junkyard.</p>
 <h2 id="in-two-commands">In two <span class="docs-heading-tail"><span>commands</span><a class="docs-heading-link" aria-label="Link to this section" href="#in-two-commands">#</a></span></h2>
 <!-- docs-test: skip run on your own app -->
-<pre tabindex="0"><code class="language-sh">booster plan --path=&lt;app&gt; --from-php=5.6 --vendored          # where the move fits, or the stop signs that block it
-booster run --path=&lt;app&gt; --from-php=5.6 --vendored --replay  # move it, with the replay as proof
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">booster</span> plan <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--from-php=5.6 --vendored</span>          <span class="hl-comment"># where the move fits, or the stop signs that block it</span>
+<span class="hl-function">booster</span> run <span class="hl-attribute">--path=</span>&lt;<span class="hl-attribute">app</span>&gt; <span class="hl-attribute">--from-php=5.6 --vendored --replay</span>  <span class="hl-comment"># move it, with the replay as proof</span>
 </code></pre>
 <p><code>booster detect</code> lists the copies it finds, and when Booster can move them its Next line already carries
 <code>--vendored</code> (and, for an app with no <code>composer.json</code>, <code>--from-php=5.6</code>, to change if the server runs another PHP):</p>

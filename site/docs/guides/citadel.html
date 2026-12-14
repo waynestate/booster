@@ -8,8 +8,8 @@
 <meta name="description" content="What a real run tells a Citadel app about its next deploy, and the install script it writes when one is needed.">
 <meta name="docs-version" content="1.24.5">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/booster.css?v=a8aae064d1">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/booster.css?v=af8c36b849">
 <link rel="alternate" type="text/markdown" href="citadel.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -73,12 +73,12 @@ deploy needs and says so at the end of the report, in a <code>Deploy:</code> lin
 </table></div>
 <p>The script it writes installs and does nothing else:</p>
 <!-- docs-test: skip installs software -->
-<pre tabindex="0"><code class="language-sh">#!/bin/sh
-# Added by Booster: this upgrade changed the production packages in composer.lock. Citadel runs each deployment
-# script once, in name order, so a new name makes existing deployments install the new vendor/ first.
-# It only installs: migrations and other release steps stay with the app's own deploy scripts.
-set -e
-composer install --no-dev --no-interaction --optimize-autoloader
+<pre tabindex="0"><code class="language-sh"><span class="hl-comment">#!/bin/sh</span>
+<span class="hl-comment"># Added by Booster: this upgrade changed the production packages in composer.lock. Citadel runs each deployment</span>
+<span class="hl-comment"># script once, in name order, so a new name makes existing deployments install the new vendor/ first.</span>
+<span class="hl-comment"># It only installs: migrations and other release steps stay with the app's own deploy scripts.</span>
+<span class="hl-function">set</span> <span class="hl-attribute">-e</span>
+<span class="hl-function">composer</span> install <span class="hl-attribute">--no-dev --no-interaction --optimize-autoloader</span>
 </code></pre>
 <p>Citadel runs every <code>deployments/</code> script exactly once, in name order, and the leading <code>0000</code> puts this one first. So
 when the app next deploys, every existing deployment installs the upgraded <code>vendor/</code> before any other script runs.
@@ -99,9 +99,9 @@ what is in the folder. The run report ends with a <code>Next:</code> line that s
 <li>Run the app, then test it through the proxy:</li>
 </ol>
 <!-- docs-test: skip needs Parity and a container engine -->
-<pre tabindex="0"><code class="language-sh">parity image get
-parity up
-parity test
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">parity</span> image get
+<span class="hl-function">parity</span> up
+<span class="hl-function">parity</span> test
 </code></pre>
 <ol start="3">
 <li>Click through the pages the replay could not reach (anything behind sign-in), then <code>parity down</code>. Your database
