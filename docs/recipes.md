@@ -17,7 +17,7 @@ Two things hold for every recipe:
 You want to know what the app is on and what moving it would take, before anything changes.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster detect --path=../my-app
 booster plan   --path=../my-app
 booster plan   --path=../my-app --format=json
@@ -32,7 +32,7 @@ Not for: finding what will break on a given PHP. That is `booster scan --php=<ta
 You want the newest PHP and Laravel CREED's policy supports, and you are happy to take it a hop at a time.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app
 ```
 
@@ -45,7 +45,7 @@ Not for: an app with no tests and no one to click through it afterward. The gate
 You want PHP 8.4, say, and you would rather not change anything else.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --to-php=8.4
 booster run --path=../my-app --goal=php-74-to-84
 ```
@@ -58,7 +58,7 @@ What happens depends on the app:
 - **Laravel app:** passing only `--to-php` does not freeze Laravel. The Laravel target still defaults to the newest the policy supports, so Booster plans the Laravel hops too, or stops with an error such as "Laravel 13 does not run on PHP 8.2" when that newest Laravel cannot run on the PHP you asked for. Without `--to-php`, Booster picks the newest PHP both the policy and the target Laravel support. To move PHP and leave Laravel alone, name the Laravel you are on:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --to-php=8.3 --to-laravel=10
 ```
 
@@ -69,7 +69,7 @@ Not for: getting a Laravel app current. Laravel and PHP limit each other, so the
 ## 4. Reach a specific Laravel major
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app --to-laravel=12
 booster run  --path=../my-app --to-laravel=12
 ```
@@ -83,7 +83,7 @@ Not for: stopping at a Laravel major that is past security support as a destinat
 You want each hop as its own commit, so a reviewer reads one diff at a time.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app                  # note the id of hop 1
 booster run  --path=../my-app --only=<hop id>  # run that one hop
 git -C ../my-app diff                          # review it
@@ -97,7 +97,7 @@ Not for: hops that depend on each other more than you expect. Hops are ordered f
 ## 6. Preview without changing anything
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --dry-run
 ```
 
@@ -110,7 +110,7 @@ Not for: proving the app still works. A preview never runs your tests.
 Node front-end hops (the Node pin, Mix to Vite, Vite major, Tailwind, TypeScript, the Vue steps and Inertia 3) are in the plan only when you pass no target at all. Two ways to leave them out:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --to-php=8.5          # any target drops them, with a warning
 booster run --path=../my-app --skip=mix-to-vite    # or drop them by id
 ```
@@ -118,7 +118,7 @@ booster run --path=../my-app --skip=mix-to-vite    # or drop them by id
 `plan` lists the left-out ids in its warning. To keep them while passing a target, add `--with-node`:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --to-php=8.5 --with-node
 ```
 
@@ -127,7 +127,7 @@ The ids are `node-pin-24`, `mix-to-vite`, `vite-major`, `tailwind-3-to-4`, `type
 To pin the Node your server runs rather than the newest one, name the major with `--node`. It implies `--with-node`:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --to-php=8.5 --node=22
 ```
 
@@ -140,7 +140,7 @@ Not for: skipping the Node hops and then keeping a Mix build around forever. Tha
 ## 8. Skip a hop you will do by hand
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --skip=<hop id>
 ```
 
@@ -153,7 +153,7 @@ Not for: skipping to dodge a red gate. Fix the cause, or use recipe 14.
 A hop that would change more than 200 files stops to ask you first. In a terminal you see the per-rule summary and a prompt; with `--no-interaction`, in CI, or with `--format=json`, the run stops at that hop instead of asking nobody.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --max-changes=500   # apply a hop up to 500 files, no prompt
 booster run --path=../my-app --max-changes=0     # no limit
 booster run --path=../my-app --memory-limit=4G   # more memory for Rector (default 2G, -1 for none)
@@ -168,7 +168,7 @@ Not for: lifting the limit everywhere to make the prompt go away. The prompt is 
 The gate is your app's tests, run in the target PHP's Docker image after every hop. Options for every kind of app:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --allow-failing-baseline
 booster run --path=../my-app --test-command="vendor/bin/phpunit tests/Unit"
 booster run --path=../my-app --test-env=DB_CONNECTION=sqlite --test-env=APP_ENV=testing
@@ -191,7 +191,7 @@ Not for: `--skip-gate` on a real upgrade. The gate is how you learn which hop br
 ## 11. Offline, or a dirty working copy
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app --no-package-check
 booster run  --path=../my-app --allow-dirty
 ```
@@ -205,7 +205,7 @@ Not for: running on an app that is not in git at all. Booster wants the change t
 Both moves are opt-in:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app --sesame
 booster plan --path=../my-app --wayneui
 booster run  --path=../my-app --sesame --wayneui
@@ -230,7 +230,7 @@ app turned the check off, and the move ships with the next hop.
 ## 13. Plan for a future date, or a different policy
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app --today=2027-06-01
 booster plan --path=../my-app --policy=/path/to/policy.json
 ```

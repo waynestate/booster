@@ -29,7 +29,7 @@ ruleset for it, and a plan toward a major without one stops there with a warning
 for Laravel's supported PHP ranges, npm for the Vite packages) plus CREED's policy for what counts as supported:
 
 <!-- docs-test: skip needs network -->
-```
+```sh
 php bin/refresh-hop-data.php             # fetch the feeds, rewrite the file, print what changed
 php bin/refresh-hop-data.php --check     # offline CI check: validate the shape, then compare the frozen feeds
 php bin/refresh-hop-data.php --online    # compare against the live feeds without writing the file

@@ -14,7 +14,7 @@ Booster needs PHP 8.3 or newer on the machine; the app it upgrades does not, bec
 ## Single file (PHAR)
 
 <!-- docs-test: skip needs network -->
-```
+```sh
 mkdir -p ~/bin
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl -L -o ~/bin/booster.phar.sha256 https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -37,7 +37,7 @@ The `latest` URL always serves the newest tag; in CI, prefer a pinned tag URL (`
 On Windows PowerShell, the same single file (`curl.exe` ships with Windows 10 and 11):
 
 <!-- docs-test: skip needs network -->
-```
+```powershell
 New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
 curl.exe -L -o "$HOME\bin\booster.phar" https://github.com/waynestate/booster/releases/latest/download/booster.phar
 curl.exe -L -o "$HOME\bin\booster.phar.sha256" https://github.com/waynestate/booster/releases/latest/download/booster.phar.sha256
@@ -53,7 +53,7 @@ booster run
 ## Linux, macOS and WSL (Ubuntu): clone it
 
 <!-- docs-test: skip installs software -->
-```
+```sh
 sudo apt install php-cli php-xml php-mbstring php-zip php-curl unzip git composer
 ```
 
@@ -63,7 +63,7 @@ old for Booster: add the [ondrej/php PPA](https://launchpad.net/+ppas?field.name
 the Docker route below. Then:
 
 <!-- docs-test: skip needs network -->
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster && composer install
 bin/booster --version
@@ -72,7 +72,7 @@ bin/booster --version
 Run Booster from its own folder with `--path` pointing at the app; never clone Booster inside an app:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 bin/booster plan --path=/path/to/your-app
 ```
 
@@ -93,7 +93,7 @@ php bin\booster plan --path=..\my-app
 ## Docker only, no PHP (Windows or any OS)
 
 <!-- docs-test: skip needs Docker -->
-```
+```sh
 git clone https://github.com/waynestate/booster.git
 cd booster
 docker run --rm -v "${PWD}:/booster" -w /booster composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 composer install --no-interaction
@@ -125,14 +125,14 @@ host):
 Windows (PowerShell):
 
 <!-- docs-test: skip needs Docker -->
-```
+```powershell
 .\scripts\build-phar.ps1
 ```
 
 Linux / macOS:
 
 <!-- docs-test: skip needs Docker -->
-```
+```sh
 scripts/build-phar.sh
 ```
 
@@ -156,6 +156,6 @@ not slowed down. It never changes a command's output or exit code. It is skipped
 `WAYNE_NO_UPDATE_CHECK=1`:
 
 <!-- docs-test: skip sets your shell's environment -->
-```
+```sh
 export WAYNE_NO_UPDATE_CHECK=1
 ```

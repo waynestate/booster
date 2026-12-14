@@ -426,7 +426,7 @@ An app that ran the `cas-to-sesame` hop on Booster 1.13.0 or earlier stays on th
 `cit-web-infra/wayne-cas`. The move to `^0.7` is yours, and it is one line:
 
 <!-- docs-test: skip run in your own app -->
-```
+```sh
 composer require waynestate/sesame:^0.7
 ```
 

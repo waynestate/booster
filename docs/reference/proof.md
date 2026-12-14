@@ -45,7 +45,7 @@ Without a fresh run, the repository itself shows two things. The Real output pag
 
 The [Real output page](https://booster.apps.wayne.edu/proof.html) is public. It shows `booster plan` and `booster run --dry-run` on each example app, captured from the real tool. To refresh it:
 
-```
+```sh
 composer proof:capture
 composer proof
 ```

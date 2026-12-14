@@ -64,7 +64,7 @@ Set `BOOSTER_COMPOSER_CACHE` and the baseline fills a cache that every later gat
 unset, nothing is mounted and the gate behaves exactly as before.
 
 <!-- docs-test: skip sets your shell's environment -->
-```
+```sh
 export BOOSTER_COMPOSER_CACHE=stack-composer-cache        # a Docker volume, the one the WSU stack already uses
 export BOOSTER_COMPOSER_CACHE=~/.cache/booster-composer   # or a folder on your machine
 ```
@@ -84,7 +84,7 @@ The Node containers (the build gate's `npm ci` and `npm run build`, and the fron
 `BOOSTER_NPM_CACHE` the same way, mounted at `/root/.npm`, npm's cache folder for the container's root user:
 
 <!-- docs-test: skip sets your shell's environment -->
-```
+```sh
 export BOOSTER_NPM_CACHE=stack-npm-cache              # a Docker volume, the one the WSU stack already uses
 export BOOSTER_NPM_CACHE=~/.cache/booster-npm         # or a folder on your machine
 ```

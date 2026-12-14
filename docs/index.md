@@ -54,14 +54,14 @@ Blade and Vue islands, and Laravel with Inertia and Vue.
 Two one-liners get Booster onto your machine:
 
 <!-- docs-test: skip needs network -->
-```
+```sh
 curl -L -o ~/bin/booster.phar https://github.com/waynestate/booster/releases/latest/download/booster.phar
 ```
 
 or, from Packagist:
 
 <!-- docs-test: skip installs software -->
-```
+```sh
 composer create-project waynestate/booster booster ^1.0
 ```
 

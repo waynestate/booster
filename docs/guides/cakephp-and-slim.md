@@ -16,7 +16,7 @@ framework hop that lets them go on. PHP 8.6 is out; Booster's 8.6 hops follow on
 CakePHP and Slim are being phased out at WSU (D-124): these hops keep existing apps supported; new apps start on raw PHP or Laravel (Sourdough or WELD).
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 composer create-project waynestate/booster booster ^1.0
 cd booster
 php bin/booster detect --path=../my-app
@@ -35,7 +35,7 @@ by the app's tests and the replay. Pass `--to-php 8.5` to both: it keeps the pla
 at the repository root. Booster reads the framework from that file and refuses a hop without it, so give it that folder:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 php bin/booster plan --path=../my-app/src --to-php 8.5
 ```
 

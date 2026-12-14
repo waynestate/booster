@@ -27,7 +27,7 @@ The hop is opt-in, and it is always the last step of a plan. It needs:
 - **No LTI.** SESAME has no LTI driver yet, so an LTI tool's Laravel half could not sign anyone in.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster plan --path=../my-app --to-laravel
 ```
 
@@ -37,7 +37,7 @@ slim-to-laravel` (or `cakephp-to-laravel`) plans the hop alone.
 ## Run 1: Step 0 and the mount
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay
 ```
 
@@ -66,7 +66,7 @@ Commit run 1, then deploy it together with the one Citadel change it needs: the 
 ## Later runs: one unit at a time
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --moves 1
 booster run --path=../my-app --only slim-to-laravel --replay --route "GET /users/{id}"
 ```
@@ -115,7 +115,7 @@ When a unit uses something Booster cannot translate exactly, it refuses that uni
 on to the next one. Port it by hand in the Laravel half (`routes/web.php` and a controller), then flip it:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --hand --route "FORM /articles/add"
 ```
 
@@ -125,7 +125,7 @@ it `hand` and gates it like any other move.
 ## Finish
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --only slim-to-laravel --replay --finish
 ```
 

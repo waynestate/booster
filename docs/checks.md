@@ -15,7 +15,7 @@ Checks: `composer ci` (the same command runs on GitLab and GitHub).
 Development happens on git.wayne.edu (the canonical repository); this GitHub repository is a read-only push mirror of it. Changes land on git.wayne.edu first.
 
 <!-- docs-test: skip needs network -->
-```
+```sh
 composer ci
 ```
 
@@ -25,7 +25,7 @@ agent-ready check, the Real output page check (`bin/build-proof.php --check`) an
 (`composer docs:check`). Nothing needs PHP on the host:
 
 <!-- docs-test: skip needs Docker -->
-```
+```sh
 docker run --rm -v "${PWD}:/app" -w /app composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 sh -c "composer install --no-interaction && composer ci"
 ```
 

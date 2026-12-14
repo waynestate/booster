@@ -8,7 +8,7 @@ description: The first commands to run, and what a plan looks like.
 This page runs Booster on an app for the first time. Next: [What a hop does](hops.md) for what each step does.
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster detect --path=../my-app        # which of the five permutations, and which versions
 booster plan   --path=../my-app        # the ordered hops to a supported version
 booster scan   --path=../my-app --php=<target>   # what will break on that newer PHP; advisory, changes nothing
@@ -68,7 +68,7 @@ Want less than the whole climb (we will not judge, it is a long way up)?
 The one-command form for a forced image upgrade:
 
 <!-- docs-test: skip run on your own app -->
-```
+```sh
 booster run --path=../my-app --goal=php-74-to-84
 ```
 
