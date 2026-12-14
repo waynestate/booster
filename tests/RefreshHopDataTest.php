@@ -103,7 +103,8 @@ final class RefreshHopDataTest extends TestCase
         self::assertSame(array_merge(HopDataRefresher::LARAVEL_FLOOR_PREFIX, $this->oldData()['laravel']), $result['laravel']);
         self::assertSame($this->oldData()['phpunit'], $result['phpunit']);
         self::assertSame($this->oldData()['phpunit_php'], $result['phpunit_php']);
-        self::assertSame($this->oldData()['laravel_php'], $result['laravel_php']);
+        // The frozen endoflife feed lists Laravel 13 on PHP 8.3 - 8.6, and the new data is right.
+        self::assertSame(array_replace($this->oldData()['laravel_php'], ['13' => ['8.3', '8.6']]), $result['laravel_php']);
         self::assertSame('^8.4', $result['vite_version']);
         self::assertSame('^3.2', $result['laravel_vite_plugin_version']);
         self::assertSame('^6.1', $result['vue_plugin_version']);
@@ -173,7 +174,8 @@ final class RefreshHopDataTest extends TestCase
         self::assertSame(array_merge(HopDataRefresher::PHP_FLOOR_PREFIX, ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']), $result['php']);
         // No table grows: tables follow their own chains, not the PHP chain.
         self::assertSame($this->oldData()['phpunit_php'], $result['phpunit_php']);
-        self::assertSame($this->oldData()['laravel_php'], $result['laravel_php']);
+        // The frozen endoflife feed lists Laravel 13 on PHP 8.3 - 8.6, and the new data is right.
+        self::assertSame(array_replace($this->oldData()['laravel_php'], ['13' => ['8.3', '8.6']]), $result['laravel_php']);
     }
 
     public function test_a_new_phpunit_major_in_the_feed_extends_the_chain_and_floor(): void
