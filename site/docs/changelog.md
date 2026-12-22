@@ -338,7 +338,7 @@ Lessons from a real 2012 raw PHP app that Booster took from PHP 5.6 to 8.5, with
 - Changed: CI caches Composer and npm downloads under a fixed key, so a lock change downloads only what changed (D-072).
 - Fixed: docs and comments caught up with the code: the Rector pilot's measured runs, the Preflight 0.3.0 pins, Node 26 in two comments, and the full GitLab pipeline list.
 - Fixed: the docs menu closes with Escape and hands focus back to its button (docs kit synced from Squire).
-- Changed: the pipeline pins every Preflight CI component to 0.3.0 ([preflight@0.3.0](mailto:preflight@0.3.0)); component image inputs are plain image names, since Preflight adds the Dependency Proxy prefix itself.
+- Changed: the pipeline pins every Preflight CI component to 0.3.0 (preflight@0.3.0); component image inputs are plain image names, since Preflight adds the Dependency Proxy prefix itself.
 
 ### Added [#](https://booster.apps.wayne.edu/docs/changelog.html#added)
 
