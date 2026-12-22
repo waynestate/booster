@@ -70,6 +70,8 @@ include:
 # still keeps every package that finished, and the retry fetches only the rest.
 variables:
   COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.cache/composer"
+  # git.wayne.edu clones time out now and then; try again before failing the job.
+  GET_SOURCES_ATTEMPTS: "3"
 
 .composer-cache:
   cache:

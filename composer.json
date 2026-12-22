@@ -48,6 +48,14 @@
         },
         "platform": {
             "php": "8.3.0"
+        },
+        "policy": {
+            "cooldown": {
+                "period": "3 days",
+                "ignore": [
+                    "waynestate/*"
+                ]
+            }
         }
     },
     "scripts": {
